@@ -1,0 +1,94 @@
+package com.fichadorada.cashbox.feature.betting.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.utils.MoneyFormatter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, multiplier: Int) {
+    val formatted = MoneyFormatter.formatCurrencyFull(value)
+    val possibleWinFormatted = MoneyFormatter.formatCurrencyFull(value * multiplier)
+    val startDate = remember(eventStartAt) {
+        val sdf = SimpleDateFormat("dd.MM HH:mm:ss", Locale.getDefault())
+        sdf.format(Date(eventStartAt))
+    }
+
+    Surface(
+        Modifier.fillMaxWidth(),
+        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column {
+            Column(
+                Modifier.padding(vertical = 8.dp, horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row() {
+                    Box(
+                        Modifier.background(
+                            MaterialTheme.colorScheme.background,
+                            shape = MaterialTheme.shapes.small
+                        )
+                    ) {
+                        Text(
+                            "#$tir",
+                            modifier = Modifier.padding(12.dp, 2.dp),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Text(
+                        "– $label",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.End
+                    )
+                }
+                Row() {
+                    Text(
+                        "${stringResource(R.string.start_on)} $startDate",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        "$formatted X$multiplier",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.End
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "${stringResource(R.string.possible_win)}: $possibleWinFormatted",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.End
+                )
+            }
+        }
+    }
+}

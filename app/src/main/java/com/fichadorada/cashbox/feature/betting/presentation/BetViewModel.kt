@@ -1,0 +1,258 @@
+package com.fichadorada.cashbox.feature.betting.presentation
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.fichadorada.cashbox.feature.game.screens.Bet
+import com.fichadorada.cashbox.feature.game.screens.BetMode
+import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.serialization.BillInfo
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.round
+
+data class BetWithValue(
+    val label: String,
+    val multiplier: Int,
+    var value: Double,
+    val mode: BetMode
+)
+
+class BetViewModel(private val api: CashierApi) : ViewModel() {
+    private val _printJobs = MutableSharedFlow<String>()
+    val printJobs = _printJobs.asSharedFlow()
+
+    data class State(
+        val isLoading: Boolean = true,
+        val info: BillInfo = BillInfo(),
+        val isClosed: Boolean = false,
+        val selected: Set<BetWithValue> = setOf(),
+        val isBetPending: Boolean = false,
+        var amount: Number = 0,
+        var isDivide: Boolean = true,
+        val manualValues: Map<String, Double> = emptyMap(),
+        val error: String? = null
+    )
+
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
+
+    init {
+        fetch()
+    }
+
+    fun setClosed(value: Boolean) {
+        _state.value = state.value.copy(isClosed = value)
+    }
+
+    fun setAmount(value: Number) {
+        val raw = value.toDouble()
+        val n = _state.value.selected.size
+        val minPer = _state.value.info.minValue
+        val maxPer = _state.value.info.maxValue
+
+        val newAmount = if (_state.value.isDivide && n > 0) {
+            val minTotal = minPer * n
+            val maxTotal = maxPer * n
+            raw.coerceIn(minTotal, maxTotal)
+        } else {
+            raw.coerceIn(minPer, maxPer)
+        }
+
+        _state.value = _state.value.copy(amount = newAmount)
+        updateAmountIfDivide()
+    }
+
+    fun setDivide(value: Boolean) {
+        _state.value = _state.value.copy(isDivide = value)
+        updateAmountIfDivide(isDivide = value)
+    }
+
+    private fun updateAmountIfDivide(
+        isDivide: Boolean = _state.value.isDivide,
+        amount: Double = _state.value.amount.toDouble()
+    ) {
+        if (!isDivide) return
+        val n = _state.value.selected.size
+        if (n == 0) return
+
+        val minPer = _state.value.info.minValue
+        val maxPer = _state.value.info.maxValue
+
+        val minTotal = minPer * n
+        val maxTotal = maxPer * n
+        val effAmount = amount.coerceIn(minTotal, maxTotal)
+
+        if (effAmount != _state.value.amount) {
+            _state.value = _state.value.copy(amount = effAmount)
+        }
+
+        val even = effAmount / n
+
+        val per = even.coerceIn(minPer, maxPer)
+
+        val values = splitEvenWithBounds(
+            total = effAmount,
+            parts = n,
+            minPer = minPer,
+            maxPer = maxPer
+        )
+
+        val updated = _state.value.selected
+            .mapIndexed { idx, bet -> bet.copy(value = values[idx]) }
+            .toSet()
+
+        _state.value = _state.value.copy(selected = updated)
+    }
+
+    private fun splitEvenWithBounds(
+        total: Double,
+        parts: Int,
+        minPer: Double,
+        maxPer: Double,
+        step: Double = 0.01
+    ): List<Double> {
+        require(parts > 0)
+        val base = (total / parts).coerceIn(minPer, maxPer)
+        val res = MutableList(parts) { base }
+
+        var remain = total - res.sum()
+
+        if (abs(remain) < 1e-9) {
+            return res.map { roundToStep(it, step) }
+        }
+
+        val sign = if (remain > 0) 1.0 else -1.0
+        val absStep = abs(step)
+
+        var i = 0
+        val guard = 100000
+        var cnt = 0
+        while (abs(remain) >= absStep - 1e-9 && cnt++ < guard) {
+            val next = res[i] + sign * absStep
+            if (next in minPer - 1e-9..maxPer + 1e-9) {
+                res[i] = next
+                remain -= sign * absStep
+            }
+            i = (i + 1) % parts
+        }
+
+        if (abs(remain) > 1e-9) {
+            for (j in 0 until parts) {
+                val nxt = res[j] + remain
+                if (nxt in minPer - 1e-9..maxPer + 1e-9) {
+                    res[j] = nxt
+                    break
+                }
+            }
+        }
+
+        return res.map { roundToStep(it, step) }
+    }
+
+    private fun roundToStep(value: Double, step: Double): Double {
+        if (step <= 0.0) return value
+        val k = (value / step)
+        return (round(k) * step)
+    }
+
+    fun toggleSelect(bet: Bet, mode: BetMode) {
+        val selected = _state.value.selected.toMutableSet()
+        val currentAmount = _state.value.amount
+
+        val value =
+            if (_state.value.isDivide) 0 else currentAmount
+
+        val betWithValue = BetWithValue(bet.label, bet.multiplier, value.toDouble(), mode)
+        val exists = selected.find { it -> it.label == bet.label }
+
+        if (exists !== null) {
+            selected.remove(exists)
+        } else {
+            selected.add(betWithValue)
+        }
+
+        _state.value = state.value.copy(selected = selected)
+        updateAmountIfDivide()
+    }
+
+    fun fillToAmount(bet: BetWithValue) {
+        val amount = _state.value.amount.toDouble()
+        val updatedList = _state.value.selected.map {
+            if (it.label == bet.label && it.multiplier == bet.multiplier) {
+                it.copy(value = amount)
+            } else it
+        }.toSet()
+
+        _state.value = _state.value.copy(selected = updatedList)
+    }
+
+    fun clearSelected() {
+        _state.value = state.value.copy(selected = setOf())
+    }
+
+    fun removeSelected(bet: BetWithValue) {
+        val selected = _state.value.selected.toMutableSet()
+        selected.remove(bet)
+        _state.value = state.value.copy(selected = selected)
+        updateAmountIfDivide()
+    }
+
+    fun placeBets(publicEvent: String, privateEvent: String, gameId: Int) {
+        _state.value = state.value.copy(isBetPending = true)
+        viewModelScope.launch {
+            try {
+                val info = _state.value.info
+                val selected = _state.value.selected
+                val bill = info.bill
+                val response = api.makeReceipt(
+                    gameId = gameId,
+                    bill = bill,
+                    bets = selected,
+                    publicEvent = publicEvent,
+                    privateEvent = privateEvent
+                )
+                clearSelected()
+                _printJobs.emit(response.html)
+            } catch (t: Throwable) {
+                Log.e("BET", "Error making bet", t)
+            } finally {
+                _state.value = state.value.copy(isBetPending = false)
+            }
+        }
+    }
+
+    fun fetch() {
+        _state.value = state.value.copy(isLoading = true, error = null)
+        viewModelScope.launch {
+            try {
+                val info = api.fetchBillInfo()
+                _state.value =
+                    State(isLoading = false, info = info, error = null, amount = info.minValue)
+            } catch (t: Throwable) {
+                _state.value = State(
+                    isLoading = false,
+                    info = BillInfo(),
+                    error = t.message ?: "Unknown error"
+                )
+            }
+        }
+
+    }
+
+    companion object {
+        fun factory(api: CashierApi): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return BetViewModel(api) as T
+                }
+            }
+    }
+}

@@ -1,0 +1,539 @@
+package com.fichadorada.cashbox.feature.games.ui
+
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Money
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.feature.games.presentation.GamesViewModel
+import com.fichadorada.cashbox.feature.games.presentation.ReceiptViewModel
+import com.fichadorada.cashbox.feature.games.presentation.UserViewModel
+import com.fichadorada.cashbox.feature.games.screens.ScannedReceipt
+import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.serialization.Game
+import com.fichadorada.cashbox.ui.LargeCenterAction
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import com.fichadorada.cashbox.utils.MoneyFormatter
+import com.fichadorada.cashbox.utils.currentHour
+import com.fichadorada.cashbox.utils.greetingResForHour
+import kotlinx.coroutines.delay
+import java.util.Locale
+
+@Composable
+fun HomeRoute(
+    api: CashierApi,
+    onGameClick: (Game) -> Unit = {},
+    onReportClick: () -> Unit = {},
+    onExit: () -> Unit = {}
+) {
+    val gamesVm: GamesViewModel = viewModel(factory = GamesViewModel.factory(api))
+    val userVm: UserViewModel = viewModel(factory = UserViewModel.factory(api))
+
+    val gamesState by gamesVm.state
+    val userState by userVm.state
+
+    HomeScreen(
+        userState = userState,
+        gamesState = gamesState,
+        onUserRefresh = userVm::refresh,
+        onGamesRefresh = gamesVm::refresh,
+        onGameClick = onGameClick,
+        onReportClick = onReportClick,
+        onExit = onExit
+    )
+}
+
+
+@Composable
+fun HomeScreen(
+    userState: UserViewModel.State,
+    gamesState: GamesViewModel.State,
+    onUserRefresh: () -> Unit,
+    onGamesRefresh: () -> Unit,
+    onGameClick: (Game) -> Unit,
+    onReportClick: () -> Unit,
+    onExit: () -> Unit
+) {
+    var showScanner by remember { mutableStateOf(false) }
+    var receiptCode by remember { mutableStateOf<String?>(null) }
+
+    if (showScanner) {
+        BarcodeScannerView(
+            onScanned = { raw ->
+                val code = raw.trimStart('0').ifEmpty { null }
+                showScanner = false
+                Log.d("SCAN", raw)
+                receiptCode = code
+            },
+            onClose = { showScanner = false }
+        )
+        return
+    }
+
+    ScannedReceipt(receiptCode, onDismissRequest = { receiptCode = null })
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        floatingActionButton = {
+            LargeCenterAction(
+                label = "Scan",
+                icon = Icons.Filled.QrCodeScanner,
+                onClick = { showScanner = true })
+        },
+        topBar = { HomeTopBar(onExit = onExit) }
+    ) { innerPadding ->
+//            gamesState.error != null -> ErrorState(innerPadding, gamesState.error, onGamesRefresh)
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item {
+                Hero(
+                    username = userState.username,
+                    balance = userState.balance,
+                    isLoading = userState.isLoading,
+                    onRefresh = onUserRefresh
+                )
+            }
+
+            item {
+                Column(
+                    Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SectionHeader(stringResource(R.string.my_cashier))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        HomeScreenButton(
+                            Icons.Filled.Book,
+                            stringResource(R.string.general_report),
+                            onClick = onReportClick
+                        )
+                    }
+                }
+            }
+
+            item {
+                Column(
+                    Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SectionHeader(
+                        title = stringResource(R.string.games_title),
+                        actionText = stringResource(R.string.refresh),
+                        onAction = onGamesRefresh,
+                        isActionDisabled = gamesState.isLoading
+                    )
+                }
+            }
+
+            when {
+                gamesState.isLoading -> {
+                    item {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                    }
+                }
+
+                gamesState.error != null -> {
+                    item {
+                        ErrorState(innerPadding, gamesState.error, onGamesRefresh)
+                    }
+                }
+
+                else -> {
+                    items(gamesState.items.size) { idx ->
+                        val game = gamesState.items[idx]
+                        Box(
+                            Modifier
+                                .padding(horizontal = 16.dp)
+                                .fillMaxSize()
+                        ) {
+                            GameListItem(game = game, onClick = { onGameClick(game) })
+                        }
+                    }
+                }
+            }
+
+
+            item { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeTopBar(onExit: () -> Unit = {}) {
+    Column {
+        TopAppBar(
+            title = { Text("SMART CASHIER", fontWeight = FontWeight.SemiBold) },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ),
+            actions = {
+                IconButton(
+                    onClick = onExit, colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    )
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ExitToApp,
+                        null,
+                    )
+                }
+            }
+        )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            thickness = 0.5.dp
+        )
+    }
+}
+
+@Composable
+fun HomeScreenButton(icon: ImageVector, label: String, onClick: () -> Unit = {}) {
+    Column(
+        modifier = Modifier.width(72.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        ElevatedButton(
+            onClick = onClick,
+            modifier = Modifier.size(64.dp),
+            contentPadding = PaddingValues(0.dp),
+            shape = CircleShape,
+            colors = ButtonDefaults.elevatedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 2.dp)
+        ) {
+            Icon(icon, null, modifier = Modifier.size(28.dp))
+        }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    actionText: String? = null,
+    isActionDisabled: Boolean = false,
+    onAction: (() -> Unit)? = null
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (actionText != null && onAction != null) {
+            Text(
+                actionText,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clickable(enabled = !isActionDisabled) { onAction() }
+            )
+        }
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenPreview() {
+    CashboxTheme {
+        HomeScreen(
+            onGameClick = {},
+            onUserRefresh = {},
+            onGamesRefresh = {},
+            gamesState = GamesViewModel.State(),
+            userState = UserViewModel.State(),
+            onReportClick = {},
+            onExit = {}
+        )
+    }
+}
+
+@Composable
+private fun Hero(
+    username: String = "unknown",
+    isLoading: Boolean = true,
+    balance: Double = 0.00,
+    onRefresh: () -> Unit = {}
+) {
+    val context = LocalContext.current
+
+    var greetingRes by remember { mutableIntStateOf(greetingResForHour(currentHour())) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            greetingRes = greetingResForHour(currentHour())
+        }
+    }
+
+    val greeting = stringResource(greetingRes)
+
+    val money = remember(balance) {
+        MoneyFormatter.formatMoneyParts(balance, currencyCode = "USD", locale = Locale.US)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.primaryContainer
+    ) {
+        Box(
+            Modifier
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.02f),
+                            Color.Transparent
+                        )
+                    )
+                )
+                .padding(horizontal = 16.dp, vertical = 16.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(3.dp)
+                                .background(MaterialTheme.colorScheme.background, CircleShape)
+                                .fillMaxSize()
+                        ) {
+                            Icon(
+                                Icons.Filled.Person, null,
+                                tint = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier
+                                    .padding(6.dp)
+                                    .fillMaxSize()
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            greeting,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                username,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.height(36.dp)) {
+                        Text(
+                            "$",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        if (isLoading) {
+                            Box(
+                                modifier = Modifier
+                                    .height(32.dp)
+                                    .fillMaxWidth(0.6f)
+                                    .zIndex(1f)
+                                    .background(
+                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+                                        shape = MaterialTheme.shapes.small
+                                    )
+                            )
+                        } else {
+                            Text(
+                                money.major,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Black
+                            )
+                            money.minor?.let {
+                                Text(
+                                    ".$it",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Black,
+                                    lineHeight = 32.sp
+                                )
+                            }
+                        }
+                    }
+                    IconButton(onClick = onRefresh, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = "Refresh",
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GameListItem(
+    game: Game,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        shadowElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Image(
+                painter = painterResource(game.getIcon()),
+                contentDescription = null,
+                modifier = Modifier.size(44.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    game.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ErrorState(inner: PaddingValues, message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(inner)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(stringResource(R.string.err_load_games), style = MaterialTheme.typography.titleMedium)
+        Text(message, color = MaterialTheme.colorScheme.error)
+        Button(
+            onClick = onRetry,
+            shape = MaterialTheme.shapes.medium
+        ) { Text(stringResource(R.string.retry)) }
+    }
+}

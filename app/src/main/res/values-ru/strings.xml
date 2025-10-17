@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in">Войти</string>
+    <string name="login">Логин</string>
+    <string name="password">Пароль</string>
+    <string name="err_login_required">Логин обязателен</string>
+    <string name="err_password_required">Пароль обязателен</string>
+    <string name="sign_in_failed">Ошибка входа</string>
+    <string name="err_load_games">Невозможно загрузить игры</string>
+    <string name="sign_in_desc">Введите ваши данных чтобы продолжить</string>
+    <string name="greeting_morning">Доброе утро!</string>
+    <string name="greeting_afternoon">Добрый день!</string>
+    <string name="greeting_evening">Добрый вечер!</string>
+    <string name="greeting_night">Доброй ночи!</string>
+    <string name="total_income">Общий доход</string>
+    <string name="total_paid">"Общая сумма выплат "</string>
+    <string name="pending_payment">Ожидающие выплаты</string>
+    <string name="gross_total">Валовой доход</string>
+    <string name="net_total">Чистая сумма</string>
+    <string name="statistics">Статистика</string>
+    <string name="today">Сегодня</string>
+    <string name="yesterday">Вчера</string>
+    <string name="this_month">Этот месяц</string>
+    <string name="past_month">Прошлый месяц</string>
+    <string name="accept">Применить</string>
+    <string name="general_report">Общий отчет</string>
+    <string name="retry">Повторить</string>
+    <string name="games_title">Игры</string>
+    <string name="refresh">Обновить</string>
+    <string name="my_cashier">Мой кассир</string>
+    <string name="print">Распечатать</string>
+    <string name="share">Поделиться</string>
+    <string name="select_period">Выберите период</string>
+
+    <string name="next_tir">Следующий</string>
+    <string name="place_bet">Поставить</string>
+    <string name="bets">Ставки</string>
+    <string name="results">Результаты</string>
+    <string name="numbers">Числа</string>
+    <string name="extra">Дополнительно</string>
+    <string name="even">Чётные</string>
+    <string name="odd">Нечётные</string>
+    <string name="black">Чёрные</string>
+    <string name="red">Красные</string>
+    <string name="receipt">Чек</string>
+    <string name="amount">Сумма</string>
+    <string name="clear_receipt">Очистить чек</string>
+    <string name="empty_bets">Нет выбранных ставок</string>
+    <string name="divide_amount">Разделить сумму</string>
+    <string name="total_bet_value">Итого</string>
+    <string name="place_bet_action">Подтвердить ставку(и)</string>
+    <string name="possible_win">Возможный выигрыш</string>
+    <string name="start_on">Начало в</string>
+    <string name="loading">Loading</string>
+</resources>

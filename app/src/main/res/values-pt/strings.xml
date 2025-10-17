@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in">Entrar</string>
+    <string name="login">Login</string>
+    <string name="password">Senha</string>
+    <string name="err_login_required">Login is required</string>
+    <string name="err_password_required">Password is required</string>
+    <string name="sign_in_failed">Sign in failed</string>
+    <string name="err_load_games">Unable to load games</string>
+    <string name="sign_in_desc">Insira as suas credenciais para continuar</string>
+    <string name="greeting_morning">Bom dia!</string>
+    <string name="greeting_afternoon">Boa tarde!</string>
+    <string name="greeting_evening">Boa noite!</string>
+    <string name="greeting_night">Boa noite!</string>
+    <string name="total_income">Rendimento total</string>
+    <string name="total_paid">Total pago</string>
+    <string name="pending_payment">Pagamento pendente</string>
+    <string name="gross_total">Total bruto</string>
+    <string name="net_total">Total líquido</string>
+    <string name="statistics">Estatísticas</string>
+    <string name="today">Hoje</string>
+    <string name="yesterday">Ontem</string>
+    <string name="this_month">Este mês</string>
+    <string name="past_month">Mês passado</string>
+    <string name="accept">Inscreva-se</string>
+    <string name="general_report">Relatório geral</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="games_title">Jogos</string>
+    <string name="refresh">Atualizar</string>
+    <string name="my_cashier">O meu caixa</string>
+    <string name="print">Imprimir</string>
+    <string name="share">Partilhar</string>
+    <string name="select_period">Selecione o período</string>
+
+    <string name="next_tir">Próximo</string>
+    <string name="place_bet">Apostar</string>
+    <string name="bets">Apostas</string>
+    <string name="results">Resultados</string>
+    <string name="numbers">Números</string>
+    <string name="extra">Extra</string>
+    <string name="even">Par</string>
+    <string name="odd">Ímpar</string>
+    <string name="black">Preto</string>
+    <string name="red">Vermelho</string>
+    <string name="receipt">Recibo</string>
+    <string name="amount">Valor</string>
+    <string name="clear_receipt">Limpar recibo</string>
+    <string name="empty_bets">Nenhuma aposta selecionada</string>
+    <string name="divide_amount">Dividir o valor</string>
+    <string name="total_bet_value">Total</string>
+    <string name="place_bet_action">Fazer aposta(s)</string>
+    <string name="possible_win">Ganho possível</string>
+    <string name="start_on">Começa em</string>
+    <string name="loading">Loading</string>
+</resources>
