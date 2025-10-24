@@ -71,9 +71,7 @@ class AuthActivity : ComponentActivity() {
                     Log.d("UPDATER", msg)
                 },
                 onProgress = { msg ->
-                    status.value = msg
-                    progress.floatValue = 0f
-                    Log.d("UPDATER", msg)
+                    progress.floatValue = msg
                 }
             )
             isUpdating.value = false
@@ -83,7 +81,7 @@ class AuthActivity : ComponentActivity() {
 
     private suspend fun update(
         onStatus: (String) -> Unit,
-        onProgress: (String) -> Unit
+        onProgress: (Float) -> Unit
     ): Boolean = try {
         withContext(Dispatchers.IO) {
             Updater.checkAndUpdate(
