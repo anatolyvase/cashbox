@@ -1,8 +1,35 @@
 package com.fichadorada.cashbox.http.serialization
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
+
+object SafeDoubleSerializer : KSerializer<Double?> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("FlexibleDouble", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: Double?) {
+        encoder.encodeString(value?.toString() ?: "")
+    }
+
+    override fun deserialize(decoder: Decoder): Double? {
+        val raw = decoder.decodeString().trim()
+        if (raw.isEmpty()) return null
+
+        val cleaned = raw
+            .replace(" ", "")
+            .replace(",", "")
+            .replace("−", "-")
+
+        return cleaned.toDoubleOrNull()
+    }
+}
 
 @Serializable
 data class ReceiptBet(
@@ -15,8 +42,9 @@ data class ReceiptBet(
     val betValue: String,
     @SerialName("bet_name")
     val betName: String,
-    val status: String,
-    val payout: Double?,
+    var status: String,
+    @Serializable(with = SafeDoubleSerializer::class)
+    var payout: Double?,
     @SerialName("payout_num")
     val payoutNum: Double?,
     @SerialName("public_id")
@@ -40,8 +68,9 @@ data class ReceiptBet(
     @SerialName("bonus_multiplier")
     val bonusMultiplier: Double,
     @SerialName("event_result")
-    val eventResult: String,
+    val eventResult: String?,
     @SerialName("total_payout")
+    @Serializable(with = SafeDoubleSerializer::class)
     val totalPayout: Double?,
     @SerialName("receipt_rejects_left")
     val receiptRejectsLeft: String,

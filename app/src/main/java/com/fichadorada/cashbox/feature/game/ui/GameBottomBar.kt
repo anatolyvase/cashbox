@@ -24,7 +24,7 @@ import com.fichadorada.cashbox.feature.games.ui.RoundAction
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameBottomBar(
-    onVariantClick: () -> Unit,
+    onReceipts: () -> Unit,
     onResults: () -> Unit,
 ) {
 
@@ -45,7 +45,7 @@ fun GameBottomBar(
                 RoundAction(
                     label = stringResource(R.string.bets),
                     icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                    onClick = onResults
+                    onClick = onReceipts
                 )
 
                 Spacer(Modifier.width(88.dp))

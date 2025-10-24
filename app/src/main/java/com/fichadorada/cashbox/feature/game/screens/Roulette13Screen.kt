@@ -1,5 +1,7 @@
 package com.fichadorada.cashbox.feature.game.screens
 
+import android.app.Activity
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,12 +44,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fichadorada.cashbox.AuthActivity
+import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModal
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.game.ui.GameBottomBar
 import com.fichadorada.cashbox.feature.game.ui.ResponsiveRouletteContent
-import com.fichadorada.cashbox.feature.games.ui.GameTopBar
+import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
+import com.fichadorada.cashbox.feature.game.ui.GameTopBar
+import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
+import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.LargeCenterAction
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
@@ -58,13 +67,20 @@ data class Bet(val label: String, val multiplier: Int)
 fun Roulette13Screen(
     api: CashierApi,
     gameId: Int,
-    onBack: () -> Unit
+    gameName: String,
+    onBack: () -> Unit,
+    isDoubleZero: Boolean,
+    onReceiptsClick: () -> Unit = {},
+    onEventsClick: () -> Unit = {}
 ) {
     var sheet by remember { mutableStateOf(false) }
+    var showScanner by remember { mutableStateOf(false) }
+    var receiptCode by remember { mutableStateOf<String?>(null) }
 
     var isFirstFetch by remember { mutableStateOf(true) }
     val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
     val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+
 
     LaunchedEffect(gameId) {
         gameVm.fetchEvents(gameId)
@@ -76,11 +92,6 @@ fun Roulette13Screen(
 
     var mode by remember { mutableStateOf(BetMode.Numbers) }
 
-    fun toggleBetVariant() {
-        mode = if (mode == BetMode.Numbers)
-            BetMode.Extra else BetMode.Numbers
-    }
-
     val isLoading = gameState.isLoading
     val nearestEvent = gameState.events.minByOrNull { it.publicId.toInt() }
 
@@ -89,7 +100,20 @@ fun Roulette13Screen(
         return
     }
 
-    val eventStartAt = remember(nearestEvent) { System.currentTimeMillis() + nearestEvent.timeTo * 1000 }
+    val context = LocalContext.current
+    fun navigateToAuth() {
+        context.startActivity(Intent(context, AuthActivity::class.java))
+        (context as? Activity)?.finish()
+    }
+
+    LaunchedEffect(state.isAuthError, gameState.isAuthError) {
+        if (state.isAuthError || gameState.isAuthError) {
+            navigateToAuth()
+        }
+    }
+
+    val eventStartAt =
+        remember(nearestEvent) { System.currentTimeMillis() + nearestEvent.timeTo * 1000 }
 
     Box(Modifier.fillMaxSize()) {
         if (state.isClosed || isLoading) {
@@ -117,7 +141,7 @@ fun Roulette13Screen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "Bets Closed",
+                                text = stringResource(R.string.bets_closed),
                                 style = MaterialTheme.typography.headlineSmall.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Bold
@@ -125,7 +149,7 @@ fun Roulette13Screen(
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Please wait for the next round...",
+                                text = "${stringResource(R.string.bets_closed_desc)}...",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
                                 )
@@ -148,7 +172,8 @@ fun Roulette13Screen(
                     },
                     nextRoundId = "#${nearestEvent.publicId}",
                     scheduledAtEpochMillis = eventStartAt,
-                    title = "Minimalitos"
+                    eventDate = nearestEvent.date,
+                    title = gameName
                 )
             },
             floatingActionButton = {
@@ -166,6 +191,7 @@ fun Roulette13Screen(
                         LargeCenterAction(
                             icon = Icons.Outlined.Add,
                             onClick = { sheet = true },
+                            onLongPress = { showScanner = true }
                         )
                     }
                 }
@@ -174,8 +200,8 @@ fun Roulette13Screen(
             bottomBar = {
                 Box(Modifier.fillMaxWidth()) {
                     GameBottomBar(
-                        onVariantClick = ::toggleBetVariant,
-                        onResults = {},
+                        onReceipts = onReceiptsClick,
+                        onResults = onEventsClick,
                     )
                 }
             }
@@ -186,18 +212,20 @@ fun Roulette13Screen(
                     .fillMaxSize()
             ) {
                 val selectedNumbers =
-                    state.selected.filter { it.mode === BetMode.Numbers }.map { it -> it.label.toInt() }
+                    state.selected.filter { it.mode === BetMode.Numbers }
+                        .map { it -> it.label }
                         .toSet()
                 val selectedExtra =
                     state.selected.filter { it.mode === BetMode.Extra }.map { it -> it.label }
                         .toSet()
 
                 ResponsiveRouletteContent(
+                    isDoubleZero = isDoubleZero,
                     modifier = Modifier.padding(inner),
                     mode = mode,
                     selectedNumbers = selectedNumbers,
                     onToggleNumber = { n ->
-                        val bet = Bet(n.toString(), 12)
+                        val bet = Bet(n, 12)
                         vm.toggleSelect(bet, BetMode.Numbers)
                     },
                     selectedExtra = selectedExtra,
@@ -220,12 +248,42 @@ fun Roulette13Screen(
             }
         }
     }
+
+    if (showScanner) {
+        BarcodeScannerView(
+            onScanned = { raw ->
+                val code = raw.trimStart('0').ifEmpty { null }
+                showScanner = false
+                receiptCode = code
+            },
+            onClose = { showScanner = false }
+        )
+        return
+    }
+
+    ScannedReceipt(receiptCode, onDismissRequest = { receiptCode = null })
+
+    QrReceiptDialog(
+        visible = state.qrData != null,
+        title = stringResource(R.string.receipt),
+        subtitle = "# " + (state.qrData?.id ?: ""),
+        payload = state.qrData?.link ?: "",
+        onDismiss = {
+            vm.closeQrDialog()
+        }
+    )
 }
 
 @Preview(showBackground = true, device = Devices.DEFAULT)
 @Composable
 private fun Roulette13Preview() {
     CashboxTheme {
-        Roulette13Screen(api = CashierApi(), gameId = 119, {})
+        Roulette13Screen(
+            api = CashierApi(),
+            gameId = 119,
+            gameName = "Minimalitos",
+            isDoubleZero = true,
+            onBack = {},
+        )
     }
 }

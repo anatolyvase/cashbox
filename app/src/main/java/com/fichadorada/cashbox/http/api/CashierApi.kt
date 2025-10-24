@@ -10,6 +10,7 @@ import com.fichadorada.cashbox.http.serialization.DailyReport
 import com.fichadorada.cashbox.http.serialization.DailyReportRequest
 import com.fichadorada.cashbox.http.serialization.Event
 import com.fichadorada.cashbox.http.serialization.Game
+import com.fichadorada.cashbox.http.serialization.LastEvent
 import com.fichadorada.cashbox.http.serialization.MakeReceiptRequest
 import com.fichadorada.cashbox.http.serialization.MakeReceiptResponse
 import com.fichadorada.cashbox.http.serialization.Receipt
@@ -21,6 +22,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -80,7 +82,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
 
         }
 
-        val response =  client.post("$url/makeReceiptPrint/") {
+        val response = client.post("$url/makeReceiptPrint/") {
             contentType(ContentType.Application.Json)
             setBody(
                 MakeReceiptRequest(
@@ -129,6 +131,52 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         return response.body()
     }
 
+    suspend fun payout(id: String, code: String = ""): PayoutResponse {
+        val response = client.post("$url/payoutReceipt/") {
+            contentType(ContentType.Application.Json)
+            setBody(PayoutRequest(id = id, code = code))
+        }
+        return response.body()
+    }
+
+    suspend fun fetchReceipts(start: Date, end: Date): List<Receipt> {
+        val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US)
+        val startFormatted = sdf.format(start)
+        val endFormatted = sdf.format(end)
+
+        val response = client.post("$url/getAllReceipts/") {
+            contentType(ContentType.Application.Json)
+            setBody(FetchReceiptsRequest(start = startFormatted, end = endFormatted))
+        }
+
+        return response.body()
+    }
+
+    suspend fun cancelReceipt(id: String, code: String = ""): String {
+        val response = client.post("$url/cancelReceipt/") {
+            contentType(ContentType.Application.Json)
+            setBody(CancelReceiptRequest(id, code))
+        }
+
+        return response.bodyAsText()
+    }
+
+    suspend fun fetchLastEvents(gameId: String, cnt: Int = 30): List<LastEvent> {
+        val response = client.post("https://b.ruleta.pro/api/game/getLastsEvents/") {
+            contentType(ContentType.Application.Json)
+            setBody(LastEventsRequest(gameId, cnt))
+        }
+        return response.body()
+    }
+
+    suspend fun fetchEventResult(gameId: String, eventId: String): LastEvent {
+        val response = client.post("https://b.ruleta.pro/api/game/getEventResult/") {
+            contentType(ContentType.Application.Json)
+            setBody(EventResultRequest(gameId, eventId))
+        }
+        return response.body()
+    }
+
     private fun BetWithValue.id(alias: String): String {
         val name =
             if (label == "1-6") "half1" else if (label == "7-12") "half2" else label.lowercase()
@@ -138,6 +186,35 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
 }
 
 @Serializable
+data class EventResultRequest(
+    @SerialName("game_id")
+    val gameId: String,
+    @SerialName("event_id")
+    val eventId: String,
+)
+
+@Serializable
+data class LastEventsRequest(
+    @SerialName("game_id")
+    val gameId: String,
+    val cnt: Int
+)
+
+@Serializable
+data class FetchReceiptsRequest(
+    @SerialName("date_start")
+    val start: String,
+    @SerialName("date_end")
+    val end: String,
+)
+
+@Serializable
+data class CancelReceiptRequest(val id: String, val code: String)
+
+@Serializable
+data class PayoutRequest(val id: String, val code: String)
+
+@Serializable
 data class FetchReceiptPrintRequest(val id: String, val type: String)
 
 @Serializable
@@ -145,3 +222,6 @@ data class MakeReceiptCopyRequest(val receipt: String)
 
 @Serializable
 data class MakeReceiptCopyResponse(val result: Boolean, val message: String)
+
+@Serializable
+data class PayoutResponse(val result: Boolean)

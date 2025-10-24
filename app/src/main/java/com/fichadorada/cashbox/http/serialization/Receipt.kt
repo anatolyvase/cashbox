@@ -9,7 +9,7 @@ data class Receipt(
     val id: String,
 
     @SerialName("all_can_payout")
-    val allCanPayout: String,
+    val allCanPayout: String = "n",
 
     @SerialName("can_cancel")
     val canCancel: String,
@@ -27,8 +27,10 @@ data class Receipt(
     val checkDataTz: String,
 
     @SerialName("disable_print")
-    val disablePrint: String,
+    val disablePrint: String = "n",
 
+    @SerialName("game_name")
+    val gameName: String? = null,
 
     @SerialName("is_protected")
     val isProtected: String,
@@ -43,7 +45,7 @@ data class Receipt(
     val rejectDateTz: String?,
 
     @SerialName("status")
-    val status: String,
+    var status: String,
 
     @SerialName("sum_bets")
     val sumBets: Double,
@@ -52,13 +54,13 @@ data class Receipt(
     val sumBetsFormatted: String,
 
     @SerialName("sum_payout")
-    val sumPayout: Double,
+    var sumPayout: Double?,
 
     @SerialName("sum_payout_formatted")
-    val sumPayoutFormatted: String,
+    val sumPayoutFormatted: String?,
 
     @SerialName("sum_payout_wo_jackpot")
-    val sumPayoutWithoutJackpot: Double,
+    val sumPayoutWithoutJackpot: Double?,
 
     @SerialName("event_date")
     val eventDate: Long,

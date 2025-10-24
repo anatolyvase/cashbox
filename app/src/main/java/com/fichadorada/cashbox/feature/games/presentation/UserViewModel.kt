@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.config.Configuration
 import com.fichadorada.cashbox.http.api.CashierApi
+import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.launch
 
 class UserViewModel(
@@ -14,7 +15,8 @@ class UserViewModel(
         val isLoading: Boolean = true,
         val username: String = Configuration.user.login,
         val balance: Double = 0.00,
-        val error: String? = null
+        val error: String? = null,
+        val isAuthError: Boolean = false,
     )
 
     var state = androidx.compose.runtime.mutableStateOf(State())
@@ -35,6 +37,12 @@ class UserViewModel(
                     username = Configuration.user.login,
                     error = null
                 )
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    state.value = state.value.copy(
+                        isAuthError = true,
+                    )
+                }
             } catch (t: Throwable) {
                 state.value = State(
                     isLoading = false,

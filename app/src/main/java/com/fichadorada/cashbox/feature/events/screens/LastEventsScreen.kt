@@ -1,0 +1,301 @@
+package com.fichadorada.cashbox.feature.events.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
+import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.utils.MoneyFormatter
+import kotlinx.coroutines.delay
+
+@Composable
+fun LastEventsRoute(gameId: String, api: CashierApi, onBack: () -> Unit) {
+    val vm: LastEventsViewModel = viewModel(factory = LastEventsViewModel.factory(api))
+
+    val state = vm.state.value
+
+    LaunchedEffect(gameId) {
+        vm.refetch(gameId)
+    }
+
+    LastEventsScreen(
+        state,
+        onBack,
+        onRefresh = { vm.refetch(gameId) },
+        onSearch = { vm.search(gameId, eventId = it) })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LastEventsScreen(
+    state: LastEventsViewModel.State,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    onSearch: (id: String) -> Unit
+) {
+    var isSearching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val kb = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(isSearching) {
+        if (isSearching) {
+            delay(100)
+            focusRequester.requestFocus()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                title = {
+                    if (isSearching) {
+                        TextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            placeholder = { Text(text = "Search") },
+                            textStyle = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                cursorColor = MaterialTheme.colorScheme.onPrimary,
+                                focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                                focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(0.8f),
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(0.8f)
+                            ),
+                            trailingIcon = {
+                                Row {
+                                    if (query.isNotEmpty()) {
+                                        IconButton(onClick = { query = "" }) {
+                                            Icon(Icons.Outlined.Delete, contentDescription = null)
+                                        }
+                                    }
+                                    IconButton(onClick = {
+                                        isSearching = false
+                                        query = ""
+                                        onRefresh()
+                                        kb?.hide()
+                                    }) {
+                                        Icon(Icons.Outlined.Close, contentDescription = null)
+                                    }
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Search
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    val trimmed = query.trim()
+                                    if (trimmed.isNotEmpty()) onSearch(trimmed)
+                                    kb?.hide()
+                                }
+                            )
+                        )
+                    } else {
+                        Text(stringResource(R.string.results))
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    if (!isSearching) {
+                        IconButton(onClick = { isSearching = true }) {
+                            Icon(Icons.Outlined.Search, contentDescription = "Search")
+                        }
+                    }
+                }
+            )
+        }
+    ) { inner ->
+        Column(Modifier.padding(inner)) {
+            PullToRefreshBox(
+                isRefreshing = state.isLoading,
+                onRefresh = onRefresh,
+                modifier = Modifier.padding(12.dp)
+            ) {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(state.events) {
+                        EventCard(
+                            id = it.tir,
+                            result = it.result,
+                            date = it.eventDate
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EventCardPreview() {
+    EventCard(
+        id = "83762907",
+        result = "8",
+        date = "15.10.2025 07:37:21"
+    )
+}
+
+@Composable
+fun EventCard(id: String, result: String, date: String) {
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shadowElevation = 2.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.raffle) + " #" + id,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = date,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Image(
+                modifier = Modifier
+                    .size(48.dp),
+                painter = painterResource(getImageId(result)),
+                contentDescription = null
+            )
+        }
+    }
+}
+
+private fun getImageId(n: String): Int {
+    return when (n) {
+        "00" -> R.drawable.minimalitos_00
+        "0" -> R.drawable.minimalitos_0
+        "1" -> R.drawable.minimalitos_1
+        "2" -> R.drawable.minimalitos_2
+        "3" -> R.drawable.minimalitos_3
+        "4" -> R.drawable.minimalitos_4
+        "5" -> R.drawable.minimalitos_5
+        "6" -> R.drawable.minimalitos_6
+        "7" -> R.drawable.minimalitos_7
+        "8" -> R.drawable.minimalitos_8
+        "9" -> R.drawable.minimalitos_9
+        "10" -> R.drawable.minimalitos_10
+        "11" -> R.drawable.minimalitos_11
+        "12" -> R.drawable.minimalitos_12
+        else -> R.drawable.minimalitos_0
+    }
+}

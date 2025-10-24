@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.ui.BetModalContent
 import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
+import com.fichadorada.cashbox.utils.SessionStore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +49,6 @@ fun PlaceBetModal(
 
     val state by vm.state.collectAsStateWithLifecycle()
 
-
     ModalBottomSheet(
         onDismissRequest = close,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -64,8 +64,14 @@ fun PlaceBetModal(
             clearSelected = vm::clearSelected,
             fillToAmount = vm::fillToAmount,
             onPlaceBets = {
-                vm.placeBets(publicEvent = tir, privateEvent = privateTir, gameId = gameId)
-                isPrintPending = true
+                vm.placeBets(
+                    publicEvent = tir,
+                    privateEvent = privateTir,
+                    gameId = gameId
+                )
+                if (!SessionStore.isDisablePrint()) {
+                    isPrintPending = true
+                }
             },
             setDivide = vm::setDivide,
             remove = vm::removeSelected,

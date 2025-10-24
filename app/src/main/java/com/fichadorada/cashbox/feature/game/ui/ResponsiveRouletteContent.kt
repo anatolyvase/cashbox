@@ -17,10 +17,11 @@ import com.fichadorada.cashbox.feature.game.screens.BetMode
 @Composable
 fun ResponsiveRouletteContent(
     modifier: Modifier = Modifier,
+    isDoubleZero: Boolean,
     mode: BetMode,
-    selectedNumbers: Set<Int>,
+    selectedNumbers: Set<String>,
     selectedExtra: Set<String>,
-    onToggleNumber: (Int) -> Unit,
+    onToggleNumber: (String) -> Unit,
     onToggleExtra: (String) -> Unit,
     onModeChange: (BetMode) -> Unit,
 ) {
@@ -41,6 +42,7 @@ fun ResponsiveRouletteContent(
                 ) {
                     NumberBetItems(
                         modifier = Modifier.fillMaxSize(),
+                        isDoubleZero = isDoubleZero,
                         selected = selectedNumbers,
                         toggleSelect = onToggleNumber
                     )
@@ -68,6 +70,7 @@ fun ResponsiveRouletteContent(
                     when (m) {
                         BetMode.Numbers -> NumberBetItems(
                             modifier = Modifier.fillMaxSize(),
+                            isDoubleZero = isDoubleZero,
                             selected = selectedNumbers,
                             toggleSelect = onToggleNumber
                         )

@@ -28,7 +28,7 @@
     <string name="games_title">Игры</string>
     <string name="refresh">Обновить</string>
     <string name="my_cashier">Мой кассир</string>
-    <string name="print">Распечатать</string>
+    <string name="print">Печать</string>
     <string name="share">Поделиться</string>
     <string name="select_period">Выберите период</string>
 
@@ -51,5 +51,26 @@
     <string name="place_bet_action">Подтвердить ставку(и)</string>
     <string name="possible_win">Возможный выигрыш</string>
     <string name="start_on">Начало в</string>
-    <string name="loading">Loading</string>
+
+    <string name="loading">Загрузка</string>
+    <string name="repeat">Повторить</string>
+    <string name="payout">Выплатить</string>
+    <string name="accepted_by">Принято</string>
+
+    <string name="accepted">Принято</string>
+    <string name="win">Выигрыш</string>
+    <string name="paid">Выплачено</string>
+    <string name="lost">Проигрыш</string>
+
+    <string name="raffle">Розыгрыш</string>
+
+    <string name="bets_closed">Ставки закрыты</string>
+    <string name="bets_closed_desc">Пожалуйста, дождитесь следующего раунда</string>
+
+    <string name="not_paid">Не оплачено</string>
+    <string name="rejected">Отклонено</string>
+    <string name="not_played">Не сыграно</string>
+
+    <string name="bet">Ставка</string>
+    <string name="playing">Играется</string>
 </resources>

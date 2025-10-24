@@ -1,5 +1,6 @@
-package com.fichadorada.cashbox.feature.games.ui
+package com.fichadorada.cashbox.feature.game.ui
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import com.fichadorada.cashbox.utils.SessionStore
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -44,18 +47,22 @@ fun GameTopBar(
     onTimerEnd: () -> Unit = {},
     onCloseBets: () -> Unit = {},
     scheduledAtEpochMillis: Long,
+    eventDate: String,
     title: String = "Title",
 ) {
+    val options by SessionStore.options.collectAsState()
+
+    val timezone = options?.timezone ?: "UTC-5"
+
     val onTimerEndState = rememberUpdatedState(onTimerEnd)
     val onCloseBetsState = rememberUpdatedState(onCloseBets)
 
-    val whenText = remember(scheduledAtEpochMillis) {
-        val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
-        sdf.format(Date(scheduledAtEpochMillis))
-    }
-
     var leftMs by remember(scheduledAtEpochMillis) {
         mutableLongStateOf((scheduledAtEpochMillis - System.currentTimeMillis()).coerceAtLeast(0))
+    }
+
+    val localEventDate = remember(eventDate, timezone) {
+        formatEventDate(eventDate, timezone)
     }
 
     var closeFired by remember(scheduledAtEpochMillis) { mutableStateOf(false) }
@@ -124,7 +131,7 @@ fun GameTopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        whenText,
+                        localEventDate,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimary,
                         maxLines = 1
@@ -154,12 +161,49 @@ private fun formatRemaining(ms: Long): String {
     }.trim()
 }
 
+private fun normalizeUtcOffsetToTimeZoneId(tz: String?): String {
+    if (tz.isNullOrBlank()) return "UTC"
+    val m = Regex("""^UTC(?:(?<sign>[+-])(?<h>\d{1,2})(?::?(?<m>\d{2}))?)?$""")
+        .matchEntire(tz.trim().uppercase())
+    if (m != null) {
+        val sign = m.groups["sign"]?.value ?: return "UTC"
+        val hh = m.groups["h"]?.value?.padStart(2, '0') ?: "00"
+        val mm = m.groups["m"]?.value?.padStart(2, '0') ?: "00"
+        return "GMT$sign$hh:$mm"
+    }
+    return tz
+}
+
+private fun formatEventDate(
+    eventDate: String,
+    timezone: String = "UTC-5"
+): String {
+    return try {
+        val parser = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }
+
+        val date = parser.parse(eventDate) ?: return eventDate
+
+        val tzId = normalizeUtcOffsetToTimeZoneId(timezone)
+        val formatter = SimpleDateFormat("dd.MM HH:mm", Locale.US)
+        formatter.timeZone = java.util.TimeZone.getTimeZone(tzId)
+
+        Log.d("FORMAT", formatter.timeZone.toString())
+
+        formatter.format(date)
+    } catch (e: Exception) {
+        eventDate
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun GameTopBarPreview() {
     CashboxTheme {
         GameTopBar(
             nextRoundId = "#000000",
+            eventDate = "2025-10-24 13:08:00",
             scheduledAtEpochMillis = System.currentTimeMillis() + 1000000
         )
     }

@@ -18,7 +18,7 @@ data class Game(
     @SerialName("game_type")
     val gameType: GameType,
     @SerialName("game_kind")
-    val gameKind: String? = null,
+    val gameKind: String?,
     @SerialName("bet_alias_code")
     val betAliasCode: String? = null,
     @SerialName("extra_bet_type")
@@ -82,6 +82,9 @@ data class Game(
 
         @SerialName("Race82")
         RACE82,
+
+        @SerialName("Lotto100v3")
+        LOTTO100V3,
 
         UNKNOWN
     }

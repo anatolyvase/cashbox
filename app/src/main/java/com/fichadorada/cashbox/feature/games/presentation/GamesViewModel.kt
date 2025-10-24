@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
+import io.ktor.client.plugins.ClientRequestException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
 class GamesViewModel(
@@ -13,7 +16,8 @@ class GamesViewModel(
     data class State(
         val isLoading: Boolean = true,
         val items: List<Game> = emptyList(),
-        val error: String? = null
+        val error: String? = null,
+        val isAuthError: Boolean = false
     )
 
     var state = androidx.compose.runtime.mutableStateOf(State())
@@ -30,6 +34,12 @@ class GamesViewModel(
                 val games = api.fetchGames()
                 val availableGames = games.filter { it.gameType in com.fichadorada.cashbox.config.Configuration.availableGameTypes }
                 state.value = State(isLoading = false, items = availableGames, error = null)
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    state.value = state.value.copy(
+                        isAuthError = true,
+                    )
+                }
             } catch (t: Throwable) {
                 state.value = State(isLoading = false, items = emptyList(), error = t.message ?: "Unknown error")
             }

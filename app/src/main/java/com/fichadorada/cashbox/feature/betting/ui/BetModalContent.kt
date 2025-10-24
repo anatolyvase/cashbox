@@ -155,7 +155,7 @@ fun BetModalContent(
                     shape = MaterialTheme.shapes.medium,
                     leadingIcon = {
                         Text(
-                            "$",
+                            state.info.symbol,
                             style = MaterialTheme.typography.titleSmall,
                             color = onSurface.copy(0.7f)
                         )

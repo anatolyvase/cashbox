@@ -51,5 +51,26 @@
     <string name="place_bet_action">Placer le(s) pari(s)</string>
     <string name="possible_win">Gain possible</string>
     <string name="start_on">Début à</string>
-    <string name="loading">Loading</string>
+
+    <string name="loading">Chargement</string>
+    <string name="repeat">Répéter</string>
+    <string name="payout">Paiement</string>
+    <string name="accepted_by">Accepté par</string>
+
+    <string name="accepted">Accepté</string>
+    <string name="win">Gagné</string>
+    <string name="paid">Payé</string>
+    <string name="lost">Perdu</string>
+
+    <string name="raffle">Tirage</string>
+
+    <string name="bets_closed">Paris fermés</string>
+    <string name="bets_closed_desc">Veuillez attendre le prochain tour</string>
+
+    <string name="not_paid">Non payé</string>
+    <string name="rejected">Rejeté</string>
+    <string name="not_played">Non joué</string>
+
+    <string name="bet">Pari</string>
+    <string name="playing">En cours</string>
 </resources>

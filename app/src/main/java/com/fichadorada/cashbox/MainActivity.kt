@@ -1,14 +1,10 @@
 package com.fichadorada.cashbox
 
-import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -27,9 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavType
@@ -37,14 +31,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.fichadorada.cashbox.config.Configuration
 import com.fichadorada.cashbox.config.Routes
+import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
+import com.fichadorada.cashbox.feature.game.screens.Roulette13Screen
 import com.fichadorada.cashbox.feature.games.ui.HomeRoute
+import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
+import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
-import com.fichadorada.cashbox.feature.game.screens.Roulette13Screen
-import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
 
 class MainActivity : AppCompatActivity() {
 //    override fun attachBaseContext(newBase: Context) {
@@ -60,9 +55,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val langTag = Configuration.lang
-        val locales = LocaleListCompat.forLanguageTags(langTag)
-        AppCompatDelegate.setApplicationLocales(locales)
 
         setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
 
@@ -96,6 +88,7 @@ class MainActivity : AppCompatActivity() {
 @Composable
 fun AppNav(onExit: () -> Unit = {}) {
     val nav = rememberNavController()
+    val api = CashierApi()
 
     NavHost(
         navController = nav,
@@ -115,10 +108,18 @@ fun AppNav(onExit: () -> Unit = {}) {
     ) {
         composable(Routes.GAMES) {
             HomeRoute(
-                api = CashierApi(),
+                api = api,
                 onGameClick = { game ->
-                    nav.navigate(Routes.game(game.id, game.gameType))
+                    nav.navigate(
+                        Routes.game(
+                            id = game.id,
+                            name = game.name,
+                            type = game.gameType,
+                            kind = game.gameKind,
+                        )
+                    )
                 },
+                onReceiptsClick = { nav.navigate(Routes.RECEIPTS) },
                 onReportClick = { nav.navigate(Routes.REPORT) },
                 onExit = onExit
             )
@@ -126,27 +127,55 @@ fun AppNav(onExit: () -> Unit = {}) {
 
         composable(Routes.REPORT) {
             GeneralReportRoute(
-                api = CashierApi(),
+                api = api,
                 onBack = { nav.popBackStack() }
             )
+        }
+
+        composable(Routes.RECEIPTS) {
+            ReceiptsRoute(api = api, onBack = {
+                nav.popBackStack()
+            })
+        }
+
+        composable(
+            Routes.LAST_EVENTS,
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val gameId = backStackEntry.arguments!!.getString("gameId")!!
+
+            LastEventsRoute(
+                api = api,
+                gameId = gameId,
+                onBack = { nav.popBackStack() }
+            )
+
         }
 
         composable(
             Routes.GAME,
             arguments = listOf(
                 navArgument("id") { type = NavType.IntType },
-                navArgument("type") { type = NavType.StringType }
+                navArgument("name") { type = NavType.StringType },
+                navArgument("type") { type = NavType.StringType },
+                navArgument("kind") { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val id = backStackEntry.arguments!!.getInt("id")
+            val name = backStackEntry.arguments!!.getString("name") ?: "UNKNOWN"
             val typeName = backStackEntry.arguments!!.getString("type") ?: "UNKNOWN"
             val type =
                 runCatching { Game.GameType.valueOf(typeName) }.getOrElse { Game.GameType.UNKNOWN }
+            val kind = backStackEntry.arguments!!.getString("kind")
 
             GameRoute(
                 gameId = id,
                 type = type,
-                onBack = { nav.popBackStack() }
+                gameName = name,
+                kind = kind,
+                onBack = { nav.popBackStack() },
+                onReceiptsClick = { nav.navigate(Routes.RECEIPTS) },
+                onEventsClick = { nav.navigate(Routes.events(id.toString())) }
             )
         }
     }
@@ -155,13 +184,28 @@ fun AppNav(onExit: () -> Unit = {}) {
 @Composable
 fun GameRoute(
     gameId: Int,
+    gameName: String,
+    kind: String? = null,
     type: Game.GameType,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onReceiptsClick: () -> Unit = {},
+    onEventsClick: () -> Unit = {}
 ) {
     val api = CashierApi()
 
+    val isDoubleZero = kind == "withtwozeros"
+
+
     when (type) {
-        Game.GameType.ROULETTE13 -> Roulette13Screen(api = api, gameId = gameId, onBack = onBack)
+        Game.GameType.ROULETTE13 -> Roulette13Screen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            isDoubleZero = isDoubleZero,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
 
         else -> UnsupportedGameScreen(type = type, onBack = onBack)
     }

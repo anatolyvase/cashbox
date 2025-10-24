@@ -1,11 +1,16 @@
 package com.fichadorada.cashbox.feature.auth.ui
 
 import android.os.Build
+import android.widget.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,8 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -34,44 +43,44 @@ fun SignInForm(
     onLanguageChange: (Language) -> Unit,
     onLoginChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
+    isUpdating: Boolean = false,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Localized(language = state.language, context = LocalContext.current) {
-            ConstraintLayout(Modifier.fillMaxWidth()) {
-                val (title, dropdown) = createRefs()
+    val keyboardController = LocalSoftwareKeyboardController.current
 
-                LanguageDropdown(
-                    selected = state.language,
-                    onSelect = onLanguageChange,
-                    modifier = Modifier.constrainAs(dropdown) {
-                        top.linkTo(parent.top)
-                        end.linkTo(parent.end)
-                    }
-                )
-
+    Localized(language = state.language, context = LocalContext.current) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth()) {
                 Column(
+                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.constrainAs(title) {
-                        top.linkTo(parent.top)
-                        start.linkTo(parent.start)
-                        end.linkTo(dropdown.start, margin = 12.dp)
-                        width = Dimension.fillToConstraints
-                    }
                 ) {
-                    Text("Smart cashier".uppercase(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Smart cashier".uppercase(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         stringResource(R.string.sign_in_desc),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+                LanguageDropdown(
+                    selected = state.language,
+                    onSelect = onLanguageChange,
+                )
             }
 
             FormTextField(
                 label = stringResource(R.string.login),
                 value = state.login,
                 onValueChange = onLoginChange,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        keyboardController?.hide()
+                    }),
                 errors = state.loginErrors
             )
             FormTextField(
@@ -79,16 +88,20 @@ fun SignInForm(
                 label = stringResource(R.string.password),
                 value = state.password,
                 onValueChange = onPasswordChange,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        keyboardController?.hide()
+                    }),
                 errors = state.passwordErrors
             )
 
-            val locale = LocalConfiguration.current.let {
-                if (Build.VERSION.SDK_INT >= 24) it.locales[0] else @Suppress("DEPRECATION") it.locale
-            }
-
             Button(
-                enabled = !state.isSubmitting,
-                onClick = onSubmit,
+                enabled = !state.isSubmitting && !isUpdating,
+                onClick = {
+                    keyboardController?.hide();
+                    onSubmit()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

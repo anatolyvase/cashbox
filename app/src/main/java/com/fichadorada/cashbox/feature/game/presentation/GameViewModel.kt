@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Event
+import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.launch
 
 
@@ -12,7 +13,8 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
     data class State(
         val isLoading: Boolean = true,
         val events: List<Event> = emptyList(),
-        val error: String? = null
+        val error: String? = null,
+        val isAuthError: Boolean = false,
     )
 
     var state = androidx.compose.runtime.mutableStateOf(State())
@@ -23,6 +25,12 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
             try {
                 val events = api.fetchEvents(gameId)
                 state.value = state.value.copy(events = events, isLoading = false)
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    state.value = state.value.copy(
+                        isAuthError = true,
+                    )
+                }
             } catch (e: Exception) {
                 state.value =
                     state.value.copy(events = emptyList(), error = e.message, isLoading = false)

@@ -48,8 +48,19 @@ fun printHtml(
             override fun onPageFinished(view: WebView, url: String?) {
                 val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val adapter = view.createPrintDocumentAdapter(jobName)
+
+                val widthMils = (80f / 25.4f * 1000).toInt()
+                val receipt80 = PrintAttributes.MediaSize(
+                    "RECEIPT_80MM", "80mm",
+                    widthMils,
+                    297000
+                )
+
+
                 val attrs = PrintAttributes.Builder()
                     .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                    .setMediaSize(receipt80)
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                     .build()
                 onStarted?.invoke()
                 printManager.print(jobName, adapter, attrs)

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -154,7 +155,7 @@ fun SwipeableBetCard(
                 ) {
                     Icon(
                         modifier = Modifier.size(32.dp),
-                        imageVector = Icons.Filled.Delete,
+                        imageVector = Icons.Outlined.Delete,
                         contentDescription = "Remove bet",
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f + 0.15f * p)
                     )

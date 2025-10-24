@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 
 object HttpClientProvider {
     var client = HttpClient(OkHttp) {
+        expectSuccess = true
         install(HttpCookies) {
             storage = AcceptAllCookiesStorage()
         }

@@ -4,10 +4,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.fichadorada.cashbox.config.Configuration
 import com.fichadorada.cashbox.feature.game.screens.Bet
 import com.fichadorada.cashbox.feature.game.screens.BetMode
+import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.BillInfo
+import com.fichadorada.cashbox.utils.SessionStore
+import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,14 +34,16 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
 
     data class State(
         val isLoading: Boolean = true,
-        val info: BillInfo = BillInfo(),
+        val info: BillInfo = BillInfo(minValue = 0.5, maxValue = 0.5),
+        val qrData: QRCodeUtils.Data? = null,
         val isClosed: Boolean = false,
         val selected: Set<BetWithValue> = setOf(),
         val isBetPending: Boolean = false,
         var amount: Number = 0,
         var isDivide: Boolean = true,
         val manualValues: Map<String, Double> = emptyMap(),
-        val error: String? = null
+        val error: String? = null,
+        val isAuthError: Boolean = false,
     )
 
     private val _state = MutableStateFlow(State())
@@ -204,6 +210,10 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         updateAmountIfDivide()
     }
 
+    fun closeQrDialog() {
+        _state.value = state.value.copy(qrData = null)
+    }
+
     fun placeBets(publicEvent: String, privateEvent: String, gameId: Int) {
         _state.value = state.value.copy(isBetPending = true)
         viewModelScope.launch {
@@ -219,7 +229,21 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
                     privateEvent = privateEvent
                 )
                 clearSelected()
-                _printJobs.emit(response.html)
+                if (SessionStore.isGenerateQR()) {
+                    _state.value = state.value.copy(
+                        qrData = QRCodeUtils.generateData(response.receipt)
+                    )
+                    return@launch
+                }
+                if (!SessionStore.isDisablePrint()) {
+                    _printJobs.emit(response.html)
+                }
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    _state.value = state.value.copy(
+                        isAuthError = true,
+                    )
+                }
             } catch (t: Throwable) {
                 Log.e("BET", "Error making bet", t)
             } finally {
@@ -235,16 +259,28 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
                 val info = api.fetchBillInfo()
                 _state.value =
                     State(isLoading = false, info = info, error = null, amount = info.minValue)
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    _state.value = state.value.copy(
+                        isAuthError = true,
+                        isLoading = false
+                    )
+                }
             } catch (t: Throwable) {
                 _state.value = State(
                     isLoading = false,
-                    info = BillInfo(),
+                    info = BillInfo(minValue = 0.5, maxValue = 0.5),
                     error = t.message ?: "Unknown error"
                 )
             }
         }
-
     }
+
+    private fun generateQrLink(id: String): String {
+        val base = Configuration.QR_URL
+        return "$base/?id=$id"
+    }
+
 
     companion object {
         fun factory(api: CashierApi): ViewModelProvider.Factory =

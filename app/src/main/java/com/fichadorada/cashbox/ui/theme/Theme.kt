@@ -20,9 +20,10 @@ private val CashboxColorScheme = lightColorScheme(
     secondaryContainer = Color(0xFFFFAB91), // более мягкий оттенок
     onSecondaryContainer = Color.Black,
 
-    // Третичный (можно использовать для бейджей/меток)
-    tertiary = Color(0xFFF3F3F3),
-    onTertiary = Color(0xFF1C1C1C),
+    tertiary = Color(0xFF2E7D32),          // глубокий зелёный (успешные действия, paid)
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFC8E6C9), // мягкий мятно-зелёный фон для бейджей
+    onTertiaryContainer = Color(0xFF1B5E20),
 
     // Поверхности
     background = Color(0xFFF3F3F3),
@@ -31,7 +32,7 @@ private val CashboxColorScheme = lightColorScheme(
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0E0F19),
 
-    outlineVariant = Color(0xFF424242),
+    outlineVariant = Color(0xFFE0E0E0),
 
     surfaceVariant = Color(0xFFF3F3F3), // серый для бордеров/подложек
     onSurfaceVariant = Color(0xFF424242),

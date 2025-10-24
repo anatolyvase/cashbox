@@ -1,18 +1,19 @@
 package com.fichadorada.cashbox.feature.report.screens
 
-import androidx.compose.foundation.BorderStroke
+import android.app.Activity
+import android.content.Intent
+import android.print.exportReportPdfAndShare
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -35,18 +37,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
 import com.fichadorada.cashbox.feature.report.presentation.ReportViewModel
 import com.fichadorada.cashbox.feature.report.ui.DateTimeRangeMs
 import com.fichadorada.cashbox.feature.report.ui.DateTimeRangeWheelField
@@ -59,7 +63,33 @@ fun GeneralReportRoute(api: CashierApi, onBack: () -> Unit) {
     val vm: ReportViewModel = viewModel(factory = ReportViewModel.factory(api))
     val state by vm.state
 
-    GeneralReportScreen(onBack = onBack, state = state, fetch = vm::fetchReport)
+    val context = LocalContext.current
+    fun navigateToAuth() {
+        context.startActivity(Intent(context, AuthActivity::class.java))
+        (context as? Activity)?.finish()
+    }
+
+    LaunchedEffect(state.isAuthError) {
+        if (state.isAuthError) {
+            navigateToAuth()
+        }
+    }
+
+    GeneralReportScreen(
+        onBack = onBack,
+        state = state,
+        onPrint = { vm.print(context) },
+        onShare = {
+            if (!state.isLoading) {
+                val html = vm.buildReportHtml(context, state)
+                exportReportPdfAndShare(context, html, context.getString(R.string.general_report))
+            }
+        },
+        fetch = vm::fetchReport
+    )
+    ReceiptPrinter(vm.printJobs, onStarted = {
+        vm.setIsPrintPending(false)
+    })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,6 +97,8 @@ fun GeneralReportRoute(api: CashierApi, onBack: () -> Unit) {
 fun GeneralReportScreen(
     onBack: () -> Unit,
     state: ReportViewModel.State,
+    onPrint: () -> Unit = {},
+    onShare: () -> Unit = {},
     fetch: (range: DateTimeRangeMs) -> Unit
 ) {
     Scaffold(
@@ -74,8 +106,9 @@ fun GeneralReportScreen(
         bottomBar = {
             BottomActionsBar(
                 isLoading = state.isLoading,
-                onPrint = { /* TODO */ },
-                onShare = { /* TODO */ },
+                isPrintPending = state.isPrintPending,
+                onPrint = onPrint,
+                onShare = onShare,
             )
         },
         snackbarHost = { SnackbarHost(remember { SnackbarHostState() }) },
@@ -83,7 +116,6 @@ fun GeneralReportScreen(
         LazyColumn(
             modifier = Modifier.padding(inner),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)
         ) {
             item {
                 FilterCard(
@@ -97,7 +129,9 @@ fun GeneralReportScreen(
                 )
             }
             item {
-                SectionTitle(stringResource(R.string.statistics))
+                Box(Modifier.padding(horizontal = 12.dp)) {
+                    SectionTitle(stringResource(R.string.statistics))
+                }
             }
             item {
                 KpiGrid(
@@ -167,15 +201,10 @@ private fun FilterCard(
     onRangeChange: (DateTimeRangeMs) -> Unit,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
         shadowElevation = 1.dp,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.06f)
-        ),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DateTimeRangeWheelField(
                 label = stringResource(R.string.select_period),
                 value = range,
@@ -189,7 +218,10 @@ data class KpiItem(val title: String, val value: Double, val accent: Boolean = f
 
 @Composable
 private fun KpiGrid(isLoading: Boolean, items: List<KpiItem>) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         items.chunked(1).forEach { row ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -262,23 +294,9 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun EmptyState(text: String) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        tonalElevation = 1.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(120.dp)
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
 private fun BottomActionsBar(
     isLoading: Boolean,
+    isPrintPending: Boolean,
     onPrint: () -> Unit,
     onShare: () -> Unit,
 ) {
@@ -286,20 +304,25 @@ private fun BottomActionsBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = onPrint,
-                enabled = !isLoading,
+                enabled = !isLoading && !isPrintPending,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
             ) {
-                Icon(Icons.Filled.Print, contentDescription = null)
+                if (isPrintPending) {
+                    CircularProgressIndicator(
+                        Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+
+                } else Icon(Icons.Filled.Print, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.print), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.print))
             }
             FilledTonalButton(
                 onClick = onShare,
@@ -307,11 +330,10 @@ private fun BottomActionsBar(
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.share), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.share))
             }
         }
     }

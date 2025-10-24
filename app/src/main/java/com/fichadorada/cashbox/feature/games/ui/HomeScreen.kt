@@ -1,5 +1,7 @@
 package com.fichadorada.cashbox.feature.games.ui
 
+import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,9 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Money
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Receipt
@@ -41,8 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,11 +67,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.games.presentation.GamesViewModel
-import com.fichadorada.cashbox.feature.games.presentation.ReceiptViewModel
 import com.fichadorada.cashbox.feature.games.presentation.UserViewModel
-import com.fichadorada.cashbox.feature.games.screens.ScannedReceipt
+import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.ui.LargeCenterAction
@@ -91,6 +87,7 @@ fun HomeRoute(
     api: CashierApi,
     onGameClick: (Game) -> Unit = {},
     onReportClick: () -> Unit = {},
+    onReceiptsClick: () -> Unit = {},
     onExit: () -> Unit = {}
 ) {
     val gamesVm: GamesViewModel = viewModel(factory = GamesViewModel.factory(api))
@@ -99,6 +96,18 @@ fun HomeRoute(
     val gamesState by gamesVm.state
     val userState by userVm.state
 
+    val context = LocalContext.current
+    fun navigateToAuth() {
+        context.startActivity(Intent(context, AuthActivity::class.java))
+        (context as? Activity)?.finish()
+    }
+
+    LaunchedEffect(gamesState.isAuthError, userState.isAuthError) {
+        if (gamesState.isAuthError || userState.isAuthError) {
+            navigateToAuth()
+        }
+    }
+
     HomeScreen(
         userState = userState,
         gamesState = gamesState,
@@ -106,6 +115,7 @@ fun HomeRoute(
         onGamesRefresh = gamesVm::refresh,
         onGameClick = onGameClick,
         onReportClick = onReportClick,
+        onReceiptsClick = onReceiptsClick,
         onExit = onExit
     )
 }
@@ -118,6 +128,7 @@ fun HomeScreen(
     onUserRefresh: () -> Unit,
     onGamesRefresh: () -> Unit,
     onGameClick: (Game) -> Unit,
+    onReceiptsClick: () -> Unit,
     onReportClick: () -> Unit,
     onExit: () -> Unit
 ) {
@@ -129,7 +140,6 @@ fun HomeScreen(
             onScanned = { raw ->
                 val code = raw.trimStart('0').ifEmpty { null }
                 showScanner = false
-                Log.d("SCAN", raw)
                 receiptCode = code
             },
             onClose = { showScanner = false }
@@ -143,7 +153,6 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
             LargeCenterAction(
-                label = "Scan",
                 icon = Icons.Filled.QrCodeScanner,
                 onClick = { showScanner = true })
         },
@@ -180,6 +189,11 @@ fun HomeScreen(
                             Icons.Filled.Book,
                             stringResource(R.string.general_report),
                             onClick = onReportClick
+                        )
+                        HomeScreenButton(
+                            Icons.Filled.Receipt,
+                            stringResource(R.string.bets),
+                            onClick = onReceiptsClick
                         )
                     }
                 }
@@ -337,6 +351,7 @@ private fun HomeScreenPreview() {
             gamesState = GamesViewModel.State(),
             userState = UserViewModel.State(),
             onReportClick = {},
+            onReceiptsClick = {},
             onExit = {}
         )
     }
@@ -363,7 +378,7 @@ private fun Hero(
     val greeting = stringResource(greetingRes)
 
     val money = remember(balance) {
-        MoneyFormatter.formatMoneyParts(balance, currencyCode = "USD", locale = Locale.US)
+        MoneyFormatter.formatMoneyParts(balance, locale = Locale.US)
     }
 
     Surface(
@@ -433,7 +448,7 @@ private fun Hero(
                 ) {
                     Row(Modifier.height(36.dp)) {
                         Text(
-                            "$",
+                            MoneyFormatter.getSymbol(),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Black
                         )

@@ -9,40 +9,33 @@ import java.text.DecimalFormatSymbols
 import java.util.Currency
 
 object MoneyFormatter {
-    fun format(
-        amount: Double,
-        precision: Int = 2,
-        locale: Locale = Locale.US
-    ): String {
-        val nf = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
-        val symbols = nf.decimalFormatSymbols
-        nf.decimalFormatSymbols = symbols
+    private var code = "USD"
+    private var symbol = "$"
 
-        nf.maximumFractionDigits = precision
-        nf.minimumFractionDigits = precision
-
-        return nf.format(amount)
+    fun configure(code: String, symbol: String? = null) {
+        this.code = code
+        this.symbol = symbol ?: Currency.getInstance(code).symbol
     }
+
+    fun getSymbol(): String = symbol
 
     data class MoneyParts(val major: String, val minor: String?)
 
     fun formatMoneyParts(
         amountRaw: Double,
-        currencyCode: String = "USD",
-        locale: Locale = Locale.getDefault(),
+        currencyCode: String = code,
+        locale: Locale = Locale.US,
         rounding: RoundingMode = RoundingMode.HALF_UP
     ): MoneyParts {
         val currency = Currency.getInstance(currencyCode)
-        val fraction = currency.defaultFractionDigits.coerceAtLeast(0)
+        val fraction = 2
 
         val bd = BigDecimal.valueOf(amountRaw).setScale(fraction, rounding)
 
         val dfs = DecimalFormatSymbols.getInstance(locale)
         val pattern = buildString {
             append("#,##0")
-            if (fraction > 0) {
-                append(".").append("0".repeat(fraction))
-            }
+            append(".").append("0".repeat(fraction))
         }
         val df = DecimalFormat(pattern, dfs)
         val formatted = df.format(bd)
@@ -57,19 +50,23 @@ object MoneyFormatter {
 
     fun formatCurrencyFull(
         amountRaw: Double,
-        currencyCode: String = "USD",
+        currencyCode: String = code,
         locale: Locale = Locale.US,
         rounding: RoundingMode = RoundingMode.HALF_UP
     ): String {
         val currency = Currency.getInstance(currencyCode)
         val fraction = currency.defaultFractionDigits.coerceAtLeast(0)
-        val bd = BigDecimal.valueOf(amountRaw).setScale(fraction, rounding)
+        val bd = BigDecimal.valueOf(amountRaw)
 
-        val nf = NumberFormat.getCurrencyInstance(locale).apply {
-            this.currency = currency
-            minimumFractionDigits = fraction
-            maximumFractionDigits = fraction
-        }
+        val nf = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
+        val dfs = nf.decimalFormatSymbols
+
+        dfs.currencySymbol = symbol
+        nf.decimalFormatSymbols = dfs
+
+        nf.minimumFractionDigits = 2
+        nf.maximumFractionDigits = 2
+
         return nf.format(bd)
     }
 }

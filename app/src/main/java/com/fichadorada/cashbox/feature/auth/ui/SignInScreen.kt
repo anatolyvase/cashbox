@@ -2,6 +2,7 @@ package com.fichadorada.cashbox.feature.auth.ui
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,24 +10,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.trace
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.feature.auth.presentation.SignInViewModel
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignInScreen(
     vm: SignInViewModel = viewModel(),
+    isUpdating: Boolean = false,
+    status: String = "",
+    progress: Float = 0f,
     onSignedIn: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -64,25 +74,36 @@ fun SignInScreen(
             }
         }
     ) { inner ->
-        Column(
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .padding(inner)
-                .fillMaxSize()
-                .imePadding()
-        ) {
+        Box(Modifier.padding(inner)) {
+            if (isUpdating) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        trackColor = MaterialTheme.colorScheme.background,
+                        progress = { progress }
+                    )
+                    Text(status, style = MaterialTheme.typography.labelSmall)
+                }
+            }
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 24.dp)
+                    .fillMaxSize()
             ) {
-                SignInForm(
-                    state = state,
-                    onLanguageChange = vm::updateLanguage,
-                    onLoginChange = vm::updateLogin,
-                    onPasswordChange = vm::updatePassword,
-                    onSubmit = vm::submit
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp, vertical = 24.dp)
+                ) {
+                    SignInForm(
+                        isUpdating = isUpdating,
+                        state = state,
+                        onLanguageChange = vm::updateLanguage,
+                        onLoginChange = vm::updateLogin,
+                        onPasswordChange = vm::updatePassword,
+                        onSubmit = vm::submit
+                    )
+                }
             }
         }
     }

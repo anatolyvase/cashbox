@@ -5,7 +5,10 @@ import com.fichadorada.cashbox.http.serialization.Game
 object Routes {
     const val GAMES = "games"
     const val REPORT = "report"
-    const val GAME = "game/{id}/{type}"
+    const val GAME = "game/{id}/{name}/{type}/{kind}"
+    const val LAST_EVENTS = "last_events/{gameId}"
+    const val RECEIPTS = "receipts"
 
-    fun game(id: Int, type: Game.GameType) = "game/$id/${type.name}"
+    fun game(id: Int, type: Game.GameType, name: String, kind: String? = null) = "game/$id/${name}/${type.name}/$kind"
+    fun events(gameId: String) = "last_events/$gameId"
 }

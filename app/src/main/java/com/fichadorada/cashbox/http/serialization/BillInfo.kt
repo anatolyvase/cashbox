@@ -12,9 +12,9 @@ data class BillInfo(
     val b5: Double = 0.00,
     val b6: Double = 0.00,
     @SerialName("min_bet")
-    val minValue: Double = 0.00,
+    val minValue: Double,
     @SerialName("max_bet")
-    val maxValue: Double = 0.00,
+    val maxValue: Double,
     val bill: Int = 0,
     val symbol: String = "$",
     val iso: String = "USD"

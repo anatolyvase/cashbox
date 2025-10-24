@@ -79,4 +79,6 @@ dependencies {
     implementation(libs.androidx.camera.mlkit.vision)
     implementation(libs.barcode.scanning)
     implementation(libs.androidx.concurrent.futures.ktx)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.core)
 }
