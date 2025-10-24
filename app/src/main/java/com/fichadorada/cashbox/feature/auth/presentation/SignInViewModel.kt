@@ -26,9 +26,9 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
     ViewModel() {
 
     data class State(
-        val login: String = "cajerotestcop",
+        val login: String = "",
         val loginErrors: List<Int> = emptyList(),
-        val password: String = "cajerotestcop",
+        val password: String = "",
         val passwordErrors: List<Int> = emptyList(),
         val language: Language = Language.EN,
         val isSubmitting: Boolean = false
