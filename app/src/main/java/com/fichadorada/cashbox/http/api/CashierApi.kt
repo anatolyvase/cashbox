@@ -104,8 +104,6 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
             )
         }
 
-
-        Log.d("BET", response.bodyAsText())
         return response.body()
     }
 
@@ -131,6 +129,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
             contentType(ContentType.Application.Json)
             setBody(FetchReceiptPrintRequest(id = id, type = "copy"))
         }
+
         return response.bodyAsText()
     }
 

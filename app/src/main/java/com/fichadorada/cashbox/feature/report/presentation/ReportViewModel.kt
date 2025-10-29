@@ -114,8 +114,21 @@ class ReportViewModel(val api: CashierApi) : ViewModel() {
 
         val now = sdf.format(System.currentTimeMillis())
 
-        val period = listOf(sdf.format(state.dateRange.startMs), sdf.format(state.dateRange.endMs))
-            .filter { it.isNotEmpty() }.joinToString("  —  ")
+        val start = state.dateRange.startMs ?: return ""
+        val end = state.dateRange.endMs ?: return ""
+
+        val sdfDate = SimpleDateFormat("dd.MM.yyyy", Locale.US)
+        val sdfDateTime = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.US)
+        val sdfTime = SimpleDateFormat("HH:mm:ss", Locale.US)
+
+        val startDate = Date(start)
+        val endDate = Date(end)
+
+        val period = if (sdfDate.format(startDate) == sdfDate.format(endDate)) {
+            "${sdfDate.format(startDate)} ${sdfTime.format(startDate)} - ${sdfTime.format(endDate)}"
+        } else {
+            "${sdfDateTime.format(startDate)} — ${sdfDateTime.format(endDate)}"
+        }
 
         fun money(v: Double) = MoneyFormatter.formatCurrencyFull(v)
 

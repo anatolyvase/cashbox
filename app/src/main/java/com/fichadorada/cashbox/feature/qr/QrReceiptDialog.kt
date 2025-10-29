@@ -1,6 +1,5 @@
 package com.fichadorada.cashbox.feature.qr
 
-import android.app.Activity
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -13,23 +12,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.set
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.util.EnumMap
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.set
-import com.fichadorada.cashbox.utils.hideSystemBars
 
 @Composable
 fun QrReceiptDialog(
@@ -47,11 +43,7 @@ fun QrReceiptDialog(
         generateQrBitmap(payload, sizePx, margin = 1)
     }
 
-    val view = LocalView.current
-    val activity = (view.context as Activity)
-
     fun handleDismiss() {
-        hideSystemBars(activity)
         onDismiss()
     }
 

@@ -30,8 +30,6 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -69,9 +67,6 @@ import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
@@ -83,12 +78,11 @@ import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.SessionStore
-import com.fichadorada.cashbox.utils.hideSystemBars
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-fun ReceiptsRoute(api: CashierApi, onBack: () -> Unit) {
+fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit) {
     var isPrintPending by remember { mutableStateOf(false) }
     val vm: ReceiptsViewModel = viewModel(factory = ReceiptsViewModel.factory(api))
 
@@ -98,6 +92,10 @@ fun ReceiptsRoute(api: CashierApi, onBack: () -> Unit) {
     fun navigateToAuth() {
         context.startActivity(Intent(context, AuthActivity::class.java))
         (context as? Activity)?.finish()
+    }
+
+    LaunchedEffect(gameName) {
+            vm.refetch(gameName)
     }
 
     LaunchedEffect(state.isAuthError) {
@@ -110,7 +108,7 @@ fun ReceiptsRoute(api: CashierApi, onBack: () -> Unit) {
         state = state,
         isPrintPending = isPrintPending,
         onBack = onBack,
-        onRefresh = { vm.refetch() },
+        onRefresh = { vm.refetch(gameName) },
         onPrint = {
             isPrintPending = true
             vm.fetchPrint(it)
@@ -203,7 +201,6 @@ fun ReceiptsScreen(
     val activity = (view.context as Activity)
 
     ScannedReceipt(id = selected, onDismissRequest = {
-        hideSystemBars(activity)
         selected = null }
     )
     

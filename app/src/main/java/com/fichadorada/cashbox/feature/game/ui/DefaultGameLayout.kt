@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,7 +51,6 @@ import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
 import com.fichadorada.cashbox.ui.LargeCenterAction
-import com.fichadorada.cashbox.utils.hideSystemBars
 import kotlinx.coroutines.flow.SharedFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -244,11 +242,7 @@ fun DefaultGameLayout(
         return
     }
 
-    val view = LocalView.current
-    val activity = (view.context as Activity)
-
     ScannedReceipt(id = receiptCode, onDismissRequest = {
-        hideSystemBars(activity)
         receiptCode = null }
     )
 

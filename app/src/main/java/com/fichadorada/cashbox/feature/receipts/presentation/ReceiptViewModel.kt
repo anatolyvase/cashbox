@@ -19,6 +19,15 @@ class ReceiptViewModel(
 ) : ViewModel() {
     private val _printJobs = MutableSharedFlow<String>()
     val printJobs = _printJobs.asSharedFlow()
+    private val style = """        
+            <style>
+                @page {
+                    size: auto; 
+                    margin: 0; 
+                    padding: 0;
+                }
+            </style>
+        """
 
     data class State(
         val isLoading: Boolean = true,
@@ -82,7 +91,7 @@ class ReceiptViewModel(
             try {
                 if (!SessionStore.isDisablePrint()) {
                     val response = api.fetchReceiptPrint(id)
-                    _printJobs.emit(response)
+                    _printJobs.emit(style + response)
                 }
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
@@ -106,7 +115,7 @@ class ReceiptViewModel(
                 val copyId = response.message
                 if (!SessionStore.isDisablePrint()) {
                     val print = api.fetchReceiptPrint(copyId)
-                    _printJobs.emit(print)
+                    _printJobs.emit(style + print)
                 }
                 if (SessionStore.isGenerateQR()) {
                     onQrShow(copyId)
@@ -137,7 +146,7 @@ class ReceiptViewModel(
 
                 if (print && !SessionStore.isDisablePrint()) {
                     val print = api.fetchReceiptPrint(id)
-                    _printJobs.emit(print)
+                    _printJobs.emit(style + print)
                 }
 
                 fetch(id)

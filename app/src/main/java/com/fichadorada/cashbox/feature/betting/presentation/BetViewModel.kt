@@ -32,6 +32,16 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
     private val _printJobs = MutableSharedFlow<String>()
     val printJobs = _printJobs.asSharedFlow()
 
+    private val style = """        
+            <style>
+                @page {
+                    size: auto; 
+                    margin: 0; 
+                    padding: 0;
+                }
+            </style>
+        """
+
     data class State(
         val isLoading: Boolean = true,
         val info: BillInfo = BillInfo(minValue = 0.5, maxValue = 0.5),
@@ -251,7 +261,7 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
                     return@launch
                 }
                 if (!SessionStore.isDisablePrint()) {
-                    _printJobs.emit(response.html)
+                    _printJobs.emit(style +  response.html)
                 }
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {

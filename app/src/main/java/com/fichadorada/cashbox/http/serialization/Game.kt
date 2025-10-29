@@ -57,36 +57,22 @@ data class Game(
             .trim()
     }
 
-    @Serializable
+    @Serializable(with = SafeGameTypeSerializer::class)
     enum class GameType {
-        @SerialName("Roulette")
-        ROULETTE,
+        ROULETTE, ROULETTE13, RACE6, RACE8, KENO, PICK, LOTTO100, RACE82, LOTTO100V3, UNKNOWN
+    }
 
-        @SerialName("Roulette13")
-        ROULETTE13,
+    object SafeGameTypeSerializer : KSerializer<GameType> {
+        override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("GameType", PrimitiveKind.STRING)
 
-        @SerialName("Race6")
-        RACE6,
+        override fun deserialize(decoder: Decoder): GameType {
+            val value = decoder.decodeString()
+            return GameType.entries.find { it.name.equals(value, ignoreCase = true) } ?: GameType.UNKNOWN
+        }
 
-        @SerialName("Race8")
-        RACE8,
-
-        @SerialName("Keno")
-        KENO,
-
-        @SerialName("Pick")
-        PICK,
-
-        @SerialName("Lotto100")
-        LOTTO100,
-
-        @SerialName("Race82")
-        RACE82,
-
-        @SerialName("Lotto100v3")
-        LOTTO100V3,
-
-        UNKNOWN
+        override fun serialize(encoder: Encoder, value: GameType) {
+            encoder.encodeString(value.name)
+        }
     }
 
     fun getIcon(): Int = when (this.gameType) {

@@ -1,6 +1,5 @@
 package com.fichadorada.cashbox.feature.game.lotto100.ui
 
-import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
@@ -27,14 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.utils.hideSystemBars
 
 @Composable
 private fun Lotto100KeypadDialog(
@@ -43,11 +39,8 @@ private fun Lotto100KeypadDialog(
     onConfirm: (Int) -> Unit,
 ) {
     var buffer by remember(initial) { mutableStateOf(initial.toString().padStart(2, '0')) }
-    val view = LocalView.current
-    val activity = (view.context as Activity)
 
     fun handleDismiss() {
-        hideSystemBars(activity)
         onDismiss()
     }
 
@@ -87,7 +80,7 @@ private fun Lotto100KeypadDialog(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             text = display2(buffer),
-                            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+                            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
                             color = Color.White,
                             textAlign = TextAlign.Center
                         )
@@ -166,7 +159,7 @@ private fun KeypadButton(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
                 label,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold
             )
         }

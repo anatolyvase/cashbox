@@ -56,14 +56,7 @@ fun DateTimeRangeWheelField(
 
     var sheet by remember { mutableStateOf(Sheet.None) }
 
-    val view = LocalView.current
-    val window = (view.context as? Activity)?.window
-
     fun close() {
-        val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
-        insetsController?.hide(WindowInsetsCompat.Type.systemBars())
-        insetsController?.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
         sheet = Sheet.None
     }
 

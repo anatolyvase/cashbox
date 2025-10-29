@@ -33,11 +33,7 @@ class ReceiptsViewModel(
     var state = mutableStateOf(State())
         private set
 
-    init {
-        refetch()
-    }
-
-    fun refetch() {
+    fun refetch(gameName: String? = null) {
         state.value = state.value.copy(isLoading = true, error = null, receipts = emptyList())
         viewModelScope.launch {
             try {
@@ -45,7 +41,10 @@ class ReceiptsViewModel(
                 val startMs = range.startMs ?: return@launch
                 val endMs = range.endMs ?: return@launch
 
-                val receipts = api.fetchReceipts(Date(startMs), Date(endMs))
+                Log.d("REFETCH", gameName.toString())
+
+                val receipts =
+                    api.fetchReceipts(Date(startMs), Date(endMs)).filter { if (gameName != "all") it.gameName == gameName else true }
 
                 val currentTime = System.currentTimeMillis()
                 receipts.forEach { it ->

@@ -20,12 +20,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -42,31 +41,17 @@ import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import com.fichadorada.cashbox.utils.enableImmersiveMode
 
 class MainActivity : AppCompatActivity() {
-//    override fun attachBaseContext(newBase: Context) {
-//        val locale: java.util.Locale? = java.util.Locale(Configuration.lang)
-//        val config = android.content.res.Configuration(newBase.resources.configuration)
-//        config.setLocale(locale)
-//        config.setLayoutDirection(locale)
-//
-//        val localizedContext = newBase.createConfigurationContext(config)
-//        super.attachBaseContext(localizedContext)
-//    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
 
-        val controller = WindowInsetsControllerCompat(window, window.decorView)
-        controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-
-        controller.hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.navigationBars())
-
         setContent {
+            LaunchedEffect(Unit) { enableImmersiveMode() }
             CashboxTheme {
                 AppNav(onExit = {
                     startActivity(Intent(this, AuthActivity::class.java))
@@ -78,12 +63,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        enableImmersiveMode()
+    }
 
-        val controller = WindowInsetsControllerCompat(window, window.decorView)
-        controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-
-        controller.hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.navigationBars())
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enableImmersiveMode()
     }
 }
 
@@ -121,7 +106,7 @@ fun AppNav(onExit: () -> Unit = {}) {
                         )
                     )
                 },
-                onReceiptsClick = { nav.navigate(Routes.RECEIPTS) },
+                onReceiptsClick = { nav.navigate(Routes.receiptByGame("all")) },
                 onReportClick = { nav.navigate(Routes.REPORT) },
                 onExit = onExit
             )
@@ -134,15 +119,22 @@ fun AppNav(onExit: () -> Unit = {}) {
             )
         }
 
-        composable(Routes.RECEIPTS) {
-            ReceiptsRoute(api = api, onBack = {
+        composable(
+            Routes.RECEIPTS,
+            arguments = listOf(navArgument("gameName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val gameName = backStackEntry.arguments!!.getString("gameName")
+
+            ReceiptsRoute(api = api, gameName, onBack = {
                 nav.popBackStack()
             })
         }
 
         composable(
             Routes.LAST_EVENTS,
-            arguments = listOf(navArgument("gameId") { type = NavType.StringType }, navArgument("gameName") { type = NavType.StringType })
+            arguments = listOf(
+                navArgument("gameId") { type = NavType.StringType },
+                navArgument("gameName") { type = NavType.StringType })
         ) { backStackEntry ->
             val gameId = backStackEntry.arguments!!.getString("gameId")!!
             val gameName = backStackEntry.arguments!!.getString("gameName")!!
@@ -184,7 +176,7 @@ fun AppNav(onExit: () -> Unit = {}) {
                 gameName = name,
                 kind = kind,
                 onBack = { nav.popBackStack() },
-                onReceiptsClick = { nav.navigate(Routes.RECEIPTS) },
+                onReceiptsClick = { nav.navigate(Routes.receiptByGame(name)) },
                 onEventsClick = { nav.navigate(Routes.events(id.toString(), name)) }
             )
         }
