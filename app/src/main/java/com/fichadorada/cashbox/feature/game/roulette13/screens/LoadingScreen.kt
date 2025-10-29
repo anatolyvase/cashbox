@@ -1,4 +1,4 @@
-package com.fichadorada.cashbox.feature.game.screens
+package com.fichadorada.cashbox.feature.game.roulette13.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize

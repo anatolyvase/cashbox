@@ -1,4 +1,4 @@
-package com.fichadorada.cashbox.feature.game.screens
+package com.fichadorada.cashbox.feature.game.ui
 
 import android.app.Activity
 import android.content.Intent
@@ -36,61 +36,51 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Devices
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModal
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
-import com.fichadorada.cashbox.feature.game.ui.GameBottomBar
-import com.fichadorada.cashbox.feature.game.ui.ResponsiveRouletteContent
+import com.fichadorada.cashbox.feature.game.roulette13.screens.LoadingScreen
 import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
-import com.fichadorada.cashbox.feature.game.ui.GameTopBar
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
-import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.LargeCenterAction
-import com.fichadorada.cashbox.ui.theme.CashboxTheme
-
-enum class BetMode { Numbers, Extra }
-data class Bet(val label: String, val multiplier: Int)
+import com.fichadorada.cashbox.utils.hideSystemBars
+import kotlinx.coroutines.flow.SharedFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Roulette13Screen(
-    api: CashierApi,
+fun DefaultGameLayout(
+    betsVm: BetViewModel,
+    printJobs: SharedFlow<String>,
+    gameState: GameViewModel.State,
+    alias: String,
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
-    isDoubleZero: Boolean,
     onReceiptsClick: () -> Unit = {},
-    onEventsClick: () -> Unit = {}
+    onFetchEvents: (gameId: Int) -> Unit = {},
+    onEventsClick: () -> Unit = {},
+    content: @Composable () -> Unit
 ) {
     var sheet by remember { mutableStateOf(false) }
     var showScanner by remember { mutableStateOf(false) }
     var receiptCode by remember { mutableStateOf<String?>(null) }
 
     var isFirstFetch by remember { mutableStateOf(true) }
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
-
+    val betsState by betsVm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(gameId) {
-        gameVm.fetchEvents(gameId)
+        onFetchEvents(gameId)
         isFirstFetch = false
     }
-
-    val gameState by gameVm.state
-    val state by vm.state.collectAsStateWithLifecycle()
-
-    var mode by remember { mutableStateOf(BetMode.Numbers) }
 
     val isLoading = gameState.isLoading
     val nearestEvent = gameState.events.minByOrNull { it.publicId.toInt() }
@@ -106,8 +96,8 @@ fun Roulette13Screen(
         (context as? Activity)?.finish()
     }
 
-    LaunchedEffect(state.isAuthError, gameState.isAuthError) {
-        if (state.isAuthError || gameState.isAuthError) {
+    LaunchedEffect(betsState.isAuthError, gameState.isAuthError) {
+        if (betsState.isAuthError || gameState.isAuthError) {
             navigateToAuth()
         }
     }
@@ -116,7 +106,7 @@ fun Roulette13Screen(
         remember(nearestEvent) { System.currentTimeMillis() + nearestEvent.timeTo * 1000 }
 
     Box(Modifier.fillMaxSize()) {
-        if (state.isClosed || isLoading) {
+        if (betsState.isClosed || isLoading) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -164,11 +154,11 @@ fun Roulette13Screen(
                 GameTopBar(
                     onBack = onBack,
                     onTimerEnd = {
-                        gameVm.fetchEvents(gameId)
-                        vm.setClosed(false)
+                        onFetchEvents(gameId)
+                        betsVm.setClosed(false)
                     },
                     onCloseBets = {
-                        vm.setClosed(true)
+                        betsVm.setClosed(true)
                     },
                     nextRoundId = "#${nearestEvent.publicId}",
                     scheduledAtEpochMillis = eventStartAt,
@@ -180,7 +170,7 @@ fun Roulette13Screen(
                 Box(modifier = Modifier.offset(y = 80.dp)) {
                     BadgedBox(
                         badge = {
-                            val count = state.selected.size
+                            val count = betsState.selected.size
                             if (count > 0) Badge(
                                 modifier = Modifier
                                     .size(24.dp)
@@ -211,34 +201,27 @@ fun Roulette13Screen(
                 Modifier
                     .fillMaxSize()
             ) {
-                val selectedNumbers =
-                    state.selected.filter { it.mode === BetMode.Numbers }
-                        .map { it -> it.label }
-                        .toSet()
-                val selectedExtra =
-                    state.selected.filter { it.mode === BetMode.Extra }.map { it -> it.label }
-                        .toSet()
-
-                ResponsiveRouletteContent(
-                    isDoubleZero = isDoubleZero,
-                    modifier = Modifier.padding(inner),
-                    mode = mode,
-                    selectedNumbers = selectedNumbers,
-                    onToggleNumber = { n ->
-                        val bet = Bet(n, 12)
-                        vm.toggleSelect(bet, BetMode.Numbers)
-                    },
-                    selectedExtra = selectedExtra,
-                    onToggleExtra = { tag ->
-                        val bet = Bet(tag, 2)
-                        vm.toggleSelect(bet, BetMode.Extra)
-                    },
-                    onModeChange = { mode = it }
-                )
+                Column(Modifier.padding(inner)) {
+                    content()
+                }
             }
             if (sheet) {
                 PlaceBetModal(
-                    vm = vm,
+                    state = betsState,
+                    onPlaceBets = { publicEvent, privateEvent, gameId ->
+                        betsVm.placeBets(
+                            publicEvent = publicEvent,
+                            privateEvent = privateEvent,
+                            gameId = gameId,
+                            alias = alias
+                        )
+                    },
+                    onAmountChange = betsVm::setAmount,
+                    onIsDivideChange = betsVm::setDivide,
+                    onClearSelected = betsVm::clearSelected,
+                    onRemoveSelected = betsVm::removeSelected,
+                    onFillToAmount = betsVm::fillToAmount,
+                    printJobs = printJobs,
                     eventStartAt = eventStartAt,
                     tir = nearestEvent.publicId,
                     privateTir = nearestEvent.id,
@@ -261,29 +244,21 @@ fun Roulette13Screen(
         return
     }
 
-    ScannedReceipt(receiptCode, onDismissRequest = { receiptCode = null })
+    val view = LocalView.current
+    val activity = (view.context as Activity)
+
+    ScannedReceipt(id = receiptCode, onDismissRequest = {
+        hideSystemBars(activity)
+        receiptCode = null }
+    )
 
     QrReceiptDialog(
-        visible = state.qrData != null,
+        visible = betsState.qrData != null,
         title = stringResource(R.string.receipt),
-        subtitle = "# " + (state.qrData?.id ?: ""),
-        payload = state.qrData?.link ?: "",
+        subtitle = "# " + (betsState.qrData?.id ?: ""),
+        payload = betsState.qrData?.link ?: "",
         onDismiss = {
-            vm.closeQrDialog()
+            betsVm.closeQrDialog()
         }
     )
-}
-
-@Preview(showBackground = true, device = Devices.DEFAULT)
-@Composable
-private fun Roulette13Preview() {
-    CashboxTheme {
-        Roulette13Screen(
-            api = CashierApi(),
-            gameId = 119,
-            gameName = "Minimalitos",
-            isDoubleZero = true,
-            onBack = {},
-        )
-    }
 }

@@ -54,6 +54,8 @@ class ReceiptViewModel(
                     }
                 }
 
+                Log.d("ReceiptViewModel", "bets: $bets")
+
                 state.value = State(isLoading = false, data = receipt, bets = bets, error = null)
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
@@ -96,7 +98,7 @@ class ReceiptViewModel(
         }
     }
 
-    fun makeCopy(id: String) {
+    fun makeCopy(id: String, onQrShow: (id: String) -> Unit = {}) {
         state.value = state.value.copy(isCopyLoading = true)
         viewModelScope.launch {
             try {
@@ -106,6 +108,10 @@ class ReceiptViewModel(
                     val print = api.fetchReceiptPrint(copyId)
                     _printJobs.emit(print)
                 }
+                if (SessionStore.isGenerateQR()) {
+                    onQrShow(copyId)
+                }
+                fetch(copyId)
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
                     state.value = state.value.copy(
@@ -128,11 +134,6 @@ class ReceiptViewModel(
 
                 if (!response.result)
                     throw Throwable("Unable to payout")
-
-                if (print && !SessionStore.isDisablePrint()) {
-                    val print = api.fetchReceiptPrint(id)
-                    _printJobs.emit(print)
-                }
 
                 if (print && !SessionStore.isDisablePrint()) {
                     val print = api.fetchReceiptPrint(id)

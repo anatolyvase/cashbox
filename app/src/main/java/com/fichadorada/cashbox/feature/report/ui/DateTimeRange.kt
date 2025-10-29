@@ -2,6 +2,7 @@
 
 package com.fichadorada.cashbox.feature.report.ui
 
+import android.app.Activity
 import android.graphics.Color
 import android.graphics.Paint
 import android.os.Build
@@ -16,11 +17,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.text.SimpleDateFormat
 import java.util.*
 import com.fichadorada.cashbox.R
@@ -30,9 +35,10 @@ enum class Sheet { None, StartDate, StartTime, EndDate, EndTime }
 
 @Composable
 fun DateTimeRangeWheelField(
+    modifier: Modifier = Modifier,
+    isDisabled: Boolean = false,
     value: DateTimeRangeMs,
     onValueChange: (DateTimeRangeMs) -> Unit,
-    modifier: Modifier = Modifier,
     label: String = "Periodo",
     tzId: String = "America/Asuncion",
     locale: Locale = Locale("es", "PY"),
@@ -49,6 +55,17 @@ fun DateTimeRangeWheelField(
     var end by remember { mutableLongStateOf(value.endMs ?: System.currentTimeMillis()) }
 
     var sheet by remember { mutableStateOf(Sheet.None) }
+
+    val view = LocalView.current
+    val window = (view.context as? Activity)?.window
+
+    fun close() {
+        val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
+        insetsController?.hide(WindowInsetsCompat.Type.systemBars())
+        insetsController?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        sheet = Sheet.None
+    }
 
     Column() {
         Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -83,7 +100,7 @@ fun DateTimeRangeWheelField(
     if (sheet == Sheet.StartDate || sheet == Sheet.EndDate) {
         val current = if (sheet == Sheet.StartDate) start else end
         ModalBottomSheet(
-            onDismissRequest = { sheet = Sheet.None },
+            onDismissRequest = { close() },
             containerColor = MaterialTheme.colorScheme.surface
         ) {
             DateWheel(
@@ -106,11 +123,11 @@ fun DateTimeRangeWheelField(
                 OutlinedButton(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    onClick = { sheet = Sheet.None }) { Text("Cancel") }
+                    onClick = { close() }) { Text("Cancel") }
                 Button(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    onClick = { sheet = Sheet.None }) { Text("OK") }
+                    onClick = { close() }) { Text("OK") }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -119,7 +136,7 @@ fun DateTimeRangeWheelField(
     if (sheet == Sheet.StartTime || sheet == Sheet.EndTime) {
         val current = if (sheet == Sheet.StartTime) start else end
         ModalBottomSheet(
-            onDismissRequest = { sheet = Sheet.None },
+            onDismissRequest = { close() },
             containerColor = MaterialTheme.colorScheme.surface
         ) {
             TimeWheel(
@@ -142,54 +159,19 @@ fun DateTimeRangeWheelField(
                 OutlinedButton(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    onClick = { sheet = Sheet.None }) { Text("Cancel") }
+                    onClick = { close() }) { Text("Cancel") }
                 Button(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
-                    onClick = { sheet = Sheet.None }) { Text("OK") }
+                    onClick = { close() }) { Text("OK") }
             }
             Spacer(Modifier.height(8.dp))
         }
     }
 
     Column() {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PresetButton(
-                stringResource(R.string.today),
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    val (s, e) = todayRange(tz)
-                    start = s; end = e
-                }
-            )
-            PresetButton(
-                stringResource(R.string.yesterday),
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    val (s, e) = yesterdayRange(tz)
-                    start = s; end = e
-                }
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PresetButton(
-                stringResource(R.string.this_month),
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    val (s, e) = thisMonthRange(tz)
-                    start = s; end = e
-                }
-            )
-            PresetButton(
-                stringResource(R.string.past_month),
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    val (s, e) = previousMonthRange(tz)
-                    start = s; end = e
-                }
-            )
-        }
         Button(
+            enabled = !isDisabled,
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -198,14 +180,69 @@ fun DateTimeRangeWheelField(
                 onValueChange(DateTimeRangeMs(a, b))
             }
         ) { Text(stringResource(R.string.accept)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PresetButton(
+                stringResource(R.string.today),
+                modifier = Modifier.weight(1f),
+                enabled = !isDisabled,
+                onClick = {
+                    val (s, e) = todayRange(tz)
+                    start = s; end = e
+                    onValueChange(DateTimeRangeMs(s, e))
+                }
+            )
+            PresetButton(
+                stringResource(R.string.yesterday),
+                modifier = Modifier.weight(1f),
+                enabled = !isDisabled,
+                onClick = {
+                    val (s, e) = yesterdayRange(tz)
+                    start = s; end = e
+                    onValueChange(DateTimeRangeMs(s, e))
+                }
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PresetButton(
+                stringResource(R.string.this_month),
+                modifier = Modifier.weight(1f),
+                enabled = !isDisabled,
+                onClick = {
+                    val (s, e) = thisMonthRange(tz)
+                    start = s; end = e
+                    onValueChange(DateTimeRangeMs(s, e))
+                }
+            )
+            PresetButton(
+                stringResource(R.string.past_month),
+                modifier = Modifier.weight(1f),
+                enabled = !isDisabled,
+                onClick = {
+                    val (s, e) = previousMonthRange(tz)
+                    start = s; end = e
+                    onValueChange(DateTimeRangeMs(s, e))
+                }
+            )
+        }
     }
+}
+
+@Composable
+fun DateTimeRangeWheelModal() {
+
 }
 
 
 @Composable
-private fun PresetButton(text: String, modifier: Modifier, onClick: () -> Unit) {
+private fun PresetButton(
+    text: String,
+    modifier: Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

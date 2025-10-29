@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,11 +37,13 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
 
     init {
         viewModelScope.launch {
-            settings.languageFlow.collect { saved ->
-                if (!saved.isNullOrBlank()) {
-                    setAppLocale(saved)
-                    _state.update { it.copy(language = Language.valueOf(saved.uppercase())) }
-                }
+            settings.languageFlow.firstOrNull()?.let { saved ->
+                setAppLocale(saved)
+                _state.update { it.copy(language = Language.valueOf(saved.uppercase())) }
+            }
+
+            settings.userFlow.firstOrNull()?.let { saved ->
+                _state.update { it.copy(login = saved.login, password = saved.password) }
             }
         }
     }
@@ -90,8 +93,9 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
         viewModelScope.launch {
             _state.update { it.copy(isSubmitting = true) }
             try {
-                val response = repo.signIn(User(s.login, s.password), s.language.code)
+                val response = repo.signIn(User(s.login.trim(), s.password.trim()), s.language.code)
                 settings.setLanguage(s.language.code)
+                settings.setUser(User(s.login.trim(), s.password.trim()))
                 Configuration.user = User(response.username, "")
 
                 val billInfo = repo.fetchBillInfo()

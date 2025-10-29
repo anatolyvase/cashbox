@@ -73,4 +73,13 @@
 
     <string name="bet">Pari</string>
     <string name="playing">En cours</string>
+
+    <string name="enter_number">Entrez le numéro</string>
+    <string name="clear">Effacer</string>
+    <string name="random">Aléatoire</string>
+    <string name="unselect">Désélectionner</string>
+    <string name="select">Sélectionner</string>
+    <string name="total_payout">Paiement total</string>
+
+    <string name="empty_receipts">Aucun reçu aujourd\'hui</string>
 </resources>

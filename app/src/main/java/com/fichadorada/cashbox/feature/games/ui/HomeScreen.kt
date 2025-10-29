@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +80,7 @@ import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.currentHour
 import com.fichadorada.cashbox.utils.greetingResForHour
+import com.fichadorada.cashbox.utils.hideSystemBars
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -146,8 +148,14 @@ fun HomeScreen(
         )
         return
     }
+    
+    val view = LocalView.current
+    val activity = (view.context as Activity)
 
-    ScannedReceipt(receiptCode, onDismissRequest = { receiptCode = null })
+    ScannedReceipt(id = receiptCode, onDismissRequest = {
+        hideSystemBars(activity)
+        receiptCode = null }
+    )
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -489,47 +497,6 @@ private fun Hero(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun GameListItem(
-    game: Game,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        shadowElevation = 2.dp,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(72.dp)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Image(
-                painter = painterResource(game.getIcon()),
-                contentDescription = null,
-                modifier = Modifier.size(44.dp)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    game.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Icon(
-                Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-            )
         }
     }
 }

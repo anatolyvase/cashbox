@@ -9,7 +9,7 @@ object Configuration {
     const val QR_URL = "https://miapuesta.pro"
     const val BASE_URL = "https://cb.ruleta.pro/midl/api"
 
-    val availableGameTypes = setOf(Game.GameType.ROULETTE13)
+    val availableGameTypes = setOf(Game.GameType.ROULETTE13, Game.GameType.LOTTO100, Game.GameType.LOTTO100V3)
 
     var user = User("unknown", "")
 }

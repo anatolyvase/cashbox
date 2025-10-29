@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -71,7 +72,7 @@ fun BetModalContent(
     isPrintPending: Boolean = false,
     setAmount: (Double) -> Unit = {},
     clearSelected: () -> Unit = {},
-    fillToAmount: (BetWithValue) -> Unit = {},
+    fillToAmount: (BetWithValue, Int) -> Unit = {_,_ ->},
     onPlaceBets: () -> Unit = {},
     setDivide: (Boolean) -> Unit = {},
     remove: (BetWithValue) -> Unit = {},
@@ -199,14 +200,14 @@ fun BetModalContent(
                     } else {
                         val selected = state.selected.toList()
 
-                        items(selected, key = { it.label }) { bet ->
+                        itemsIndexed(selected) { i, bet ->
                             SwipeableBetCard(
                                 tir = tir,
                                 data = bet,
                                 eventStartAt = eventStartAt,
                                 allowRightReveal = !state.isDivide,
                                 targetAmount = state.amount.toDouble(),
-                                onFillToAmount = { fillToAmount(it) },
+                                onFillToAmount = { fillToAmount(it, i) },
                                 onDelete = { it -> remove(it) }
                             )
                         }

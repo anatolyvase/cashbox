@@ -74,5 +74,7 @@ data class ReceiptBet(
     val totalPayout: Double?,
     @SerialName("receipt_rejects_left")
     val receiptRejectsLeft: String,
+    @SerialName("bet_value_postfix")
+    val postfix: String? = null,
     val ord: Int,
 )

@@ -33,7 +33,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
-import com.fichadorada.cashbox.feature.game.screens.Roulette13Screen
+import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
+import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
+import com.fichadorada.cashbox.feature.game.roulette13.screens.Roulette13Screen
 import com.fichadorada.cashbox.feature.games.ui.HomeRoute
 import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
 import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
@@ -60,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
 
         controller.hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.navigationBars())
 
@@ -79,7 +81,7 @@ class MainActivity : AppCompatActivity() {
 
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
 
         controller.hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.navigationBars())
     }
@@ -115,7 +117,7 @@ fun AppNav(onExit: () -> Unit = {}) {
                             id = game.id,
                             name = game.name,
                             type = game.gameType,
-                            kind = game.gameKind,
+                            kind = game.gameKind ?: "",
                         )
                     )
                 },
@@ -140,13 +142,21 @@ fun AppNav(onExit: () -> Unit = {}) {
 
         composable(
             Routes.LAST_EVENTS,
-            arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+            arguments = listOf(navArgument("gameId") { type = NavType.StringType }, navArgument("gameName") { type = NavType.StringType })
         ) { backStackEntry ->
             val gameId = backStackEntry.arguments!!.getString("gameId")!!
+            val gameName = backStackEntry.arguments!!.getString("gameName")!!
+
+            val specific: Map<String, String> = mapOf(
+                "Mi Suerte Mix" to "lotto100v3"
+            )
+
+            val name = if (specific[gameName] != null) "lotto100v3" else gameName
 
             LastEventsRoute(
                 api = api,
                 gameId = gameId,
+                gameName = name,
                 onBack = { nav.popBackStack() }
             )
 
@@ -175,7 +185,7 @@ fun AppNav(onExit: () -> Unit = {}) {
                 kind = kind,
                 onBack = { nav.popBackStack() },
                 onReceiptsClick = { nav.navigate(Routes.RECEIPTS) },
-                onEventsClick = { nav.navigate(Routes.events(id.toString())) }
+                onEventsClick = { nav.navigate(Routes.events(id.toString(), name)) }
             )
         }
     }
@@ -192,9 +202,7 @@ fun GameRoute(
     onEventsClick: () -> Unit = {}
 ) {
     val api = CashierApi()
-
     val isDoubleZero = kind == "withtwozeros"
-
 
     when (type) {
         Game.GameType.ROULETTE13 -> Roulette13Screen(
@@ -206,6 +214,25 @@ fun GameRoute(
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick
         )
+
+        Game.GameType.LOTTO100 -> Lotto100Screen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        Game.GameType.LOTTO100V3 -> Lotto100V3Screen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
 
         else -> UnsupportedGameScreen(type = type, onBack = onBack)
     }

@@ -17,18 +17,31 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
+import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.betting.ui.BetModalContent
 import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
 import com.fichadorada.cashbox.utils.SessionStore
+import kotlinx.coroutines.flow.SharedFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceBetModal(
-    vm: BetViewModel,
+    state: BetViewModel.State,
     tir: String,
     eventStartAt: Long,
     privateTir: String,
     gameId: Int,
+    onAmountChange: (Double) -> Unit,
+    onClearSelected: () -> Unit,
+    onFillToAmount: (BetWithValue, Int) -> Unit,
+    onPlaceBets: (
+        publicEvent: String,
+        privateEvent: String,
+        gameId: Int
+    ) -> Unit,
+    onIsDivideChange: (Boolean) -> Unit,
+    onRemoveSelected: (BetWithValue) -> Unit,
+    printJobs: SharedFlow<String>,
     close: () -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -40,14 +53,12 @@ fun PlaceBetModal(
         val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
         insetsController?.hide(WindowInsetsCompat.Type.systemBars())
         insetsController?.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
 
         onDispose {
             insetsController?.hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.navigationBars())
         }
     }
-
-    val state by vm.state.collectAsStateWithLifecycle()
 
     ModalBottomSheet(
         onDismissRequest = close,
@@ -60,23 +71,19 @@ fun PlaceBetModal(
             eventStartAt = eventStartAt,
             tir = tir,
             isPrintPending = isPrintPending,
-            setAmount = vm::setAmount,
-            clearSelected = vm::clearSelected,
-            fillToAmount = vm::fillToAmount,
+            setAmount = onAmountChange,
+            clearSelected = onClearSelected,
+            fillToAmount = onFillToAmount,
             onPlaceBets = {
-                vm.placeBets(
-                    publicEvent = tir,
-                    privateEvent = privateTir,
-                    gameId = gameId
-                )
+                onPlaceBets(tir, privateTir, gameId)
                 if (!SessionStore.isDisablePrint()) {
                     isPrintPending = true
                 }
             },
-            setDivide = vm::setDivide,
-            remove = vm::removeSelected,
+            setDivide = onIsDivideChange,
+            remove = onRemoveSelected,
             onClose = close
         )
-        ReceiptPrinter(vm.printJobs, onStarted = { isPrintPending = false })
+        ReceiptPrinter(printJobs, onStarted = { isPrintPending = false })
     }
 }

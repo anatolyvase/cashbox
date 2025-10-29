@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Cashbox</string>
+    <string name="app_name" translatable="false">Smart Cashier</string>
     <string name="sign_in">Sign in</string>
     <string name="login">Login</string>
     <string name="password">Password</string>
@@ -48,6 +48,7 @@
     <string name="empty_bets">No bets selected</string>
     <string name="divide_amount">Divide the amount</string>
     <string name="total_bet_value">Total</string>
+    <string name="total_payout">Total payout</string>
     <string name="place_bet_action">Confirm bet(s)</string>
     <string name="possible_win">Possible win</string>
     <string name="start_on">Start on</string>
@@ -73,4 +74,12 @@
 
     <string name="bet">Bet</string>
     <string name="playing">Playing</string>
+
+    <string name="enter_number">Enter number</string>
+    <string name="clear">Reset</string>
+    <string name="random">Random</string>
+    <string name="unselect">Unselect</string>
+    <string name="select">Select</string>
+
+    <string name="empty_receipts">No receipts today</string>
 </resources>

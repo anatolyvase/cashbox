@@ -67,9 +67,6 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val view = LocalView.current
-    val window = (view.context as? Activity)?.window
-
     val context = LocalContext.current
     fun navigateToAuth() {
         context.startActivity(Intent(context, AuthActivity::class.java))
@@ -93,10 +90,6 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
             containerColor = MaterialTheme.colorScheme.surface,
             sheetState = sheetState,
             onDismissRequest = {
-                val insetsController = window?.let { WindowCompat.getInsetsController(it, view) }
-                insetsController?.hide(WindowInsetsCompat.Type.systemBars())
-                insetsController?.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 onDismissRequest()
             }) {
             if (state.isLoading) {
@@ -124,8 +117,12 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
                         isPrintPending = true
                     },
                     onRepeat = {
-                        vm.makeCopy(id)
-                        isCopyPrintPending = true
+                        vm.makeCopy(id) {
+                            qrData = QRCodeUtils.generateData(it)
+                        }
+                        if (!SessionStore.isDisablePrint()) {
+                            isCopyPrintPending = true
+                        }
                     },
                     onShowQr = {
                         qrData = QRCodeUtils.generateData(id)
@@ -264,6 +261,7 @@ private fun Content(
                 ReceiptBetItem(
                     tir = it.publicId,
                     game = it.gameName,
+                    postfix = it.postfix,
                     payout = it.payout ?: 0.00,
                     status = it.status,
                     betAmount = it.betSum,
@@ -278,6 +276,7 @@ private fun Content(
         )
 
         ActionsFooter(
+            totalPayout = data.sumPayout,
             isPayoutEnabled = data.status == "not_paid" && data.allCanPayout == "y",
             isPrintLoading = isPrintLoading,
             onPrint = onPrint,

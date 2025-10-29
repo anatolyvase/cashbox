@@ -68,19 +68,29 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
     suspend fun makeReceipt(
         gameId: Int,
         bill: Int,
-        bets: Set<BetWithValue>,
+        bets: List<BetWithValue>,
         publicEvent: String,
-        privateEvent: String
+        privateEvent: String,
+        alias: String = "r13_"
     ): MakeReceiptResponse {
         val requestBets = bets.map {
             MakeReceiptRequest.Bet(
                 betValue = it.value,
                 event = privateEvent,
                 publicEvent = publicEvent,
-                bet = it.id("r13")
+                bet = it.id(alias)
             )
 
         }
+
+        Log.d(
+            "MAKEREQUEST", MakeReceiptRequest(
+                game = gameId,
+                bill = bill,
+                responseType = "html",
+                bets = requestBets,
+            ).toString()
+        )
 
         val response = client.post("$url/makeReceiptPrint/") {
             contentType(ContentType.Application.Json)
@@ -93,6 +103,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
                 )
             )
         }
+
 
         Log.d("BET", response.bodyAsText())
         return response.body()
@@ -177,13 +188,49 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         return response.body()
     }
 
+    suspend fun fetchLotto100Multipliers(gameId: Int): Map<String, Int>  {
+        val response = client.post("$url/getLotto100v3Bets/") {
+            contentType(ContentType.Application.Json)
+            setBody(Lotto100MultipliersRequest(gameId = gameId))
+        }
+
+        val body = response.body<L100V3Response>()
+
+        fun maxOfMap(map: Map<String, Int>): Int {
+            return map.values.maxOrNull() ?: 0
+        }
+
+        return mapOf(
+            "quiniela" to maxOfMap(body.quiniela),
+            "pale" to maxOfMap(body.pale),
+            "tripleta" to maxOfMap(body.tripleta)
+        )
+    }
+
     private fun BetWithValue.id(alias: String): String {
         val name =
             if (label == "1-6") "half1" else if (label == "7-12") "half2" else label.lowercase()
 
-        return "${alias}_${name}"
+        return "${alias}${name}"
     }
 }
+
+@Serializable
+data class Lotto100MultipliersRequest(
+    val gameId: Int,
+)
+
+@Serializable
+data class L100V3Response(
+    @SerialName("l100v3-quiniela")
+    val quiniela: Map<String, Int> = emptyMap(),
+
+    @SerialName("l100v3-pale")
+    val pale: Map<String, Int> = emptyMap(),
+
+    @SerialName("l100v3-tripleta")
+    val tripleta: Map<String, Int> = emptyMap()
+)
 
 @Serializable
 data class EventResultRequest(

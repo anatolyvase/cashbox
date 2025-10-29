@@ -1,5 +1,11 @@
 package com.fichadorada.cashbox.feature.receipts.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode
@@ -31,11 +39,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import com.fichadorada.cashbox.utils.MoneyFormatter
 
 @Composable
 fun ActionsFooter(
+    totalPayout: Double?,
     isPayoutEnabled: Boolean,
     isPrintLoading: Boolean,
     onPrint: () -> Unit,
@@ -55,44 +68,16 @@ fun ActionsFooter(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            if (isPayoutEnabled) {
-                Row() {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        enabled = !isPayoutLoading,
-                        onClick = { onPayout(payoutPrint) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF4CAF50)
-                        ),
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (isPayoutLoading)
-                                CircularProgressIndicator(
-                                    Modifier.size(16.dp),
-                                    strokeWidth = 2.dp
-                                )
-                            else
-                                Icon(Icons.Default.Paid, contentDescription = null)
-                            Text(stringResource(R.string.payout))
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (isQrCodeEnabled) {
-                            Icon(imageVector = Icons.Default.QrCode, contentDescription = null)
-                        } else {
-                            Icon(imageVector = Icons.Default.Print, contentDescription = null)
-                        }
-                        Checkbox(
-                            enabled = !isPrintDisabled || isQrCodeEnabled,
-                            checked = payoutPrint,
-                            onCheckedChange = { payoutPrint = it })
-                    }
-                }
+            if (isPayoutEnabled && totalPayout != null) {
+                PayoutAccordion(
+                    totalPayout = totalPayout,
+                    isPayoutLoading = isPayoutLoading,
+                    onPayout = onPayout,
+                    payoutPrint = payoutPrint,
+                    onTogglePrint = { payoutPrint = it },
+                    isPrintDisabled = isPrintDisabled,
+                    isQrCodeEnabled = isQrCodeEnabled
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -159,5 +144,128 @@ fun ActionsFooter(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PayoutAccordion(
+    totalPayout: Double,
+    isPayoutLoading: Boolean,
+    onPayout: (print: Boolean) -> Unit,
+    payoutPrint: Boolean,
+    onTogglePrint: (Boolean) -> Unit,
+    isPrintDisabled: Boolean,
+    isQrCodeEnabled: Boolean
+) {
+    val formatted = remember(totalPayout) { MoneyFormatter.formatCurrencyFull(totalPayout) }
+    var expanded by remember { mutableStateOf(false) }
+
+    Surface(
+        tonalElevation = 2.dp,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Paid,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.total_payout),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = formatted,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.width(4.dp))
+                Icon(
+                    imageVector = if (expanded) Icons.Default.KeyboardArrowUp
+                    else Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (isQrCodeEnabled) Icons.Default.QrCode else Icons.Default.Print,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (isQrCodeEnabled) "QR" else stringResource(R.string.print),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Checkbox(
+                            enabled = !isPrintDisabled || isQrCodeEnabled,
+                            checked = payoutPrint,
+                            onCheckedChange = onTogglePrint
+                        )
+                    }
+
+                    Button(
+                        onClick = { onPayout(payoutPrint) },
+                        enabled = !isPayoutLoading,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF4CAF50)
+                        )
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (isPayoutLoading)
+                                CircularProgressIndicator(
+                                    Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            else
+                                Icon(Icons.Default.Paid, contentDescription = null)
+                            Text(stringResource(R.string.payout))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, device = NEXUS_5)
+@Composable
+fun ActionsFooterPreview() {
+    CashboxTheme {
+        ActionsFooter(4000000000000.00, true, false, {}, false, false, false, {}, false, {}) { }
     }
 }

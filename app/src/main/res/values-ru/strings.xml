@@ -73,4 +73,13 @@
 
     <string name="bet">Ставка</string>
     <string name="playing">Играется</string>
+
+    <string name="enter_number">Введите номер</string>
+    <string name="clear">Очистить</string>
+    <string name="random">Случайно</string>
+    <string name="unselect">Отменить выбор</string>
+    <string name="select">Выбрать</string>
+    <string name="total_payout">Общая выплата</string>
+
+    <string name="empty_receipts">Сегодня нет чеков</string>
 </resources>

@@ -1,7 +1,6 @@
 package com.fichadorada.cashbox.feature.betting.utils
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -11,7 +10,6 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
-import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.withContext
@@ -40,6 +38,24 @@ fun printHtml(
     baseUrl: String? = null,
     onStarted: (() -> Unit)? = null
 ) {
+    fun mmToMils(mm: Int): Int {
+        return ((mm / 25.4) * 1000.0).toInt()
+    }
+
+    val widthMm = 81
+    val heightMm = 1000
+    val widthMils = mmToMils(widthMm)
+    val heightMils = mmToMils(heightMm)
+
+    val longC7 = PrintAttributes.MediaSize(
+        /* id    = */ "C7_81x1000MM",
+        /* label = */ "C7 81×1000 mm",
+        /* widthMils = */ widthMils,
+        /* heightMils = */ heightMils
+    )
+
+    val resolution = PrintAttributes.Resolution("thermal", "Thermal 203dpi", 300, 300)
+
     WebView(context).apply {
         settings.javaScriptEnabled = false
         settings.loadsImagesAutomatically = true
@@ -49,18 +65,12 @@ fun printHtml(
                 val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val adapter = view.createPrintDocumentAdapter(jobName)
 
-                val widthMils = (80f / 25.4f * 1000).toInt()
-                val receipt80 = PrintAttributes.MediaSize(
-                    "RECEIPT_80MM", "80mm",
-                    widthMils,
-                    297000
-                )
-
-
                 val attrs = PrintAttributes.Builder()
                     .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
-                    .setMediaSize(receipt80)
+                    .setMediaSize(longC7)
+                    .setResolution(resolution)
                     .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .setDuplexMode(PrintAttributes.DUPLEX_MODE_NONE)
                     .build()
                 onStarted?.invoke()
                 printManager.print(jobName, adapter, attrs)

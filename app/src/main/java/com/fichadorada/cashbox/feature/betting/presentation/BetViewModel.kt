@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.config.Configuration
-import com.fichadorada.cashbox.feature.game.screens.Bet
-import com.fichadorada.cashbox.feature.game.screens.BetMode
+import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
+import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.BillInfo
@@ -37,7 +37,7 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         val info: BillInfo = BillInfo(minValue = 0.5, maxValue = 0.5),
         val qrData: QRCodeUtils.Data? = null,
         val isClosed: Boolean = false,
-        val selected: Set<BetWithValue> = setOf(),
+        val selected: List<BetWithValue> = emptyList(),
         val isBetPending: Boolean = false,
         var amount: Number = 0,
         var isDivide: Boolean = true,
@@ -112,7 +112,6 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
 
         val updated = _state.value.selected
             .mapIndexed { idx, bet -> bet.copy(value = values[idx]) }
-            .toSet()
 
         _state.value = _state.value.copy(selected = updated)
     }
@@ -169,7 +168,7 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
     }
 
     fun toggleSelect(bet: Bet, mode: BetMode) {
-        val selected = _state.value.selected.toMutableSet()
+        val selected = _state.value.selected.toMutableList()
         val currentAmount = _state.value.amount
 
         val value =
@@ -188,23 +187,38 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         updateAmountIfDivide()
     }
 
-    fun fillToAmount(bet: BetWithValue) {
+    fun addToSelected(bet: Bet, mode: BetMode) {
+        val selected = _state.value.selected.toMutableList()
+        val currentAmount = _state.value.amount
+
+        val value =
+            if (_state.value.isDivide) 0 else currentAmount
+
+        val betWithValue = BetWithValue(bet.label, bet.multiplier, value.toDouble(), mode)
+
+        selected.add(betWithValue)
+
+        _state.value = state.value.copy(selected = selected)
+        updateAmountIfDivide()
+    }
+
+    fun fillToAmount(bet: BetWithValue, index: Int? = null) {
         val amount = _state.value.amount.toDouble()
-        val updatedList = _state.value.selected.map {
-            if (it.label == bet.label && it.multiplier == bet.multiplier) {
+        val updatedList = _state.value.selected.mapIndexed { i, it ->
+            if (index == i) {
                 it.copy(value = amount)
             } else it
-        }.toSet()
+        }
 
         _state.value = _state.value.copy(selected = updatedList)
     }
 
     fun clearSelected() {
-        _state.value = state.value.copy(selected = setOf())
+        _state.value = state.value.copy(selected = emptyList())
     }
 
     fun removeSelected(bet: BetWithValue) {
-        val selected = _state.value.selected.toMutableSet()
+        val selected = _state.value.selected.toMutableList()
         selected.remove(bet)
         _state.value = state.value.copy(selected = selected)
         updateAmountIfDivide()
@@ -214,7 +228,7 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         _state.value = state.value.copy(qrData = null)
     }
 
-    fun placeBets(publicEvent: String, privateEvent: String, gameId: Int) {
+    fun placeBets(publicEvent: String, privateEvent: String, gameId: Int, alias: String = "r13_") {
         _state.value = state.value.copy(isBetPending = true)
         viewModelScope.launch {
             try {
@@ -226,7 +240,8 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
                     bill = bill,
                     bets = selected,
                     publicEvent = publicEvent,
-                    privateEvent = privateEvent
+                    privateEvent = privateEvent,
+                    alias,
                 )
                 clearSelected()
                 if (SessionStore.isGenerateQR()) {
@@ -274,11 +289,6 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
                 )
             }
         }
-    }
-
-    private fun generateQrLink(id: String): String {
-        val base = Configuration.QR_URL
-        return "$base/?id=$id"
     }
 
 

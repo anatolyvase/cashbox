@@ -6,9 +6,9 @@ object Routes {
     const val GAMES = "games"
     const val REPORT = "report"
     const val GAME = "game/{id}/{name}/{type}/{kind}"
-    const val LAST_EVENTS = "last_events/{gameId}"
+    const val LAST_EVENTS = "last_events/{gameId}/{gameName}"
     const val RECEIPTS = "receipts"
 
     fun game(id: Int, type: Game.GameType, name: String, kind: String? = null) = "game/$id/${name}/${type.name}/$kind"
-    fun events(gameId: String) = "last_events/$gameId"
+    fun events(gameId: String, gameName: String) = "last_events/$gameId/$gameName"
 }

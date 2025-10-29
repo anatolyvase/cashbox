@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,11 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
         val sdf = SimpleDateFormat("dd.MM HH:mm:ss", Locale.getDefault())
         sdf.format(Date(eventStartAt))
     }
+
+    val specificLabel: String? = if (label.contains("quiniela") || label.contains("pale") || label.contains("tripleta")) {
+        val (type, numbers) = parseBetWithType(label)
+        "${type.capitalize(Locale.US)} (${numbers.joinToString(", ")})"
+    } else label
 
     Surface(
         Modifier.fillMaxWidth(),
@@ -62,7 +68,7 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
                         )
                     }
                     Text(
-                        "– $label",
+                        "– $specificLabel",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f), textAlign = TextAlign.End
                     )
@@ -91,4 +97,12 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
             }
         }
     }
+}
+
+private fun parseBetWithType(input: String): Pair<String, List<Int>> {
+    val parts = input.lowercase().split("_")
+    if (parts.size < 2) return "" to emptyList()
+    val type = parts.first()
+    val numbers = parts.drop(1).mapNotNull { it.toIntOrNull() }
+    return type to numbers
 }

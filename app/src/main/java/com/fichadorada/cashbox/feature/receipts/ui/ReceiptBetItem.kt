@@ -35,6 +35,7 @@ import java.util.Locale
 fun ReceiptBetItem(
     modifier: Modifier = Modifier,
     tir: String,
+    postfix: String? = null,
     game: String,
     betName: String,
     betAmount: Double,
@@ -48,6 +49,7 @@ fun ReceiptBetItem(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    val title = betName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
 
     Surface(
         shadowElevation = 1.dp,
@@ -64,7 +66,7 @@ fun ReceiptBetItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "– " + betName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() },
+                    text = "– $title ${postfix ?: ""}" ,
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

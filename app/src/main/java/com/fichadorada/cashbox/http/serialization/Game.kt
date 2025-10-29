@@ -18,7 +18,7 @@ data class Game(
     @SerialName("game_type")
     val gameType: GameType,
     @SerialName("game_kind")
-    val gameKind: String?,
+    val gameKind: String? = null,
     @SerialName("bet_alias_code")
     val betAliasCode: String? = null,
     @SerialName("extra_bet_type")
@@ -103,7 +103,7 @@ data class Game(
 
         GameType.RACE6, GameType.RACE8 -> raceIcon(name)
 
-        GameType.KENO, GameType.PICK, GameType.LOTTO100 -> R.drawable.keno
+        GameType.KENO, GameType.PICK, GameType.LOTTO100, GameType.LOTTO100V3 -> R.drawable.keno_black
 
         else -> R.drawable.game_common
     }

@@ -36,7 +36,7 @@ class AuthActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.statusBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
         }
 
         val settings = SettingsStore(this)
@@ -53,9 +53,9 @@ class AuthActivity : ComponentActivity() {
                 CashboxTheme {
                     SignInScreen(
                         vm = vm,
-                        isUpdating = false,
-                        status = "",
-                        progress = 0f,
+                        isUpdating = isUpdating.value,
+                        status = status.value,
+                        progress = progress.floatValue,
                         onSignedIn = {
                             startActivity(Intent(this@AuthActivity, MainActivity::class.java))
                             finish()

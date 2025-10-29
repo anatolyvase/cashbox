@@ -3,6 +3,7 @@ package com.fichadorada.cashbox.feature.events.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,21 +11,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
@@ -48,28 +45,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
 import com.fichadorada.cashbox.http.api.CashierApi
-import com.fichadorada.cashbox.utils.MoneyFormatter
 import kotlinx.coroutines.delay
 
+enum class EventSkin {
+    MINIMALITOS,
+    LOTTO100,
+    LOTTO100V3,
+    UNKNOWN
+}
+
 @Composable
-fun LastEventsRoute(gameId: String, api: CashierApi, onBack: () -> Unit) {
+fun LastEventsRoute(gameId: String, gameName: String, api: CashierApi, onBack: () -> Unit) {
     val vm: LastEventsViewModel = viewModel(factory = LastEventsViewModel.factory(api))
 
     val state = vm.state.value
@@ -78,9 +82,18 @@ fun LastEventsRoute(gameId: String, api: CashierApi, onBack: () -> Unit) {
         vm.refetch(gameId)
     }
 
+    val skin = when {
+        gameName.lowercase().contains("lotto100v3") -> EventSkin.LOTTO100V3
+        gameName.lowercase().contains("loto100") -> EventSkin.LOTTO100
+        gameName.lowercase().contains("minimalitos") -> EventSkin.MINIMALITOS
+        else -> EventSkin.UNKNOWN
+    }
+
+
     LastEventsScreen(
-        state,
-        onBack,
+        state = state,
+        skin = skin,
+        onBack = onBack,
         onRefresh = { vm.refetch(gameId) },
         onSearch = { vm.search(gameId, eventId = it) })
 }
@@ -89,6 +102,7 @@ fun LastEventsRoute(gameId: String, api: CashierApi, onBack: () -> Unit) {
 @Composable
 fun LastEventsScreen(
     state: LastEventsViewModel.State,
+    skin: EventSkin,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onSearch: (id: String) -> Unit
@@ -134,8 +148,12 @@ fun LastEventsScreen(
                                 focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
-                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(0.8f),
-                                focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(0.8f)
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(
+                                    0.8f
+                                ),
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(
+                                    0.8f
+                                )
                             ),
                             trailingIcon = {
                                 Row {
@@ -196,7 +214,8 @@ fun LastEventsScreen(
                         EventCard(
                             id = it.tir,
                             result = it.result,
-                            date = it.eventDate
+                            date = it.eventDate,
+                            skin = skin,
                         )
                     }
                 }
@@ -210,13 +229,14 @@ fun LastEventsScreen(
 fun EventCardPreview() {
     EventCard(
         id = "83762907",
-        result = "8",
-        date = "15.10.2025 07:37:21"
+        result = "99-99-99",
+        date = "15.10.2025 07:37:21",
+        skin = EventSkin.LOTTO100V3
     )
 }
 
 @Composable
-fun EventCard(id: String, result: String, date: String) {
+fun EventCard(id: String, skin: EventSkin, result: String, date: String) {
 
     Surface(
         modifier = Modifier
@@ -270,13 +290,58 @@ fun EventCard(id: String, result: String, date: String) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Image(
-                modifier = Modifier
-                    .size(48.dp),
-                painter = painterResource(getImageId(result)),
-                contentDescription = null
-            )
+            when (skin) {
+                EventSkin.LOTTO100 -> {
+                    Lotto100Avatar(n = result)
+                }
+
+                EventSkin.LOTTO100V3 -> {
+                    result.split("-").forEach {
+                        Lotto100Avatar(
+                            n = it,
+                            size = 38.dp,
+                            textStyle = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                }
+
+                EventSkin.MINIMALITOS -> {
+                    Image(
+                        modifier = Modifier
+                            .size(48.dp),
+                        painter = painterResource(getImageId(result)),
+                        contentDescription = null
+                    )
+                }
+
+                EventSkin.UNKNOWN -> {
+                    Text(result)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Lotto100Avatar(
+    n: String,
+    size: Dp = 48.dp,
+    textStyle: TextStyle = MaterialTheme.typography.headlineSmall
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
+    ) {
+        Text(
+            n,
+            modifier = Modifier.align(Alignment.Center),
+            style = textStyle,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 

@@ -1,4 +1,4 @@
-package com.fichadorada.cashbox.feature.game.ui
+package com.fichadorada.cashbox.feature.game.roulette13.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +12,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.fichadorada.cashbox.feature.game.screens.BetMode
+import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
+import com.fichadorada.cashbox.feature.game.ui.SegmentedHeader
 
 @Composable
 fun ResponsiveRouletteContent(

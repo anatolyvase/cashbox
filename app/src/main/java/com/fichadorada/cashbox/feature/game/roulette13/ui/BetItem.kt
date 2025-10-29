@@ -1,4 +1,4 @@
-package com.fichadorada.cashbox.feature.game.ui
+package com.fichadorada.cashbox.feature.game.roulette13.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

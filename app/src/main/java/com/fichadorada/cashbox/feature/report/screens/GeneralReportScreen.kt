@@ -119,6 +119,7 @@ fun GeneralReportScreen(
         ) {
             item {
                 FilterCard(
+                    isDisabled = state.isLoading,
                     range = state.dateRange,
                     onRangeChange = {
                         if (it.startMs != null && it.endMs != null) {
@@ -197,6 +198,7 @@ private fun GeneralReportTopBar(onBack: () -> Unit) {
 
 @Composable
 private fun FilterCard(
+    isDisabled: Boolean = false,
     range: DateTimeRangeMs,
     onRangeChange: (DateTimeRangeMs) -> Unit,
 ) {
@@ -206,6 +208,7 @@ private fun FilterCard(
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DateTimeRangeWheelField(
+                isDisabled = isDisabled,
                 label = stringResource(R.string.select_period),
                 value = range,
                 onValueChange = onRangeChange

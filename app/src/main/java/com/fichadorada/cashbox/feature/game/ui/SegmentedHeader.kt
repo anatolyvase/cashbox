@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.game.screens.BetMode
+import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 
 @Composable
 fun SegmentedHeader(
@@ -82,3 +82,4 @@ fun SegmentedHeader(
         )
     }
 }
+

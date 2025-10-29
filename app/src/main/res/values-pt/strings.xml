@@ -73,4 +73,13 @@
 
     <string name="bet">Aposta</string>
     <string name="playing">Jogando</string>
+
+    <string name="enter_number">Digite o número</string>
+    <string name="clear">Limpar</string>
+    <string name="random">Aleatório</string>
+    <string name="unselect">Desmarcar</string>
+    <string name="select">Selecionar</string>
+    <string name="total_payout">Pagamento total</string>
+
+    <string name="empty_receipts">Nenhum recibo hoje</string>
 </resources>

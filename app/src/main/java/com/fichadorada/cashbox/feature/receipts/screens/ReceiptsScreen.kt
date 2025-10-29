@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,13 +60,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
@@ -74,8 +80,10 @@ import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptsViewModel
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.SessionStore
+import com.fichadorada.cashbox.utils.hideSystemBars
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -158,7 +166,7 @@ fun ReceiptsScreen(
             ) {
                 if (state.receipts.isEmpty() && !state.isLoading)
                     Box() {
-                        Text("No receipts today")
+                        Text(stringResource(R.string.empty_receipts))
                     }
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(state.receipts) {
@@ -190,7 +198,15 @@ fun ReceiptsScreen(
             }
         }
     }
-    ScannedReceipt(id = selected, onDismissRequest = { selected = null })
+
+    val view = LocalView.current
+    val activity = (view.context as Activity)
+
+    ScannedReceipt(id = selected, onDismissRequest = {
+        hideSystemBars(activity)
+        selected = null }
+    )
+    
     QrReceiptDialog(
         visible = qrData != null,
         title = stringResource(R.string.receipt),
@@ -205,11 +221,14 @@ fun ReceiptsScreen(
 @Preview(showBackground = true, device = NEXUS_5)
 @Composable
 fun ReceiptCardPreview() {
-    ReceiptCard(
-        game = "venezuela5min.animalitos.bet",
-        id = "83762907",
-        date = "15.10.2025 07:37:21"
-    )
+    CashboxTheme {
+        ReceiptCard(
+            game = "venezuela5min.animalitos.bet",
+            id = "83762907",
+            status = "not_paid",
+            date = "15.10.2025 07:37:21"
+        )
+    }
 }
 
 @Composable
@@ -231,8 +250,8 @@ fun ReceiptCard(
 
         "not_paid" -> Triple(
             stringResource(R.string.not_paid),
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.colorScheme.surfaceVariant
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
         )
 
         "rejected" -> Triple(
@@ -270,111 +289,125 @@ fun ReceiptCard(
         color = MaterialTheme.colorScheme.surface,
         onClick = onClick
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.receipt) + " #" + id,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = game,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.primary
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
+        Column() {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "${stringResource(R.string.bet)}: ${
-                        MoneyFormatter.formatCurrencyFull(
-                            betSum
-                        )
-                    }",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-
-
-                if (winSum != null) {
-                    val label =
-                        if (status == "paid") stringResource(R.string.paid) else stringResource(
-                            R.string.win
-                        )
-
-                    Spacer(Modifier.height(2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "$label: ${
+                        text = stringResource(R.string.receipt) + " #" + id,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = game,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.primary
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.bet)}: ${
                             MoneyFormatter.formatCurrencyFull(
-                                winSum
+                                betSum
                             )
                         }",
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            color = if (winSum > 0)
-                                MaterialTheme.colorScheme.tertiary
-                            else
-                                MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.CalendarToday,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = date,
-                        style = MaterialTheme.typography.bodySmall.copy(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
 
-                Spacer(Modifier.weight(1f))
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(statusContainerColor)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            color = statusColor,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        maxLines = 1
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = date,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
+
+                    Spacer(Modifier.weight(1f))
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(statusContainerColor)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                color = statusColor,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+            val payoutColor =
+                if (status == "paid") MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+            val payoutBg =
+                if (status == "paid") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
+                    0.8f
+                )
+            val label =
+                if (status == "paid") stringResource(R.string.paid) else stringResource(R.string.payout)
+            if (winSum != null) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(payoutBg)
+                ) {
+                    HorizontalDivider()
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = label,
+                            color = payoutColor.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = MoneyFormatter.formatCurrencyFull(winSum),
+                            color = payoutColor,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.End
+                        )
+                    }
                 }
             }
         }

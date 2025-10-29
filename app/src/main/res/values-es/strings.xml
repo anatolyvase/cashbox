@@ -48,6 +48,7 @@
     <string name="empty_bets">No hay apuestas seleccionadas</string>
     <string name="divide_amount">Dividir el monto</string>
     <string name="total_bet_value">Total</string>
+    <string name="total_payout">Pago total</string>
     <string name="place_bet_action">Realizar apuesta(s)</string>
     <string name="possible_win">Ganancia posible</string>
     <string name="start_on">Comienza en</string>
@@ -73,4 +74,12 @@
 
     <string name="bet">Apuesta</string>
     <string name="playing">Jugando</string>
+
+    <string name="enter_number">Ingrese número</string>
+    <string name="clear">Limpiar</string>
+    <string name="random">Aleatorio</string>
+    <string name="unselect">Deseleccionar</string>
+    <string name="select">Seleccionar</string>
+
+    <string name="empty_receipts">No hay recibos hoy</string>
 </resources>
