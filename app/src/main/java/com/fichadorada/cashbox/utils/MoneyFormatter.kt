@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.utils
 
+import android.util.Log
 import java.text.DecimalFormat
 import java.util.Locale
 import java.text.NumberFormat
@@ -11,10 +12,12 @@ import java.util.Currency
 object MoneyFormatter {
     private var code = "USD"
     private var symbol = "$"
+    private var precision = 0
 
-    fun configure(code: String, symbol: String? = null) {
+    fun configure(code: String, symbol: String? = null, precision: Int = 0) {
         this.code = code
         this.symbol = symbol ?: Currency.getInstance(code).symbol
+        this.precision = precision
     }
 
     fun getSymbol(): String = symbol
@@ -23,19 +26,15 @@ object MoneyFormatter {
 
     fun formatMoneyParts(
         amountRaw: Double,
-        currencyCode: String = code,
         locale: Locale = Locale.US,
         rounding: RoundingMode = RoundingMode.HALF_UP
     ): MoneyParts {
-        val currency = Currency.getInstance(currencyCode)
-        val fraction = 2
-
-        val bd = BigDecimal.valueOf(amountRaw).setScale(fraction, rounding)
+        val bd = BigDecimal.valueOf(amountRaw).setScale(precision, rounding)
 
         val dfs = DecimalFormatSymbols.getInstance(locale)
         val pattern = buildString {
             append("#,##0")
-            append(".").append("0".repeat(fraction))
+            append(".").append("0".repeat(precision))
         }
         val df = DecimalFormat(pattern, dfs)
         val formatted = df.format(bd)
@@ -43,20 +42,17 @@ object MoneyFormatter {
         val dec = dfs.decimalSeparator
         val idx = formatted.indexOf(dec)
         val major = if (idx >= 0) formatted.substring(0, idx) else formatted
-        val minor = if (idx >= 0) formatted.substring(idx + 1) else null
+        val minor = if (idx >= 0 && precision != 0) formatted.substring(idx + 1) else null
 
         return MoneyParts(major, minor)
     }
 
     fun formatCurrencyFull(
         amountRaw: Double,
-        currencyCode: String = code,
         locale: Locale = Locale.US,
         rounding: RoundingMode = RoundingMode.HALF_UP
     ): String {
-        val currency = Currency.getInstance(currencyCode)
-        val fraction = currency.defaultFractionDigits.coerceAtLeast(0)
-        val bd = BigDecimal.valueOf(amountRaw)
+        val bd = BigDecimal.valueOf(amountRaw).setScale(precision, rounding)
 
         val nf = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
         val dfs = nf.decimalFormatSymbols
@@ -64,8 +60,8 @@ object MoneyFormatter {
         dfs.currencySymbol = symbol
         nf.decimalFormatSymbols = dfs
 
-        nf.minimumFractionDigits = 2
-        nf.maximumFractionDigits = 2
+        nf.minimumFractionDigits = precision
+        nf.maximumFractionDigits = precision
 
         return nf.format(bd)
     }

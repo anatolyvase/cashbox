@@ -17,5 +17,6 @@ data class BillInfo(
     val maxValue: Double,
     val bill: Int = 0,
     val symbol: String = "$",
-    val iso: String = "USD"
+    val iso: String = "USD",
+    val precision: Int = 0
 )

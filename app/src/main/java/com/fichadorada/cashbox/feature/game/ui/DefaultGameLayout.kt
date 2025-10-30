@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -148,6 +149,7 @@ fun DefaultGameLayout(
             }
         }
         Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 GameTopBar(
                     onBack = onBack,
@@ -203,30 +205,29 @@ fun DefaultGameLayout(
                     content()
                 }
             }
-            if (sheet) {
-                PlaceBetModal(
-                    state = betsState,
-                    onPlaceBets = { publicEvent, privateEvent, gameId ->
-                        betsVm.placeBets(
-                            publicEvent = publicEvent,
-                            privateEvent = privateEvent,
-                            gameId = gameId,
-                            alias = alias
-                        )
-                    },
-                    onAmountChange = betsVm::setAmount,
-                    onIsDivideChange = betsVm::setDivide,
-                    onClearSelected = betsVm::clearSelected,
-                    onRemoveSelected = betsVm::removeSelected,
-                    onFillToAmount = betsVm::fillToAmount,
-                    printJobs = printJobs,
-                    eventStartAt = eventStartAt,
-                    tir = nearestEvent.publicId,
-                    privateTir = nearestEvent.id,
-                    gameId = gameId,
-                    close = { sheet = false }
-                )
-            }
+            PlaceBetModal(
+                isOpen = sheet,
+                state = betsState,
+                onPlaceBets = { publicEvent, privateEvent, gameId ->
+                    betsVm.placeBets(
+                        publicEvent = publicEvent,
+                        privateEvent = privateEvent,
+                        gameId = gameId,
+                        alias = alias
+                    )
+                },
+                onAmountChange = betsVm::setAmount,
+                onIsDivideChange = betsVm::setDivide,
+                onClearSelected = betsVm::clearSelected,
+                onRemoveSelected = betsVm::removeSelected,
+                onFillToAmount = betsVm::fillToAmount,
+                printJobs = printJobs,
+                eventStartAt = eventStartAt,
+                tir = nearestEvent.publicId,
+                privateTir = nearestEvent.id,
+                gameId = gameId,
+                close = { sheet = false }
+            )
         }
     }
 
@@ -243,8 +244,8 @@ fun DefaultGameLayout(
     }
 
     ScannedReceipt(id = receiptCode, onDismissRequest = {
-        receiptCode = null }
-    )
+        receiptCode = null
+    })
 
     QrReceiptDialog(
         visible = betsState.qrData != null,

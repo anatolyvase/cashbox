@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.SharedFlow
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceBetModal(
+    isOpen: Boolean,
     state: BetViewModel.State,
     tir: String,
     eventStartAt: Long,
@@ -40,30 +41,35 @@ fun PlaceBetModal(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var isPrintPending by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = close,
-        containerColor = MaterialTheme.colorScheme.surface,
-        sheetState = sheetState,
-    ) {
+    if (isOpen) {
+        ModalBottomSheet(
+            onDismissRequest = close,
+            containerColor = MaterialTheme.colorScheme.surface,
+            sheetState = sheetState,
+        ) {
 
-        BetModalContent(
-            state = state,
-            eventStartAt = eventStartAt,
-            tir = tir,
-            isPrintPending = isPrintPending,
-            setAmount = onAmountChange,
-            clearSelected = onClearSelected,
-            fillToAmount = onFillToAmount,
-            onPlaceBets = {
-                onPlaceBets(tir, privateTir, gameId)
-                if (!SessionStore.isDisablePrint()) {
-                    isPrintPending = true
-                }
-            },
-            setDivide = onIsDivideChange,
-            remove = onRemoveSelected,
-            onClose = close
-        )
-        ReceiptPrinter(printJobs, onStarted = { isPrintPending = false })
+            BetModalContent(
+                state = state,
+                eventStartAt = eventStartAt,
+                tir = tir,
+                isPrintPending = isPrintPending,
+                setAmount = onAmountChange,
+                clearSelected = onClearSelected,
+                fillToAmount = onFillToAmount,
+                onPlaceBets = {
+                    onPlaceBets(tir, privateTir, gameId)
+                    if (!SessionStore.isDisablePrint()) {
+                        isPrintPending = true
+                    }
+                },
+                setDivide = onIsDivideChange,
+                remove = onRemoveSelected,
+                onClose = close
+            )
+        }
     }
+    ReceiptPrinter(printJobs, onStarted = {
+        isPrintPending = false
+        close()
+    })
 }

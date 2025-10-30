@@ -47,15 +47,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fichadorada.cashbox.R
@@ -64,6 +68,7 @@ import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.utils.MoneyFormatter
+import kotlinx.coroutines.delay
 
 @Composable
 fun BetModalContent(
@@ -72,7 +77,7 @@ fun BetModalContent(
     isPrintPending: Boolean = false,
     setAmount: (Double) -> Unit = {},
     clearSelected: () -> Unit = {},
-    fillToAmount: (BetWithValue, Int) -> Unit = {_,_ ->},
+    fillToAmount: (BetWithValue, Int) -> Unit = { _, _ -> },
     onPlaceBets: () -> Unit = {},
     setDivide: (Boolean) -> Unit = {},
     remove: (BetWithValue) -> Unit = {},
@@ -80,15 +85,34 @@ fun BetModalContent(
     tir: String = "000000",
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+    var autofocusRequested by remember { mutableStateOf(false) }
 
     val onSurface = MaterialTheme.colorScheme.onSurface
     val primary = MaterialTheme.colorScheme.primary
 
     val listState = rememberLazyListState()
-    var input by remember { mutableStateOf(state.amount.toString()) }
+
+    var tfv by remember {
+        mutableStateOf(TextFieldValue(text = state.amount.toString()))
+    }
+    var selectedOnce by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (!autofocusRequested) {
+            delay(50)
+            focusRequester.requestFocus()
+            delay(50)
+            keyboardController?.show()
+            autofocusRequested = true
+        }
+    }
 
     LaunchedEffect(state.amount) {
-        input = state.amount.toString()
+        if (!selectedOnce) {
+            tfv = TextFieldValue(text = state.amount.toString())
+            keyboardController?.show()
+        }
     }
 
     val totalValue = remember(state.selected) { state.selected.sumOf { it.value } }
@@ -123,14 +147,12 @@ fun BetModalContent(
                 modifier = Modifier.padding(horizontal = 12.dp)
             ) {
                 OutlinedTextField(
-                    value = input,
-                    onValueChange = { newValue ->
-                        val filtered = newValue
+                    value = tfv,
+                    onValueChange = { v ->
+                        val filtered = v.text
                             .replace(',', '.')
-                            .filterIndexed { index, c ->
-                                c.isDigit() || (c == '.' && newValue.indexOf('.') == index)
-                            }
-                        input = filtered
+                            .filterIndexed { index, c -> c.isDigit() || (c == '.' && v.text.indexOf('.') == index) }
+                        tfv = v.copy(text = filtered)
                     },
                     label = { Text(stringResource(R.string.amount)) },
                     keyboardOptions = KeyboardOptions(
@@ -139,14 +161,26 @@ fun BetModalContent(
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
-                            val parsed = input.toDoubleOrNull() ?: state.info.minValue
+                            val parsed = tfv.text.toDoubleOrNull() ?: state.info.minValue
                             setAmount(parsed)
                             keyboardController?.hide()
                         }
                     ),
                     singleLine = true,
                     modifier = Modifier
-                        .weight(1f),
+                        .weight(1f)
+                        .onFocusChanged { f ->
+                            if (f.isFocused && !selectedOnce) {
+                                selectedOnce = true
+                                tfv = tfv.copy(
+                                    selection = TextRange(
+                                        0,
+                                        tfv.text.length
+                                    )
+                                )
+                            }
+                        }
+                        .focusRequester(focusRequester),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = primary,
                         focusedLabelColor = primary,
@@ -193,7 +227,8 @@ fun BetModalContent(
                             ) {
                                 Text(
                                     stringResource(R.string.empty_bets),
-                                    color = onSurface.copy(0.6f)
+                                    color = onSurface.copy(0.6f),
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -246,7 +281,7 @@ fun BetModalContent(
                         Button(
                             enabled = !state.isClosed && state.selected.isNotEmpty() && !state.isBetPending && !isPrintPending,
                             onClick = {
-                                val parsed = input.toDoubleOrNull() ?: state.info.minValue
+                                val parsed = tfv.text.toDoubleOrNull() ?: state.info.minValue
                                 setAmount(parsed)
                                 keyboardController?.hide()
                                 onPlaceBets()

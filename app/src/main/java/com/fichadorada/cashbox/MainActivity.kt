@@ -2,6 +2,7 @@ package com.fichadorada.cashbox
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -45,7 +46,7 @@ import com.fichadorada.cashbox.utils.enableImmersiveMode
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.auto(0, 0))
         super.onCreate(savedInstanceState)
 
         setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)

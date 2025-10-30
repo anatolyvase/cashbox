@@ -99,7 +99,7 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
                 Configuration.user = User(response.username, "")
 
                 val billInfo = repo.fetchBillInfo()
-                MoneyFormatter.configure(code = billInfo.iso, symbol = billInfo.symbol)
+                MoneyFormatter.configure(code = billInfo.iso, symbol = billInfo.symbol, precision = billInfo.precision)
                 SessionStore.start(billOptions = response.billGroups, timezone = response.timezone)
 
                 setAppLocale(s.language.code)
