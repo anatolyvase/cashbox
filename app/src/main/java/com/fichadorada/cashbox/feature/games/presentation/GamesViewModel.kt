@@ -1,4 +1,5 @@
 package com.fichadorada.cashbox.feature.games.presentation
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -32,7 +33,12 @@ class GamesViewModel(
         viewModelScope.launch {
             try {
                 val games = api.fetchGames()
-                val availableGames = games.filter { it.gameType in com.fichadorada.cashbox.config.Configuration.availableGameTypes }
+                val availableGames =
+                    games.filter {
+                        val isAvailable = it.gameType in com.fichadorada.cashbox.config.Configuration.availableGameTypes
+                        val isExtraAvailable = it.betAliasCode?.contains("animalitos") ?: false
+                        isAvailable || isExtraAvailable
+                    }
                 state.value = State(isLoading = false, items = availableGames, error = null)
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
@@ -41,7 +47,11 @@ class GamesViewModel(
                     )
                 }
             } catch (t: Throwable) {
-                state.value = State(isLoading = false, items = emptyList(), error = t.message ?: "Unknown error")
+                state.value = State(
+                    isLoading = false,
+                    items = emptyList(),
+                    error = t.message ?: "Unknown error"
+                )
             }
         }
     }

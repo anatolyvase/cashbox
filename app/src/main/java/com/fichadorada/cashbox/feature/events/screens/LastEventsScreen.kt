@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -62,14 +65,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
+import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.utils.getRouletteNumColor
 import kotlinx.coroutines.delay
 
 enum class EventSkin {
     MINIMALITOS,
     LOTTO100,
     LOTTO100V3,
-    UNKNOWN
+    ANIMALITOS,
+    UNKNOWN,
 }
 
 @Composable
@@ -86,6 +92,7 @@ fun LastEventsRoute(gameId: String, gameName: String, api: CashierApi, onBack: (
         gameName.lowercase().contains("lotto100v3") -> EventSkin.LOTTO100V3
         gameName.lowercase().contains("loto100") -> EventSkin.LOTTO100
         gameName.lowercase().contains("minimalitos") -> EventSkin.MINIMALITOS
+        gameName.lowercase().contains("animalitos") -> EventSkin.ANIMALITOS
         else -> EventSkin.UNKNOWN
     }
 
@@ -229,9 +236,9 @@ fun LastEventsScreen(
 fun EventCardPreview() {
     EventCard(
         id = "83762907",
-        result = "99-99-99",
+        result = "0",
         date = "15.10.2025 07:37:21",
-        skin = EventSkin.LOTTO100V3
+        skin = EventSkin.ANIMALITOS
     )
 }
 
@@ -315,6 +322,10 @@ fun EventCard(id: String, skin: EventSkin, result: String, date: String) {
                     )
                 }
 
+                EventSkin.ANIMALITOS -> {
+                    AnimalitosAvatar(n = result)
+                }
+
                 EventSkin.UNKNOWN -> {
                     Text(result)
                 }
@@ -345,22 +356,59 @@ private fun Lotto100Avatar(
     }
 }
 
-private fun getImageId(n: String): Int {
-    return when (n) {
-        "00" -> R.drawable.minimalitos_00
-        "0" -> R.drawable.minimalitos_0
-        "1" -> R.drawable.minimalitos_1
-        "2" -> R.drawable.minimalitos_2
-        "3" -> R.drawable.minimalitos_3
-        "4" -> R.drawable.minimalitos_4
-        "5" -> R.drawable.minimalitos_5
-        "6" -> R.drawable.minimalitos_6
-        "7" -> R.drawable.minimalitos_7
-        "8" -> R.drawable.minimalitos_8
-        "9" -> R.drawable.minimalitos_9
-        "10" -> R.drawable.minimalitos_10
-        "11" -> R.drawable.minimalitos_11
-        "12" -> R.drawable.minimalitos_12
-        else -> R.drawable.minimalitos_0
+@Composable
+private fun AnimalitosAvatar(
+    n: String,
+    size: Dp = 48.dp,
+    textStyle: TextStyle = MaterialTheme.typography.headlineSmall
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
+        )
+        Image(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+            painter = painterResource(getImageId(n, Skin.ANIMALITOS)),
+            contentDescription = null
+        )
+        Row(
+            Modifier
+                .align(Alignment.BottomCenter),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                n,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White,
+                modifier = Modifier
+                    .width(24.dp)
+                    .height(16.dp)
+                    .background(getRouletteNumColor(n), MaterialTheme.shapes.medium)
+            )
+        }
     }
+}
+
+private fun getImageId(n: String, skin: Skin = Skin.MINIMALITOS): Int {
+    val resName = when (skin) {
+        Skin.ANIMALITOS -> "animalitos_${n}"
+        else -> "minimalitos_${n}"
+    }
+
+    val resId = runCatching {
+        R.drawable::class.java.getField(resName).getInt(null)
+    }.getOrElse {
+        if (skin == Skin.ANIMALITOS) R.drawable.animalitos_00 else R.drawable.minimalitos_00
+    }
+
+    return resId
 }

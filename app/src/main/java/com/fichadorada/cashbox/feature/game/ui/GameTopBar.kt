@@ -68,6 +68,8 @@ fun GameTopBar(
     var closeFired by remember(scheduledAtEpochMillis) { mutableStateOf(false) }
     var endFired by remember(scheduledAtEpochMillis) { mutableStateOf(false) }
 
+    val specifiedTitle = if (title.contains("animalitos")) "Animalitos" else title
+
     LaunchedEffect(scheduledAtEpochMillis) {
         while (true) {
             val now = System.currentTimeMillis()
@@ -106,7 +108,7 @@ fun GameTopBar(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        title,
+                        specifiedTitle,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold

@@ -10,6 +10,7 @@ object Configuration {
     const val BASE_URL = "https://cb.ruleta.pro/midl/api"
 
     val availableGameTypes = setOf(Game.GameType.ROULETTE13, Game.GameType.LOTTO100, Game.GameType.LOTTO100V3)
+    val extraAvailableLabels = listOf("animalitos")
 
     var user = User("unknown", "")
 }

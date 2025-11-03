@@ -11,21 +11,36 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.game.ui.SegmentedHeader
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
 
 @Composable
 fun ResponsiveRouletteContent(
     modifier: Modifier = Modifier,
     isDoubleZero: Boolean,
     mode: BetMode,
+    skin: Skin = Skin.MINIMALITOS,
+    items: Int = 12,
     selectedNumbers: Set<String>,
     selectedExtra: Set<String>,
     onToggleNumber: (String) -> Unit,
     onToggleExtra: (String) -> Unit,
     onModeChange: (BetMode) -> Unit,
 ) {
+    val extras = if (skin == Skin.ANIMALITOS) setOf(
+        Extra.ODD,
+        Extra.HALF,
+        Extra.COLORS,
+        Extra.SECTORS,
+        Extra.HALF_COLORS,
+        Extra.MIRRORED
+    ) else setOf(Extra.HALF, Extra.COLORS)
+
+
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp
 
@@ -42,6 +57,8 @@ fun ResponsiveRouletteContent(
                     shape = MaterialTheme.shapes.medium
                 ) {
                     NumberBetItems(
+                        items = items,
+                        skin = skin,
                         modifier = Modifier.fillMaxSize(),
                         isDoubleZero = isDoubleZero,
                         selected = selectedNumbers,
@@ -55,7 +72,8 @@ fun ResponsiveRouletteContent(
                 ) {
                     ExtrasPane(
                         selected = selectedExtra,
-                        onToggle = onToggleExtra
+                        onToggle = onToggleExtra,
+                        enabled = extras,
                     )
                 }
             }
@@ -70,6 +88,8 @@ fun ResponsiveRouletteContent(
                 AnimatedContent(targetState = mode, label = "bet-mode") { m ->
                     when (m) {
                         BetMode.Numbers -> NumberBetItems(
+                            items = items,
+                            skin = skin,
                             modifier = Modifier.fillMaxSize(),
                             isDoubleZero = isDoubleZero,
                             selected = selectedNumbers,
@@ -78,11 +98,31 @@ fun ResponsiveRouletteContent(
 
                         BetMode.Extra -> ExtrasPane(
                             selected = selectedExtra,
+                            items = items,
+                            enabled = extras,
                             onToggle = onToggleExtra
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, device = NEXUS_5)
+@Composable
+fun ResponsiveRouletteContentPreview() {
+    CashboxTheme {
+        ResponsiveRouletteContent(
+            isDoubleZero = true,
+            mode = BetMode.Numbers,
+            items = 36,
+            skin = Skin.ANIMALITOS,
+            selectedNumbers = setOf("1", "2", "3"),
+            selectedExtra = setOf("1", "2"),
+            onToggleNumber = {},
+            onToggleExtra = {},
+            onModeChange = {}
+        )
     }
 }

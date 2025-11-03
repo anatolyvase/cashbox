@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.game.roulette13.ui.ResponsiveRouletteContent
+import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
@@ -61,6 +62,7 @@ fun Roulette13Screen(
         ResponsiveRouletteContent(
             isDoubleZero = isDoubleZero,
             mode = mode,
+            skin = Skin.MINIMALITOS,
             selectedNumbers = selectedNumbers,
             onToggleNumber = { n ->
                 val bet = Bet(n, 12)

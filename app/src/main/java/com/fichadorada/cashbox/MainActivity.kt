@@ -35,6 +35,7 @@ import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
+import com.fichadorada.cashbox.feature.game.roulette.screens.RouletteScreen
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Roulette13Screen
 import com.fichadorada.cashbox.feature.games.ui.HomeRoute
 import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
@@ -221,6 +222,15 @@ fun GameRoute(
             api = api,
             gameId = gameId,
             gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+        Game.GameType.ROULETTE -> RouletteScreen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            isDoubleZero = isDoubleZero,
             onBack = onBack,
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick

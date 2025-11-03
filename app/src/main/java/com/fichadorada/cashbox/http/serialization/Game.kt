@@ -79,7 +79,7 @@ data class Game(
         GameType.ROULETTE -> when {
             name.contains("spin2win", ignoreCase = true) -> R.drawable.spin2win
             name.contains("beisbol", ignoreCase = true) -> R.drawable.beisbolito_none
-            !betAliasCode.isNullOrEmpty() && betAliasCode.contains("animalitos", ignoreCase = true) -> R.drawable.animalitos_none
+            !betAliasCode.isNullOrEmpty() && betAliasCode.contains("animalitos", ignoreCase = true) -> R.drawable.animalitos_black
             else -> R.drawable.roulette3
         }
 
