@@ -29,18 +29,22 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, multiplier: Int) {
+fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, multiplier: Number) {
     val formatted = MoneyFormatter.formatCurrencyFull(value)
-    val possibleWinFormatted = MoneyFormatter.formatCurrencyFull(value * multiplier)
+    val possibleWinFormatted = MoneyFormatter.formatCurrencyFull((value * multiplier.toDouble()))
     val startDate = remember(eventStartAt) {
         val sdf = SimpleDateFormat("dd.MM HH:mm:ss", Locale.getDefault())
         sdf.format(Date(eventStartAt))
     }
 
-    val specificLabel: String? = if (label.contains("quiniela") || label.contains("pale") || label.contains("tripleta")) {
-        val (type, numbers) = parseBetWithType(label)
-        "${type.capitalize(Locale.US)} (${numbers.joinToString(", ")})"
-    } else label
+    val specificLabel: String? =
+        if (label.contains("quiniela") || label.contains("pale") || label.contains("tripleta") || label.contains(
+                "trifecta"
+            ) || label.contains("exacta") || label.contains("win_")
+        ) {
+            val (type, numbers) = parseBetWithType(label)
+            "${type.capitalize(Locale.US)} (${numbers.joinToString(", ")})"
+        } else label
 
     Surface(
         Modifier.fillMaxWidth(),

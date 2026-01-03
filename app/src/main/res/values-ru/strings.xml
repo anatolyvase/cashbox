@@ -82,4 +82,6 @@
     <string name="total_payout">Общая выплата</string>
 
     <string name="empty_receipts">Сегодня нет чеков</string>
+    <string name="dozen">Дюжина</string>
+    <string name="confirm">Подтвердить</string>
 </resources>

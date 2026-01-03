@@ -37,6 +37,7 @@ fun ResponsiveRouletteContent(
         Extra.COLORS,
         Extra.SECTORS,
         Extra.HALF_COLORS,
+        Extra.DOZENS,
         Extra.MIRRORED
     ) else setOf(Extra.HALF, Extra.COLORS)
 

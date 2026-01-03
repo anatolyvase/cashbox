@@ -35,6 +35,7 @@ import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
+import com.fichadorada.cashbox.feature.game.race.screens.Race6Screen
 import com.fichadorada.cashbox.feature.game.roulette.screens.RouletteScreen
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Roulette13Screen
 import com.fichadorada.cashbox.feature.games.ui.HomeRoute
@@ -42,6 +43,7 @@ import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
 import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
+import com.fichadorada.cashbox.http.serialization.GameType
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.enableImmersiveMode
 
@@ -169,7 +171,7 @@ fun AppNav(onExit: () -> Unit = {}) {
             val name = backStackEntry.arguments!!.getString("name") ?: "UNKNOWN"
             val typeName = backStackEntry.arguments!!.getString("type") ?: "UNKNOWN"
             val type =
-                runCatching { Game.GameType.valueOf(typeName) }.getOrElse { Game.GameType.UNKNOWN }
+                runCatching { GameType.valueOf(typeName) }.getOrElse { GameType.UNKNOWN }
             val kind = backStackEntry.arguments!!.getString("kind")
 
             GameRoute(
@@ -190,7 +192,7 @@ fun GameRoute(
     gameId: Int,
     gameName: String,
     kind: String? = null,
-    type: Game.GameType,
+    type: GameType,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
@@ -199,7 +201,7 @@ fun GameRoute(
     val isDoubleZero = kind == "withtwozeros"
 
     when (type) {
-        Game.GameType.ROULETTE13 -> Roulette13Screen(
+        GameType.ROULETTE13 -> Roulette13Screen(
             api = api,
             gameId = gameId,
             gameName = gameName,
@@ -209,7 +211,7 @@ fun GameRoute(
             onEventsClick = onEventsClick
         )
 
-        Game.GameType.LOTTO100 -> Lotto100Screen(
+        GameType.LOTTO100 -> Lotto100Screen(
             api = api,
             gameId = gameId,
             gameName = gameName,
@@ -218,7 +220,7 @@ fun GameRoute(
             onEventsClick = onEventsClick
         )
 
-        Game.GameType.LOTTO100V3 -> Lotto100V3Screen(
+        GameType.LOTTO100V3 -> Lotto100V3Screen(
             api = api,
             gameId = gameId,
             gameName = gameName,
@@ -226,11 +228,31 @@ fun GameRoute(
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick
         )
-        Game.GameType.ROULETTE -> RouletteScreen(
+
+        GameType.ROULETTE -> RouletteScreen(
             api = api,
             gameId = gameId,
             gameName = gameName,
             isDoubleZero = isDoubleZero,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.RACE6 -> Race6Screen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.RACE8 -> Race6Screen(
+            api = api,
+            gameId = gameId,
+            items = 8,
+            gameName = gameName,
             onBack = onBack,
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick
@@ -243,7 +265,7 @@ fun GameRoute(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UnsupportedGameScreen(type: Game.GameType, onBack: () -> Unit) {
+fun UnsupportedGameScreen(type: GameType, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(

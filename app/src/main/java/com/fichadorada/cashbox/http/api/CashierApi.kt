@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.http.api
 
+import RaceOddsResponse
 import android.util.Log
 import com.fichadorada.cashbox.config.Configuration
 import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
@@ -206,6 +207,18 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         )
     }
 
+    suspend fun fetchRaceBets(eventId: String): RaceOddsResponse {
+        val response = client.post("$url/getRaceBets/") {
+            contentType(ContentType.Application.Json)
+            setBody(RaceBetsRequest(eventId))
+        }
+
+        val body = response.body<RaceOddsResponse>()
+        Log.d("RACE", body.toString())
+
+        return body
+    }
+
     private fun BetWithValue.id(alias: String): String {
         val name =
             if (label == "1-6") "half1" else if (label == "7-12") "half2" else label.lowercase()
@@ -252,6 +265,12 @@ data class FetchReceiptsRequest(
     val start: String,
     @SerialName("date_end")
     val end: String,
+)
+
+@Serializable
+data class RaceBetsRequest(
+    @SerialName("event_id")
+    val eventId: String
 )
 
 @Serializable

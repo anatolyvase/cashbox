@@ -82,4 +82,6 @@
     <string name="total_payout">Paiement total</string>
 
     <string name="empty_receipts">Aucun reçu aujourd\'hui</string>
+    <string name="dozen">Douzaine</string>
+    <string name="confirm">Confirmer</string>
 </resources>

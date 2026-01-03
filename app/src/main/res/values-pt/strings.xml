@@ -82,4 +82,6 @@
     <string name="total_payout">Pagamento total</string>
 
     <string name="empty_receipts">Nenhum recibo hoje</string>
+    <string name="dozen">Duzia</string>
+    <string name="confirm">Confirmar</string>
 </resources>

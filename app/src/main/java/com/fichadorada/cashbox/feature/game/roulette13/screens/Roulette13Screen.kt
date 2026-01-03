@@ -19,7 +19,7 @@ import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 
 enum class BetMode { Numbers, Extra }
-data class Bet(val label: String, val multiplier: Int)
+data class Bet(val label: String, val multiplier: Number)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

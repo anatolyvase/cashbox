@@ -11,12 +11,44 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
+
+enum class GameType {
+    ROULETTE,
+    ROULETTE13,
+    RACE6,
+    RACE8,
+    KENO,
+    PICK,
+    LOTTO100,
+    RACE82,
+    LOTTO100V3,
+    UNKNOWN
+}
+
+object GameTypeSerializer : KSerializer<GameType> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("GameType", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): GameType {
+        val raw = decoder.decodeString()
+        return GameType.entries.find { it.name.equals(raw, ignoreCase = true) }
+            ?: GameType.UNKNOWN
+    }
+
+    override fun serialize(encoder: Encoder, value: GameType) {
+        encoder.encodeString(value.name)
+    }
+}
+
 @Serializable
 data class Game(
     val name: String,
     val id: Int,
+
     @SerialName("game_type")
-    val gameType: GameType,
+    @Serializable(with = GameTypeSerializer::class)
+    val gameType: GameType = GameType.UNKNOWN,
+
     @SerialName("game_kind")
     val gameKind: String? = null,
     @SerialName("bet_alias_code")
@@ -36,12 +68,13 @@ data class Game(
 
     @SerialName("exacta_enabled")
     @Serializable(with = TBooleanAsNullableSerializer::class)
-    val exactaEnabled: Boolean?,
+    val exactaEnabled: Boolean? = null,
 
     @SerialName("trifecta_enabled")
     @Serializable(with = TBooleanAsNullableSerializer::class)
     val trifectaEnabled: Boolean? = null,
 ) {
+
     @kotlinx.serialization.Transient
     val intervalMinutes: Int = run {
         val regex = Regex("""(?i)(\d{1,2})\s*(?:min|m)\b""")
@@ -51,35 +84,20 @@ data class Game(
     @kotlinx.serialization.Transient
     val displayName: String = run {
         val regex = Regex("""(?i)(\d{1,2})\s*(?:min|m)\b""")
-        name.replace(regex, "")
+        name.substringBefore('.')
+            .replace(regex, "")
             .replace(Regex("""\s{2,}"""), " ")
             .replace(Regex("""\s*[-–—]\s*$"""), "")
             .trim()
-    }
-
-    @Serializable(with = SafeGameTypeSerializer::class)
-    enum class GameType {
-        ROULETTE, ROULETTE13, RACE6, RACE8, KENO, PICK, LOTTO100, RACE82, LOTTO100V3, UNKNOWN
-    }
-
-    object SafeGameTypeSerializer : KSerializer<GameType> {
-        override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("GameType", PrimitiveKind.STRING)
-
-        override fun deserialize(decoder: Decoder): GameType {
-            val value = decoder.decodeString()
-            return GameType.entries.find { it.name.equals(value, ignoreCase = true) } ?: GameType.UNKNOWN
-        }
-
-        override fun serialize(encoder: Encoder, value: GameType) {
-            encoder.encodeString(value.name)
-        }
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
     }
 
     fun getIcon(): Int = when (this.gameType) {
         GameType.ROULETTE -> when {
             name.contains("spin2win", ignoreCase = true) -> R.drawable.spin2win
             name.contains("beisbol", ignoreCase = true) -> R.drawable.beisbolito_none
-            !betAliasCode.isNullOrEmpty() && betAliasCode.contains("animalitos", ignoreCase = true) -> R.drawable.animalitos_black
+            !betAliasCode.isNullOrEmpty() &&
+                    betAliasCode.contains("animalitos", ignoreCase = true) -> R.drawable.animalitos_black
             else -> R.drawable.roulette3
         }
 
@@ -89,20 +107,25 @@ data class Game(
 
         GameType.RACE6, GameType.RACE8 -> raceIcon(name)
 
-        GameType.KENO, GameType.PICK, GameType.LOTTO100, GameType.LOTTO100V3 -> R.drawable.keno_black
+        GameType.KENO,
+        GameType.PICK,
+        GameType.LOTTO100,
+        GameType.LOTTO100V3 -> R.drawable.keno_black
 
-        else -> R.drawable.game_common
+        GameType.UNKNOWN,
+        GameType.RACE82 -> R.drawable.game_common
     }
 
     private fun raceIcon(name: String): Int {
         return when {
-            name.contains("dog", ignoreCase = true) -> R.drawable.game_dogs
+            name.contains("dog", ignoreCase = true) -> R.drawable.dogs6_black
             name.contains("moto", ignoreCase = true) -> R.drawable.moto
             name.contains("horse", ignoreCase = true) -> R.drawable.game_horses
             else -> R.drawable.game_common
         }
     }
 }
+
 
 object TBooleanAsNullableSerializer : KSerializer<Boolean?> {
     override val descriptor: SerialDescriptor =

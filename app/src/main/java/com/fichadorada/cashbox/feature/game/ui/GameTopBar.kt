@@ -68,7 +68,34 @@ fun GameTopBar(
     var closeFired by remember(scheduledAtEpochMillis) { mutableStateOf(false) }
     var endFired by remember(scheduledAtEpochMillis) { mutableStateOf(false) }
 
-    val specifiedTitle = if (title.contains("animalitos")) "Animalitos" else title
+    val specifiedTitle = when {
+        title.contains("animalitos", ignoreCase = true) -> "Animalitos"
+        title.contains("race6", ignoreCase = true) -> {
+            if (title.contains(
+                    "dogs",
+                    ignoreCase = true
+                )
+            ) {
+                "Race6 Dogs"
+            } else if (title.contains("horses", ignoreCase = true)) {
+                "Race6 Horses"
+            } else "Race6"
+        }
+
+        title.contains("race8", ignoreCase = true) -> {
+            if (title.contains(
+                    "dogs",
+                    ignoreCase = true
+                )
+            ) {
+                "Race8 Dogs"
+            } else if (title.contains("horses", ignoreCase = true)) {
+                "Race8 Horses"
+            } else "Race8"
+        }
+
+        else -> title
+    }
 
     LaunchedEffect(scheduledAtEpochMillis) {
         while (true) {

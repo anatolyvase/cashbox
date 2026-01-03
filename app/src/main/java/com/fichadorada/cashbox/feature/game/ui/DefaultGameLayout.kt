@@ -81,6 +81,7 @@ fun DefaultGameLayout(
         isFirstFetch = false
     }
 
+
     val isLoading = gameState.isLoading
     val nearestEvent = gameState.events.minByOrNull { it.publicId.toInt() }
 
@@ -102,7 +103,7 @@ fun DefaultGameLayout(
     }
 
     val eventStartAt =
-        remember(nearestEvent) { System.currentTimeMillis() + nearestEvent.timeTo * 1000 }
+        remember(nearestEvent) { System.currentTimeMillis() + (nearestEvent.timeTo) * 1000 }
 
     Box(Modifier.fillMaxSize()) {
         if (betsState.isClosed || isLoading) {

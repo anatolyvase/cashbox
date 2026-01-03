@@ -1,8 +1,12 @@
 package com.fichadorada.cashbox.feature.games.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.hardware.camera2.CaptureRequest
 import android.util.Range
 import android.view.Surface
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
@@ -65,13 +69,16 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalGetImage::class, ExperimentalCamera2Interop::class)
 @Composable
 fun BarcodeScannerView(
-    onScanned: (String) -> Unit, onClose: () -> Unit, formats: IntArray = intArrayOf(
-        Barcode.FORMAT_EAN_13, Barcode.FORMAT_CODE_128
+    onScanned: (String) -> Unit,
+    onClose: () -> Unit,
+    formats: IntArray = intArrayOf(
+        Barcode.FORMAT_EAN_13,
+        Barcode.FORMAT_CODE_128
     )
 ) {
     var barcode by remember { mutableStateOf<String?>(null) }
     var detected by remember { mutableStateOf(false) }
-    var boundingRect by remember { mutableStateOf<android.graphics.Rect?>(null) }
+    var boundingRect: android.graphics.Rect? by remember { mutableStateOf(null) }
 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -80,59 +87,78 @@ fun BarcodeScannerView(
         LifecycleCameraController(context)
     }
 
+    // --- Блок работы с разрешением камеры ---
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasCameraPermission = granted
+        if (!granted) {
+            onClose()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission) {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { ctx ->
-                PreviewView(ctx).apply {
-//                    implementationMode = PreviewView.ImplementationMode.PERFORMANCE
-//                    scaleType = PreviewView.ScaleType.FILL_CENTER
+        if (hasCameraPermission) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    PreviewView(ctx).apply {
+                        val options = BarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(
+                                Barcode.FORMAT_EAN_13,
+                                Barcode.FORMAT_CODE_128
+                            )
+                            .build()
 
-                    val options = BarcodeScannerOptions.Builder()
-                        .setBarcodeFormats(
-                            Barcode.FORMAT_EAN_13,        // EAN-13
-                            Barcode.FORMAT_CODE_128,      // Code 128
-                        )
-                        .build()
-                    val barcodeScanner = BarcodeScanning.getClient(options)
+                        val barcodeScanner = BarcodeScanning.getClient(options)
 
-                    cameraController.setImageAnalysisAnalyzer(
-                        ContextCompat.getMainExecutor(ctx), // Use the main thread for analysis
-                        MlKitAnalyzer(
-                            listOf(barcodeScanner), // Pass the barcode scanner
-                            ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED, // Use view-referenced coordinates
-                            ContextCompat.getMainExecutor(ctx) // Use the main thread for results
-                        ) { result: MlKitAnalyzer.Result? ->
-                            // Process the barcode scanning results
-                            val barcodeResults = result?.getValue(barcodeScanner)
-                            if (!barcodeResults.isNullOrEmpty()) {
-                                barcode = barcodeResults.first().rawValue
-
-                                detected = true
-
-                                boundingRect = barcodeResults.first().boundingBox
+                        cameraController.setImageAnalysisAnalyzer(
+                            ContextCompat.getMainExecutor(ctx),
+                            MlKitAnalyzer(
+                                listOf(barcodeScanner),
+                                ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED,
+                                ContextCompat.getMainExecutor(ctx)
+                            ) { result ->
+                                val barcodeResults = result?.getValue(barcodeScanner)
+                                if (!barcodeResults.isNullOrEmpty()) {
+                                    val first = barcodeResults.first()
+                                    barcode = first.rawValue
+                                    detected = true
+                                    boundingRect = first.boundingBox
+                                }
                             }
-                        }
-                    )
+                        )
 
-                    cameraController.bindToLifecycle(lifecycleOwner)
-                    this.controller = cameraController
+                        cameraController.bindToLifecycle(lifecycleOwner)
+                        this.controller = cameraController
+                    }
                 }
-            })
+            )
 
-        if (detected) {
-            LaunchedEffect(Unit) {
-                delay(100)
+            if (detected) {
+                LaunchedEffect(barcode) {
+                    delay(100)
+                    onScanned(barcode.orEmpty())
+                }
 
-                // Call the callback with the detected barcode value
-                onScanned(barcode ?: "")
+                DrawRectangle(rect = boundingRect)
             }
-
-            // Draw a rectangle around the detected barcode
-            DrawRectangle(rect = boundingRect)
         }
-
 
         IconButton(
             onClick = onClose,
@@ -152,7 +178,7 @@ fun BarcodeScannerView(
 
 @Composable
 fun DrawRectangle(rect: android.graphics.Rect?) {
-    if(rect == null) return;
+    if (rect == null) return;
 
     val composeRect: Rect = rect.toComposeRect()
 

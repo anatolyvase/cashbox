@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
@@ -55,8 +57,8 @@ fun ExtrasPane(
                 ExtraBetItem(
                     modifier = Modifier.weight(1f),
                     text = stringResource(R.string.even),
-                    isSelected = "Draw" in selected,
-                    onSelect = { onToggle("Draw") }
+                    isSelected = "Even" in selected,
+                    onSelect = { onToggle("Even") }
                 )
             }
 
@@ -87,21 +89,24 @@ fun ExtrasPane(
             ) {
                 ExtraBetItem(
                     modifier = Modifier.weight(1f),
-                    text = "Dozen 1",
-                    isSelected = "dozen-1" in selected,
-                    onSelect = { onToggle("dozen-1") }
+                    text = "${stringResource(R.string.dozen)} 1",
+                    isSelected = "doz1" in selected,
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    onSelect = { onToggle("doz1") }
                 )
                 ExtraBetItem(
                     modifier = Modifier.weight(1f),
-                    text = "Dozen 2",
-                    isSelected = "dozen-2" in selected,
-                    onSelect = { onToggle("dozen-2") }
+                    text = "${stringResource(R.string.dozen)} 2",
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    isSelected = "doz2" in selected,
+                    onSelect = { onToggle("doz2") }
                 )
                 ExtraBetItem(
                     modifier = Modifier.weight(1f),
-                    text = "Dozen 3",
-                    isSelected = "dozen-3" in selected,
-                    onSelect = { onToggle("dozen-3") }
+                    text = "${stringResource(R.string.dozen)} 3",
+                    textStyle = MaterialTheme.typography.titleSmall,
+                    isSelected = "doz3" in selected,
+                    onSelect = { onToggle("doz3") }
                 )
             }
         }
@@ -293,6 +298,7 @@ fun ExtraBetItem(
     color: Color = MaterialTheme.colorScheme.surface,
     isSelected: Boolean = false,
     onSelect: () -> Unit = {},
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     contentColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Surface(
@@ -310,12 +316,12 @@ fun ExtraBetItem(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text, style = MaterialTheme.typography.titleMedium)
+            Text(text, style = textStyle, maxLines = 1)
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, device = NEXUS_5, locale = "es")
 @Composable
 fun ExtrasPanePreview() {
     CashboxTheme {

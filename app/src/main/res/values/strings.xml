@@ -82,4 +82,6 @@
     <string name="select">Select</string>
 
     <string name="empty_receipts">No receipts today</string>
+    <string name="dozen">Dozen</string>
+    <string name="confirm">Confirm</string>
 </resources>
