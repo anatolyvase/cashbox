@@ -117,7 +117,7 @@ fun ResponsiveRouletteContentPreview() {
         ResponsiveRouletteContent(
             isDoubleZero = true,
             mode = BetMode.Numbers,
-            items = 36,
+            items = 12,
             skin = Skin.ANIMALITOS,
             selectedNumbers = setOf("1", "2", "3"),
             selectedExtra = setOf("1", "2"),

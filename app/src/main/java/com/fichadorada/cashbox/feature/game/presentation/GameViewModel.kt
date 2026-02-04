@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.feature.game.presentation
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -38,6 +39,7 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
+                Log.e("GameViewModel", "fetchEvents", e)
                 state.value =
                     state.value.copy(events = emptyList(), error = e.message, isLoading = false)
             }

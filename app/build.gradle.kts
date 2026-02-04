@@ -13,8 +13,8 @@ android {
         applicationId = "com.fichadorada.cashbox"
         minSdk = 23
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.0.5r"
+        versionCode = 16
+        versionName = "1.0.9r"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

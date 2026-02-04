@@ -84,4 +84,6 @@
     <string name="empty_receipts">Сегодня нет чеков</string>
     <string name="dozen">Дюжина</string>
     <string name="confirm">Подтвердить</string>
+    <string name="cancel">Отменить</string>
+    <string name="reverse">Реверс</string>
 </resources>

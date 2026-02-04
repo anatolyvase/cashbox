@@ -5,8 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class MakeReceiptRequest(
-    val bill: Int,
-    val game: Int,
+    val bill: String,
+    val game: String,
     @SerialName("response_type")
     val responseType: String,
     val bets: List<Bet>
@@ -16,7 +16,7 @@ data class MakeReceiptRequest(
     data class Bet(
         val bet: String,
         @SerialName("bet_value")
-        val betValue: Double,
+        val betValue: String,
         @SerialName("bet_alias")
         val betAlias: String = "",
         val event: String,

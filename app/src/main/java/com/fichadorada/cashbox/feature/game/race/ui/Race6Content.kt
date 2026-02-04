@@ -8,11 +8,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
@@ -38,15 +45,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
+import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
+import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayoutContent
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import kotlinx.coroutines.flow.SharedFlow
 
 
 @Preview(showBackground = true, device = NEXUS_5)
 @Composable
 fun Race6ContentPreview() {
     CashboxTheme {
-        Race6Content(items = 6)
+        DefaultGameLayoutContent(
+            isRoundClosed = false,
+            isLoading = false,
+        ) {
+            Race6Content(items = 6)
+        }
     }
 }
 
@@ -104,9 +121,6 @@ fun Race6Content(
     onCombine: (list: List<Selection>) -> Unit = { },
     onConfirm: (selection: Selection) -> Unit = { _ -> }
 ) {
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val isWide = screenWidthDp >= 600
-
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var selection by rememberSaveable(
         stateSaver = Saver(
@@ -120,14 +134,6 @@ fun Race6Content(
         selection = Selection()
     }
 
-    fun randomize() {
-        val pool = (1..items).shuffled()
-        selection = when (mode) {
-            Mode.Multi2 -> selection.copy(first = pool[0], second = pool[1], third = null)
-            Mode.Multi3 -> selection.copy(first = pool[0], second = pool[1], third = pool[2])
-        }
-    }
-
     fun generateWinCombo(item: Int, max: Int): List<Selection> {
         val list = mutableListOf<Selection>()
 
@@ -137,6 +143,16 @@ fun Race6Content(
             }
         }
 
+        return list
+    }
+
+    fun generateReverse(item: Int, max: Int): List<Selection> {
+        val list = ArrayList<Selection>((max - 1) * 2)
+        for (i in 1..max) {
+            if (i == item) continue
+            list.add(Selection(first = item, second = i))
+            list.add(Selection(first = i, second = item))
+        }
         return list
     }
 
@@ -162,9 +178,8 @@ fun Race6Content(
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
-                .widthIn(max = if (isWide) 520.dp else 360.dp)
                 .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             SegmentedHeader(
@@ -179,19 +194,24 @@ fun Race6Content(
             )
 
 
-            BetsPicker(
-                mode = mode,
-                selection = selection,
-                activeSlot = activeSlot,
-                items = items,
-                onModeChange = { mode = it },
-                onSelectionChange = { selection = it },
-                onActiveSlotChange = { activeSlot = it }
-            )
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                BetsPicker(
+                    modifier = Modifier.fillMaxHeight(),
+                    mode = mode,
+                    selection = selection,
+                    activeSlot = activeSlot,
+                    items = items,
+                    onModeChange = { mode = it },
+                    onSelectionChange = { selection = it },
+                    onActiveSlotChange = { activeSlot = it }
+                )
+            }
 
             ControlPad(
                 onClear = ::clearAll,
-                onRandom = ::randomize,
                 trifecta = mode == Mode.Multi3,
                 isTrifectaComplete = selection.isComplete(Mode.Multi3),
                 isExactaComplete = selection.isComplete(Mode.Multi2),
@@ -224,352 +244,17 @@ fun Race6Content(
                         clearAll()
                     }
                 },
+                onReverse = {
+                    if (selection.isSolo()) {
+                        val list = generateReverse(selection.first!!, items)
+                        onCombine(list)
+                        clearAll()
+                    }
+                },
                 confirmEnabled = !selection.isEmpty()
             )
         }
     }
 }
 
-@Composable
-private fun SelectionBar(
-    selection: Selection,
-    activeSlot: Int,
-    onSlotClick: (Int) -> Unit
-) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SlotChip(
-            title = "1ST",
-            value = selection.first,
-            selected = activeSlot == 1,
-            onClick = { onSlotClick(1) },
-            modifier = Modifier.weight(1f)
-        )
-        SlotChip(
-            title = "2ND",
-            value = selection.second,
-            selected = activeSlot == 2,
-            onClick = { onSlotClick(2) },
-            modifier = Modifier.weight(1f)
-        )
-        SlotChip(
-            title = "3RD",
-            value = selection.third,
-            selected = activeSlot == 3,
-            onClick = { onSlotClick(3) },
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-@Composable
-private fun SlotChip(
-    title: String,
-    value: Int?,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    OutlinedButton(
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (selected)
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-            else Color.Transparent
-        ),
-        onClick = onClick,
-        modifier = modifier.height(48.dp),
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(
-            2.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
-        enabled = true
-    ) {
-        if (selected) {
-
-        }
-        Text(
-            if (value == null) "$title: —" else "$title: $value",
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun PositionColumn(
-    modifier: Modifier = Modifier,
-    title: String,
-    items: Int = 6,
-    selected: Int?,
-    disabled: Set<Int>,
-    onPick: (Int) -> Unit
-) {
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        NumberGrid(
-            numbers = (1..items).toList(),
-            selected = selected,
-            disabled = disabled,
-            onPick = onPick,
-        )
-    }
-}
-
-@Composable
-private fun NumberGrid(
-    numbers: List<Int>,
-    selected: Int?,
-    disabled: Set<Int>,
-    onPick: (Int) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (n in numbers.take(numbers.count() / 2)) {
-                ToggleButton(
-                    value = n,
-                    selected = selected == n,
-                    enabled = !disabled.contains(n) || selected == n,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    onSelect = { onPick(n) }
-                )
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (n in numbers.drop(numbers.count() / 2)) {
-                ToggleButton(
-                    value = n,
-                    selected = selected == n,
-                    enabled = !disabled.contains(n) || selected == n,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp),
-                    onSelect = { onPick(n) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ControlPad(
-    trifecta: Boolean = false,
-    onClear: () -> Unit,
-    onRandom: () -> Unit,
-    onConfirm: () -> Unit,
-    onWinCombine: () -> Unit,
-    onExactaCombine: () -> Unit,
-    onTrifectaCombine: () -> Unit,
-    isWinCombineComplete: Boolean = false,
-    isTrifectaComplete: Boolean = false,
-    isExactaComplete: Boolean = false,
-    confirmEnabled: Boolean
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
-                modifier = Modifier.weight(1f),
-                onClick = onClear,
-                shape = MaterialTheme.shapes.medium
-            ) { Text(stringResource(R.string.clear)) }
-            OutlinedButton(
-                contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
-                modifier = Modifier.weight(1f),
-                onClick = onRandom,
-                shape = MaterialTheme.shapes.medium
-            ) { Text(stringResource(R.string.random)) }
-            Button(
-                contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
-                modifier = Modifier.weight(1f),
-                onClick = onConfirm,
-                enabled = confirmEnabled,
-                shape = MaterialTheme.shapes.medium
-            ) { Text(stringResource(R.string.confirm)) }
-
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                enabled = isExactaComplete,
-                modifier = Modifier.weight(1f),
-                onClick = onExactaCombine,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Box() {
-                    Icon(
-                        modifier = Modifier.align(Alignment.Center),
-                        imageVector = Icons.Default.SwapVert,
-                        contentDescription = null
-                    )
-                    if (trifecta) {
-                        Text(
-                            "2", modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .offset(x = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-                        )
-                    }
-                }
-            }
-            if (trifecta) {
-                OutlinedButton(
-                    enabled = isTrifectaComplete,
-                    modifier = Modifier.weight(1f),
-                    onClick = onTrifectaCombine,
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Box() {
-                        Icon(
-                            modifier = Modifier.align(Alignment.Center),
-                            imageVector = Icons.Default.SwapVert,
-                            contentDescription = null
-                        )
-                        Text(
-                            "3", modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .offset(x = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-                        )
-                    }
-                }
-            }
-            OutlinedButton(
-                enabled = isWinCombineComplete,
-                modifier = Modifier.weight(1f),
-                onClick = onWinCombine,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SwapVert,
-                    modifier = Modifier.rotate(-45f),
-                    contentDescription = null
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun BetsPicker(
-    mode: Mode,
-    selection: Selection,
-    activeSlot: Int,
-    items: Int,
-    onModeChange: (Mode) -> Unit,
-    onSelectionChange: (Selection) -> Unit,
-    onActiveSlotChange: (Int) -> Unit
-) {
-
-    fun togglePick(position: Int, value: Int) {
-        val selection = when (position) {
-            1 -> if (selection.first == value) selection.copy(first = null) else selection.copy(
-                first = value
-            )
-
-            2 -> if (selection.second == value) selection.copy(second = null) else selection.copy(
-                second = value
-            )
-
-            3 -> if (selection.third == value) selection.copy(third = null) else selection.copy(
-                third = value
-            )
-
-            else -> selection
-        }
-        onSelectionChange(selection)
-    }
-
-    fun handleNumberGridPick(n: Int) {
-        val selection = when (activeSlot) {
-            1 -> selection.copy(first = if (selection.first == n) null else n)
-
-            2 -> selection.copy(second = if (selection.second == n) null else n)
-
-            3 -> selection.copy(third = if (selection.third == n) null else n)
-
-            else -> return
-        }
-        onSelectionChange(selection)
-    }
-
-    fun handleSlotChange(slot: Int) {
-        val newSlot = if (activeSlot == slot) {
-            when (slot) {
-                1 -> {
-                    onSelectionChange(selection.copy(first = null)); 1
-                }
-
-                2 -> {
-                    onSelectionChange(selection.copy(second = null)); 2
-                }
-
-                else -> {
-                    onSelectionChange(selection.copy(third = null)); 3
-                }
-            }
-        } else slot
-
-        onActiveSlotChange(newSlot)
-    }
-
-
-    AnimatedContent(targetState = mode, label = "bet-mode") { m ->
-        when (m) {
-            Mode.Multi2 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PositionColumn(
-                    title = "1ST",
-                    items = items,
-                    selected = selection.first,
-                    disabled = setOfNotNull(selection.second),
-                    onPick = { togglePick(1, it) }
-                )
-                PositionColumn(
-                    title = "2ND",
-                    items = items,
-                    selected = selection.second,
-                    disabled = setOfNotNull(selection.first),
-                    onPick = { togglePick(2, it) }
-                )
-            }
-
-            Mode.Multi3 -> {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-
-                    SelectionBar(
-                        selection = selection,
-                        activeSlot = activeSlot,
-                        onSlotClick = ::handleSlotChange
-                    )
-
-                    val usedByOthers: Set<Int> = when (activeSlot) {
-                        1 -> setOfNotNull(selection.second, selection.third)
-                        2 -> setOfNotNull(selection.first, selection.third)
-                        else -> setOfNotNull(selection.first, selection.second)
-                    }
-                    val selectedInActive = when (activeSlot) {
-                        1 -> selection.first
-                        2 -> selection.second
-                        else -> selection.third
-                    }
-
-                    NumberGrid(
-                        numbers = (1..items).toList(),
-                        selected = selectedInActive,
-                        disabled = usedByOthers,
-                        onPick = ::handleNumberGridPick
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun <T> setOfNotNull(vararg values: T?): Set<T> = values.filterNotNull().toSet()
+fun <T> setOfNotNull(vararg values: T?): Set<T> = values.filterNotNull().toSet()

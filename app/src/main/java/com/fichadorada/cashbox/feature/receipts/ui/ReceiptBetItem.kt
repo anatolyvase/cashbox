@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.receipts.screens.StatusLabel
+import com.fichadorada.cashbox.ui.statusUi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import java.util.Locale
@@ -42,12 +43,7 @@ fun ReceiptBetItem(
     payout: Double,
     status: String,
 ) {
-    val (statusBg, statusFg) = statusColor(status)
-
-    val payoutColor = when {
-        payout > 0.0 -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val (text, statusFg, statusBg) = statusUi(status)
 
     val title = betName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
 
@@ -78,7 +74,7 @@ fun ReceiptBetItem(
                         .background(statusBg)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    StatusLabel(status = status, color = statusFg)
+                    StatusLabel(status = text, color = statusFg)
                 }
             }
 
@@ -115,18 +111,25 @@ fun ReceiptBetItem(
             }
             val label = if (status == "paid") stringResource(R.string.paid) else stringResource(R.string.payout)
             if (payout > 0) {
-                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.tertiaryContainer)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(statusBg)
+                ) {
                     HorizontalDivider()
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
                             text = label,
-                            color = payoutColor.copy(alpha = 0.8f),
+                            color = statusFg.copy(alpha = 0.8f),
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             modifier = Modifier.weight(1f),
                             text = MoneyFormatter.formatCurrencyFull(payout),
-                            color = payoutColor,
+                            color = statusFg,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.End
@@ -148,7 +151,7 @@ fun ReceiptBetItemPreview() {
             betName = "12",
             betAmount = 0.5,
             payout = 0.0,
-            status = "accepted"
+            status = "not_paid"
         )
     }
 }
@@ -173,36 +176,4 @@ private fun AmountColumn(
             color = valueColor
         )
     }
-}
-
-@Composable
-private fun statusColor(status: String): Pair<Color, Color> = when {
-    status.equals("win", ignoreCase = true) ||
-            status.equals(
-                "paid",
-                ignoreCase = true
-            ) -> Pair(
-        MaterialTheme.colorScheme.tertiaryContainer,
-        MaterialTheme.colorScheme.onTertiaryContainer
-    )
-
-    status.equals("lost", ignoreCase = true) ||
-            status.equals(
-                "rejected",
-                ignoreCase = true
-            ) -> Pair(
-        MaterialTheme.colorScheme.errorContainer,
-        MaterialTheme.colorScheme.onErrorContainer
-    )
-
-    status.equals("playing", ignoreCase = true) || status.equals(
-        "accepted",
-        ignoreCase = true
-    ) -> Pair(
-        MaterialTheme.colorScheme.surfaceVariant,
-        MaterialTheme.colorScheme.onSurfaceVariant
-    )
-
-
-    else -> Pair(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary)
 }

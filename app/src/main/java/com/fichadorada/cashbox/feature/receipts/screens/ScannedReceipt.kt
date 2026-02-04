@@ -108,6 +108,10 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
                     isPayoutLoading = state.isPayoutPending || isPayoutPrintPending,
                     isPrintLoading = state.isPrintLoading || isPrintPending,
                     isCopyLoading = state.isCopyLoading || isCopyPrintPending,
+                    isCancelPending = state.isCancelPending,
+                    onCancel = {
+                        vm.cancel(id)
+                    },
                     onPayout = { print ->
                         vm.payout(id, print)
                         isPayoutPrintPending = true
@@ -152,10 +156,12 @@ private fun Content(
     data: Receipt,
     bets: List<ReceiptBet>,
     isPayoutLoading: Boolean = false,
+    isCancelPending: Boolean = false,
     isPrintLoading: Boolean = false,
     isCopyLoading: Boolean = false,
     onPayout: (print: Boolean) -> Unit = { _ -> },
     onPrint: () -> Unit = {},
+    onCancel: () -> Unit = {},
     onRepeat: () -> Unit = {},
     onShowQr: () -> Unit = {}
 ) {
@@ -279,6 +285,7 @@ private fun Content(
             totalPayout = data.sumPayout,
             isPayoutEnabled = data.status == "not_paid" && data.allCanPayout == "y",
             isPrintLoading = isPrintLoading,
+            onCancel = onCancel,
             onPrint = onPrint,
             isPrintDisabled = SessionStore.isDisablePrint(),
             isQrCodeEnabled = SessionStore.isGenerateQR(),
@@ -287,6 +294,8 @@ private fun Content(
             isPayoutLoading = isPayoutLoading,
             onPayout = onPayout,
             onQrShow = onShowQr,
+            isCancelable = data.status == "not_played" && data.canCancel == "y",
+            isCancelPending = isCancelPending
         )
 
     }
@@ -346,9 +355,9 @@ fun ScannedReceiptPreview() {
                     betSum = 0.5,
                     betValue = "12",
                     betName = "CABALLO_12",
-                    status = "accepted",
-                    payout = 6.0,
-                    payoutNum = 6.0,
+                    status = "paid",
+                    payout = 0.0,
+                    payoutNum = 0.0,
                     publicId = "30479",
                     fidGroup = null,
                     betAlias = "CABALLO",
@@ -360,7 +369,7 @@ fun ScannedReceiptPreview() {
                     betId = "455175615",
                     bonusMultiplier = 1.0,
                     eventResult = "12",
-                    totalPayout = 6.0,
+                    totalPayout = 0.0,
                     receiptRejectsLeft = "100",
                     ord = 1
                 )

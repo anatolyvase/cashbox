@@ -42,23 +42,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
+import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModal
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.game.roulette13.screens.LoadingScreen
 import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
+import com.fichadorada.cashbox.http.serialization.Event
 import com.fichadorada.cashbox.ui.LargeCenterAction
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DefaultGameLayout(
-    betsVm: BetViewModel,
-    printJobs: SharedFlow<String>,
+    betsVm: BetViewModel = viewModel(),
+    printJobs: SharedFlow<String> = MutableSharedFlow(),
     gameState: GameViewModel.State,
     alias: String,
     gameId: Int,
@@ -105,8 +109,102 @@ fun DefaultGameLayout(
     val eventStartAt =
         remember(nearestEvent) { System.currentTimeMillis() + (nearestEvent.timeTo) * 1000 }
 
+    DefaultGameLayoutContent(
+        isRoundClosed = betsState.isClosed,
+        gameId = gameId,
+        gameName = gameName,
+        onEventsClick = onEventsClick,
+        onReceiptsClick = onReceiptsClick,
+        nearestEvent = nearestEvent,
+        eventStartAt = eventStartAt,
+        onBetsModalOpen = {
+            sheet = true
+        },
+        onScannerOpen = {
+            showScanner = true
+        },
+        onCloseRoundChange = {
+            betsVm.setClosed(it)
+        },
+        selected = betsState.selected,
+        isLoading = isLoading,
+        onBack = onBack,
+        content = content,
+        betsModal = {
+            PlaceBetModal(
+                isOpen = sheet,
+                state = betsState,
+                onPlaceBets = { publicEvent, privateEvent, gameId ->
+                    betsVm.placeBets(
+                        publicEvent = publicEvent,
+                        privateEvent = privateEvent,
+                        gameId = gameId,
+                        alias = alias
+                    )
+                },
+                onAmountChange = betsVm::setAmount,
+                onIsDivideChange = betsVm::setDivide,
+                onClearSelected = betsVm::clearSelected,
+                onRemoveSelected = betsVm::removeSelected,
+                onFillToAmount = betsVm::fillToAmount,
+                printJobs = printJobs,
+                eventStartAt = eventStartAt,
+                tir = nearestEvent.publicId,
+                privateTir = nearestEvent.id,
+                gameId = gameId,
+                close = { sheet = false }
+            )
+        }
+    )
+
+    if (showScanner) {
+        BarcodeScannerView(
+            onScanned = { raw ->
+                val code = raw.trimStart('0').ifEmpty { null }
+                showScanner = false
+                receiptCode = code
+            },
+            onClose = { showScanner = false }
+        )
+        return
+    }
+
+    ScannedReceipt(id = receiptCode, onDismissRequest = {
+        receiptCode = null
+    })
+
+    QrReceiptDialog(
+        visible = betsState.qrData != null,
+        title = stringResource(R.string.receipt),
+        subtitle = "# " + (betsState.qrData?.id ?: ""),
+        payload = betsState.qrData?.link ?: "",
+        onDismiss = {
+            betsVm.closeQrDialog()
+        }
+    )
+}
+
+@Composable
+fun DefaultGameLayoutContent(
+    isRoundClosed: Boolean = false,
+    isLoading: Boolean = true,
+    onBack: () -> Unit = {},
+    gameId: Int = 126,
+    onFetchEvents: (gameId: Int) -> Unit = {},
+    onCloseRoundChange: (Boolean) -> Unit = {},
+    gameName: String = "Game",
+    onEventsClick: () -> Unit = {},
+    onReceiptsClick: () -> Unit = {},
+    nearestEvent: Event = Event("000000", "", 126, "", "", "", "", 12L, "y"),
+    eventStartAt: Long = 0L,
+    betsModal: @Composable () -> Unit = {},
+    selected: List<BetWithValue> = emptyList(),
+    onBetsModalOpen: () -> Unit = {},
+    onScannerOpen: () -> Unit = {},
+    content: @Composable () -> Unit = {},
+) {
     Box(Modifier.fillMaxSize()) {
-        if (betsState.isClosed || isLoading) {
+        if (isRoundClosed || isLoading) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -156,10 +254,10 @@ fun DefaultGameLayout(
                     onBack = onBack,
                     onTimerEnd = {
                         onFetchEvents(gameId)
-                        betsVm.setClosed(false)
+                        onCloseRoundChange(false)
                     },
                     onCloseBets = {
-                        betsVm.setClosed(true)
+                        onCloseRoundChange(true)
                     },
                     nextRoundId = "#${nearestEvent.publicId}",
                     scheduledAtEpochMillis = eventStartAt,
@@ -171,7 +269,7 @@ fun DefaultGameLayout(
                 Box(modifier = Modifier.offset(y = 80.dp)) {
                     BadgedBox(
                         badge = {
-                            val count = betsState.selected.size
+                            val count = selected.size
                             if (count > 0) Badge(
                                 modifier = Modifier
                                     .size(24.dp)
@@ -181,8 +279,8 @@ fun DefaultGameLayout(
                     ) {
                         LargeCenterAction(
                             icon = Icons.Outlined.Add,
-                            onClick = { sheet = true },
-                            onLongPress = { showScanner = true }
+                            onClick = onBetsModalOpen,
+                            onLongPress = onScannerOpen
                         )
                     }
                 }
@@ -206,55 +304,7 @@ fun DefaultGameLayout(
                     content()
                 }
             }
-            PlaceBetModal(
-                isOpen = sheet,
-                state = betsState,
-                onPlaceBets = { publicEvent, privateEvent, gameId ->
-                    betsVm.placeBets(
-                        publicEvent = publicEvent,
-                        privateEvent = privateEvent,
-                        gameId = gameId,
-                        alias = alias
-                    )
-                },
-                onAmountChange = betsVm::setAmount,
-                onIsDivideChange = betsVm::setDivide,
-                onClearSelected = betsVm::clearSelected,
-                onRemoveSelected = betsVm::removeSelected,
-                onFillToAmount = betsVm::fillToAmount,
-                printJobs = printJobs,
-                eventStartAt = eventStartAt,
-                tir = nearestEvent.publicId,
-                privateTir = nearestEvent.id,
-                gameId = gameId,
-                close = { sheet = false }
-            )
+            betsModal()
         }
     }
-
-    if (showScanner) {
-        BarcodeScannerView(
-            onScanned = { raw ->
-                val code = raw.trimStart('0').ifEmpty { null }
-                showScanner = false
-                receiptCode = code
-            },
-            onClose = { showScanner = false }
-        )
-        return
-    }
-
-    ScannedReceipt(id = receiptCode, onDismissRequest = {
-        receiptCode = null
-    })
-
-    QrReceiptDialog(
-        visible = betsState.qrData != null,
-        title = stringResource(R.string.receipt),
-        subtitle = "# " + (betsState.qrData?.id ?: ""),
-        payload = betsState.qrData?.link ?: "",
-        onDismiss = {
-            betsVm.closeQrDialog()
-        }
-    )
 }

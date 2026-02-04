@@ -54,12 +54,12 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
     }
 
     suspend fun fetchEvents(gameId: Int): List<Event> {
-        return client
-            .post("$base/game/getEvents/") {
+        val response = client
+            .get("$base/game/getEvents/?gid=$gameId") {
                 contentType(ContentType.Application.Json)
-                setBody(gameId)
             }
-            .body()
+
+        return response.body()
     }
 
     suspend fun fetchBillInfo(): BillInfo {
@@ -76,7 +76,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
     ): MakeReceiptResponse {
         val requestBets = bets.map {
             MakeReceiptRequest.Bet(
-                betValue = it.value,
+                betValue = it.value.toString(),
                 event = privateEvent,
                 publicEvent = publicEvent,
                 bet = it.id(alias)
@@ -86,8 +86,8 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
 
         Log.d(
             "MAKEREQUEST", MakeReceiptRequest(
-                game = gameId,
-                bill = bill,
+                game = gameId.toString(),
+                bill = bill.toString(),
                 responseType = "html",
                 bets = requestBets,
             ).toString()
@@ -97,8 +97,8 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
             contentType(ContentType.Application.Json)
             setBody(
                 MakeReceiptRequest(
-                    game = gameId,
-                    bill = bill,
+                    bill = bill.toString(),
+                    game = gameId.toString(),
                     responseType = "html",
                     bets = requestBets,
                 )
@@ -109,24 +109,24 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
     }
 
     suspend fun fetchReceipt(id: String): Receipt {
-        val response = client.post("$url/getReceipt/") {
+        val response = client.post("$url/getReceipt") {
             contentType(ContentType.Application.Json)
-            setBody(id)
+            setBody(GetReceiptRequest(id))
         }.body<List<Receipt>>()
 
         return response.first()
     }
 
     suspend fun fetchReceiptBets(id: String): List<ReceiptBet> {
-        val response = client.post("$url/getReceiptBets/") {
+        val response = client.post("$url/getReceiptBets") {
             contentType(ContentType.Application.Json)
-            setBody(id)
+            setBody(GetReceiptRequest(id))
         }
         return response.body()
     }
 
     suspend fun fetchReceiptPrint(id: String): String {
-        val response = client.post("$base/receipt/getReceiptPrint/") {
+        val response = client.post("$base/receipt/getReceiptPrint") {
             contentType(ContentType.Application.Json)
             setBody(FetchReceiptPrintRequest(id = id, type = "copy"))
         }
@@ -188,7 +188,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         return response.body()
     }
 
-    suspend fun fetchLotto100Multipliers(gameId: Int): Map<String, Int>  {
+    suspend fun fetchLotto100Multipliers(gameId: Int): Map<String, Int> {
         val response = client.post("$url/getLotto100v3Bets/") {
             contentType(ContentType.Application.Json)
             setBody(Lotto100MultipliersRequest(gameId = gameId))
@@ -275,6 +275,9 @@ data class RaceBetsRequest(
 
 @Serializable
 data class CancelReceiptRequest(val id: String, val code: String)
+
+@Serializable
+data class GetReceiptRequest(val rid: String)
 
 @Serializable
 data class PayoutRequest(val id: String, val code: String)

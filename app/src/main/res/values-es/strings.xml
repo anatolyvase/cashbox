@@ -9,9 +9,9 @@
     <string name="err_load_games">Unable to load games</string>
     <string name="sign_in_desc">Introduzca sus credenciales para continuar.</string>
     <string name="greeting_morning">Buenos dias!</string>
-    <string name="greeting_afternoon">Buenos tardes!</string>
-    <string name="greeting_evening">Buenos tardes!</string>
-    <string name="greeting_night">Buenos noches!</string>
+    <string name="greeting_afternoon">Buenas tardes!</string>
+    <string name="greeting_evening">Buenas tardes!</string>
+    <string name="greeting_night">Buenas noches!</string>
     <string name="total_income">Total ingresado</string>
     <string name="total_paid">Total pagado</string>
     <string name="pending_payment">Pendiente de pago</string>
@@ -84,4 +84,6 @@
     <string name="empty_receipts">No hay recibos hoy</string>
     <string name="dozen">Docena</string>
     <string name="confirm">Confirmar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="reverse">Reverse</string>
 </resources>

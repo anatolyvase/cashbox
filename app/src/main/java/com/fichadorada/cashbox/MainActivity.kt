@@ -33,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
+import com.fichadorada.cashbox.feature.game.keno.screens.KenoScreen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
 import com.fichadorada.cashbox.feature.game.race.screens.Race6Screen
@@ -252,6 +253,25 @@ fun GameRoute(
             api = api,
             gameId = gameId,
             items = 8,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.RACE7 -> Race6Screen(
+            api = api,
+            gameId = gameId,
+            items = 7,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.KENO -> KenoScreen(
+            api = api,
+            gameId = gameId,
             gameName = gameName,
             onBack = onBack,
             onReceiptsClick = onReceiptsClick,

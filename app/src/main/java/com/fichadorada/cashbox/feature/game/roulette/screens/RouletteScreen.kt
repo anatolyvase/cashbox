@@ -64,7 +64,7 @@ fun RouletteScreen(
             mode = mode,
             selectedNumbers = selectedNumbers,
             onToggleNumber = { n ->
-                val bet = Bet(n, 12)
+                val bet = Bet(n, 36)
                 vm.toggleSelect(bet, BetMode.Numbers)
             },
             selectedExtra = selectedExtra,

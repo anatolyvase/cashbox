@@ -27,7 +27,7 @@ object MoneyFormatter {
     fun formatMoneyParts(
         amountRaw: Double,
         locale: Locale = Locale.US,
-        rounding: RoundingMode = RoundingMode.HALF_UP
+        rounding: RoundingMode = RoundingMode.HALF_DOWN
     ): MoneyParts {
         val bd = BigDecimal.valueOf(amountRaw).setScale(precision, rounding)
 
@@ -50,7 +50,7 @@ object MoneyFormatter {
     fun formatCurrencyFull(
         amountRaw: Double,
         locale: Locale = Locale.US,
-        rounding: RoundingMode = RoundingMode.HALF_UP
+        rounding: RoundingMode = RoundingMode.HALF_DOWN
     ): String {
         val bd = BigDecimal.valueOf(amountRaw).setScale(precision, rounding)
 

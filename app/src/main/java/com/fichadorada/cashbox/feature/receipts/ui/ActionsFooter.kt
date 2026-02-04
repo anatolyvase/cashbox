@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Paid
@@ -28,6 +31,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,12 +54,15 @@ import com.fichadorada.cashbox.utils.MoneyFormatter
 fun ActionsFooter(
     totalPayout: Double?,
     isPayoutEnabled: Boolean,
+    isCancelable: Boolean,
     isPrintLoading: Boolean,
     onPrint: () -> Unit,
+    isCancelPending: Boolean = false,
     isPrintDisabled: Boolean = false,
     isQrCodeEnabled: Boolean = false,
     isCopyLoading: Boolean,
     onRepeat: () -> Unit,
+    onCancel: () -> Unit,
     isPayoutLoading: Boolean,
     onQrShow: () -> Unit = {},
     onPayout: (print: Boolean) -> Unit,
@@ -140,6 +147,37 @@ fun ActionsFooter(
                         else
                             Icon(Icons.Default.Repeat, contentDescription = null)
                         Text(stringResource(R.string.repeat))
+                    }
+                }
+            }
+            if (isCancelable) {
+                Button(
+                    enabled = !isCancelPending,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onCancel,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                        contentColor = MaterialTheme.colorScheme.onError,
+                        disabledContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                        disabledContentColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.6f)
+                    )
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isCancelPending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        } else {
+                            Icon(Icons.Filled.Delete, contentDescription = null)
+                        }
+
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             }
@@ -266,6 +304,19 @@ private fun PayoutAccordion(
 @Composable
 fun ActionsFooterPreview() {
     CashboxTheme {
-        ActionsFooter(4000000000000.00, true, false, {}, false, false, false, {}, false, {}) { }
+        ActionsFooter(
+            totalPayout = 4000000000000.00,
+            isPayoutEnabled = true,
+            isCancelable = true,
+            isPrintLoading = false,
+            onPrint = {},
+            isPrintDisabled = false,
+            isQrCodeEnabled = false,
+            isCopyLoading = false,
+            onRepeat = {},
+            isPayoutLoading = false,
+            onQrShow = {},
+            onCancel = {},
+        ) { }
     }
 }

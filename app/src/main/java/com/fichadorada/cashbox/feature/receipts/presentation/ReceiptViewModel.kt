@@ -32,6 +32,7 @@ class ReceiptViewModel(
     data class State(
         val isLoading: Boolean = true,
         val isPrintLoading: Boolean = false,
+        val isCancelPending: Boolean = false,
         val isCopyLoading: Boolean = false,
         val isPayoutPending: Boolean = false,
         val data: Receipt? = null,
@@ -160,6 +161,26 @@ class ReceiptViewModel(
                 t.printStackTrace()
             } finally {
                 state.value = state.value.copy(isPayoutPending = false)
+            }
+        }
+    }
+
+    fun cancel(id: String) {
+        state.value = state.value.copy(isCancelPending = true)
+        viewModelScope.launch {
+            try {
+                api.cancelReceipt(id)
+                fetch(id)
+            } catch (e: ClientRequestException) {
+                if (e.response.status.value in listOf(401, 403, 422)) {
+                    state.value = state.value.copy(
+                        isAuthError = true,
+                    )
+                }
+            } catch (t: Throwable) {
+                t.printStackTrace()
+            } finally {
+                state.value = state.value.copy(isCancelPending = false)
             }
         }
     }

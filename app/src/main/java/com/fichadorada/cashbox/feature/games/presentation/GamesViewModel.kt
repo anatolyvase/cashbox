@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.feature.games.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -33,6 +34,7 @@ class GamesViewModel(
         viewModelScope.launch {
             try {
                 val games = api.fetchGames()
+                Log.d("GAMES", games.toString())
                 val availableGames =
                     games.filter {
                         val isAvailable = it.gameType in com.fichadorada.cashbox.config.Configuration.availableGameTypes

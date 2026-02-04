@@ -75,6 +75,7 @@ import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptsViewModel
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.ui.statusUi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.SessionStore
@@ -95,7 +96,7 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
     }
 
     LaunchedEffect(gameName) {
-            vm.refetch(gameName)
+        vm.refetch(gameName)
     }
 
     LaunchedEffect(state.isAuthError) {
@@ -201,9 +202,10 @@ fun ReceiptsScreen(
     val activity = (view.context as Activity)
 
     ScannedReceipt(id = selected, onDismissRequest = {
-        selected = null }
+        selected = null
+    }
     )
-    
+
     QrReceiptDialog(
         visible = qrData != null,
         title = stringResource(R.string.receipt),
@@ -222,7 +224,7 @@ fun ReceiptCardPreview() {
         ReceiptCard(
             game = "venezuela5min.animalitos.bet",
             id = "83762907",
-            status = "not_paid",
+            status = "paid",
             date = "15.10.2025 07:37:21"
         )
     }
@@ -238,43 +240,7 @@ fun ReceiptCard(
     status: String = "not_played",
     onClick: () -> Unit = {},
 ) {
-    val (statusText, statusColor, statusContainerColor) = when (status.lowercase()) {
-        "paid" -> Triple(
-            stringResource(R.string.paid),
-            MaterialTheme.colorScheme.onTertiaryContainer,
-            MaterialTheme.colorScheme.tertiaryContainer
-        )
-
-        "not_paid" -> Triple(
-            stringResource(R.string.not_paid),
-            MaterialTheme.colorScheme.onPrimaryContainer,
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
-        )
-
-        "rejected" -> Triple(
-            stringResource(R.string.rejected),
-            MaterialTheme.colorScheme.onErrorContainer,
-            MaterialTheme.colorScheme.errorContainer
-        )
-
-        "lost" -> Triple(
-            stringResource(R.string.lost),
-            MaterialTheme.colorScheme.onErrorContainer,
-            MaterialTheme.colorScheme.errorContainer
-        )
-
-        "playing" -> Triple(
-            stringResource(R.string.playing),
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.colorScheme.surfaceVariant
-        )
-
-        else -> Triple(
-            stringResource(R.string.not_played),
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        )
-    }
+    val (statusText, statusColor, statusContainerColor) = statusUi(status)
 
     Surface(
         modifier = Modifier
@@ -372,19 +338,13 @@ fun ReceiptCard(
                     }
                 }
             }
-            val payoutColor =
-                if (status == "paid") MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-            val payoutBg =
-                if (status == "paid") MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer.copy(
-                    0.8f
-                )
             val label =
                 if (status == "paid") stringResource(R.string.paid) else stringResource(R.string.payout)
             if (winSum != null) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(payoutBg)
+                        .background(statusContainerColor)
                 ) {
                     HorizontalDivider()
                     Row(
@@ -393,13 +353,13 @@ fun ReceiptCard(
                     ) {
                         Text(
                             text = label,
-                            color = payoutColor.copy(alpha = 0.8f),
+                            color = statusColor.copy(alpha = 0.8f),
                             style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             modifier = Modifier.weight(1f),
                             text = MoneyFormatter.formatCurrencyFull(winSum),
-                            color = payoutColor,
+                            color = statusColor,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.End

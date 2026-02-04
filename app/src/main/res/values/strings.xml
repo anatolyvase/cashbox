@@ -84,4 +84,6 @@
     <string name="empty_receipts">No receipts today</string>
     <string name="dozen">Dozen</string>
     <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
+    <string name="reverse">Reverse</string>
 </resources>

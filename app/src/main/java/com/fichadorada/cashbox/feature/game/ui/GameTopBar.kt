@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.R
@@ -38,6 +39,7 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +96,18 @@ fun GameTopBar(
             } else "Race8"
         }
 
+        title.contains("race7", ignoreCase = true) -> {
+            if (title.contains(
+                    "dogs",
+                    ignoreCase = true
+                )
+            ) {
+                "Race7 Dogs"
+            } else if (title.contains("horses", ignoreCase = true)) {
+                "Race7 Horses"
+            } else "Race7"
+        }
+
         else -> title
     }
 
@@ -135,12 +149,15 @@ fun GameTopBar(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        specifiedTitle,
+                        text = specifiedTitle,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.next_tir),
                         style = MaterialTheme.typography.labelSmall,
@@ -208,17 +225,17 @@ private fun formatEventDate(
     timezone: String = "UTC-5"
 ): String {
     return try {
-        val parser = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+            isLenient = false
         }
 
         val date = parser.parse(eventDate) ?: return eventDate
 
-        val tzId = normalizeUtcOffsetToTimeZoneId(timezone)
-        val formatter = SimpleDateFormat("dd.MM HH:mm", Locale.US)
-        formatter.timeZone = java.util.TimeZone.getTimeZone(tzId)
-
-        Log.d("FORMAT", formatter.timeZone.toString())
+        val tzId = normalizeUtcOffsetToTimeZoneId(timezone) // "GMT-05:00"
+        val formatter = SimpleDateFormat("dd.MM HH:mm", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone(tzId)
+        }
 
         formatter.format(date)
     } catch (e: Exception) {

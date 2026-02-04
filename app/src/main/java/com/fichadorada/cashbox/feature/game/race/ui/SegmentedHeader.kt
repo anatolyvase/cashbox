@@ -26,7 +26,7 @@ fun SegmentedHeader(
     SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()
-            .padding(12.dp)
+            .padding(start = 12.dp, end = 12.dp)
     ) {
         SegmentedButton(
             selected = mode == Mode.Multi2,

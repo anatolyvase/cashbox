@@ -40,11 +40,11 @@ fun NumberBetItems(
     val arr = (0..items).toList()
 
     val isCompact = items <= 12
-    val minColSize = if (isCompact) 96.dp else 52.dp
+    val minColSize = if (isCompact) 3 else 6
     val zerosSpan = if (isCompact) GridItemSpan(3) else GridItemSpan(6)
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = minColSize),
+        columns = GridCells.Fixed(minColSize),
         contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 16.dp),
         verticalArrangement = Arrangement.SpaceAround,
         horizontalArrangement = Arrangement.SpaceAround,
