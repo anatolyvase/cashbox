@@ -36,7 +36,7 @@ fun LargeCenterAction(
     Box(
         modifier = modifier
             .size(76.dp)
-            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
             .clip(CircleShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongPress),
     ) {

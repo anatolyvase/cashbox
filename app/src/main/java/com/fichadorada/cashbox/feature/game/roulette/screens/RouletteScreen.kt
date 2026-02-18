@@ -25,6 +25,7 @@ import com.fichadorada.cashbox.ui.theme.CashboxTheme
 fun RouletteScreen(
     api: CashierApi,
     gameId: Int,
+    skin: Skin = Skin.DEFAULT,
     gameName: String,
     onBack: () -> Unit,
     isDoubleZero: Boolean,
@@ -60,7 +61,7 @@ fun RouletteScreen(
         ResponsiveRouletteContent(
             isDoubleZero = isDoubleZero,
             items = 36,
-            skin = Skin.ANIMALITOS,
+            skin = skin,
             mode = mode,
             selectedNumbers = selectedNumbers,
             onToggleNumber = { n ->

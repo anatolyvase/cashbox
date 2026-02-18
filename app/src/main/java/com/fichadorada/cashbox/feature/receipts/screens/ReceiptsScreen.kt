@@ -1,10 +1,10 @@
 package com.fichadorada.cashbox.feature.receipts.screens
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
+import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptsViewModel
@@ -82,14 +81,15 @@ import com.fichadorada.cashbox.utils.SessionStore
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+@SuppressLint("MissingPermission")
 @Composable
 fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit) {
     var isPrintPending by remember { mutableStateOf(false) }
     val vm: ReceiptsViewModel = viewModel(factory = ReceiptsViewModel.factory(api))
 
     val state = vm.state.value
-
     val context = LocalContext.current
+
     fun navigateToAuth() {
         context.startActivity(Intent(context, AuthActivity::class.java))
         (context as? Activity)?.finish()
@@ -100,9 +100,7 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
     }
 
     LaunchedEffect(state.isAuthError) {
-        if (state.isAuthError) {
-            navigateToAuth()
-        }
+        if (state.isAuthError) navigateToAuth()
     }
 
     ReceiptsScreen(
@@ -114,14 +112,12 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
             isPrintPending = true
             vm.fetchPrint(it)
         },
-        onCancel = {
-            vm.cancelReceipt(it)
-        }
+        onCancel = { vm.cancelReceipt(it) },
     )
 
-    ReceiptPrinter(vm.printJobs, onStarted = {
+    ReceiptPrinter(vm.printJobs) {
         isPrintPending = false
-    })
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -143,11 +139,11 @@ fun ReceiptsScreen(
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
                 title = {
-                    Text(stringResource(R.string.bets))
+                    Text(stringResource(R.string.bets), fontWeight = FontWeight.SemiBold)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -247,7 +243,6 @@ fun ReceiptCard(
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         onClick = onClick
@@ -346,7 +341,6 @@ fun ReceiptCard(
                         .fillMaxWidth()
                         .background(statusContainerColor)
                 ) {
-                    HorizontalDivider()
                     Row(
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically

@@ -24,6 +24,7 @@ enum class GameType {
     LOTOX,
     RACE82,
     LOTTO100V3,
+    FIGHT,
     UNKNOWN
 }
 
@@ -96,38 +97,40 @@ data class Game(
 
     fun getIcon(): Int = when (this.gameType) {
         GameType.ROULETTE -> when {
-            name.contains("spin2win", ignoreCase = true) -> R.drawable.spin2win
-            name.contains("beisbol", ignoreCase = true) -> R.drawable.beisbolito_none
+            name.contains("ruletapro", ignoreCase = true) -> R.drawable.game_roulette_pro
+            name.contains("beisbol", ignoreCase = true) -> R.drawable.game_beisbolito
             !betAliasCode.isNullOrEmpty() &&
                     betAliasCode.contains(
                         "animalitos",
                         ignoreCase = true
-                    ) -> R.drawable.animalitos_black
+                    ) -> R.drawable.game_animalitos
 
-            else -> R.drawable.roulette3
+            else -> R.drawable.game_roulette
         }
 
         GameType.ROULETTE13 ->
-            if (name.contains("minimalitos", ignoreCase = true)) R.drawable.minimalitos_black
-            else R.drawable.roulette3
+            if (name.contains("minimalitos", ignoreCase = true)) R.drawable.game_minimalitos
+            else R.drawable.game_roulette_pro
 
-        GameType.RACE6, GameType.RACE8, GameType.RACE7 -> raceIcon(name)
+        GameType.RACE6, GameType.RACE8, GameType.RACE7, GameType.RACE82 -> raceIcon(name)
 
         GameType.KENO,
         GameType.PICK,
         GameType.LOTTO100,
         GameType.LOTOX,
-        GameType.LOTTO100V3 -> R.drawable.keno_black
+        GameType.LOTTO100V3 -> R.drawable.game_keno
 
-        GameType.UNKNOWN,
-        GameType.RACE82 -> R.drawable.game_common
+        GameType.FIGHT -> R.drawable.game_cockfight
+
+
+        GameType.UNKNOWN -> R.drawable.game_common
     }
 
     private fun raceIcon(name: String): Int {
         return when {
-            name.contains("dog", ignoreCase = true) -> R.drawable.dogs6_black
-            name.contains("moto", ignoreCase = true) -> R.drawable.moto_black
-            name.contains("horse", ignoreCase = true) -> R.drawable.horses_black
+            name.contains("dog", ignoreCase = true) -> R.drawable.game_dogs
+            name.contains("moto", ignoreCase = true) -> R.drawable.game_moto
+            name.contains("horse", ignoreCase = true) -> R.drawable.game_horses
             else -> R.drawable.game_common
         }
     }

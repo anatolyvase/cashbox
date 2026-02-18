@@ -305,7 +305,7 @@ fun ExtraBetItem(
         onClick = onSelect,
         modifier = modifier,
         color = if (isSelected) Color(0xFFFFA500) else color,
-        contentColor = if (isSelected) Color.White else contentColor,
+        contentColor = if (isSelected) Color.Black else contentColor,
         shape = MaterialTheme.shapes.medium,
         shadowElevation = 1.dp
     ) {

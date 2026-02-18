@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.feature.game.lotto100.ui
 
+import android.graphics.fonts.FontFamily
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,9 @@ private fun Lotto100KeypadDialog(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             text = display2(buffer),
-                            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
                             textAlign = TextAlign.Center
                         )

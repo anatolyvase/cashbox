@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sign_in">Entrar</string>
+    <string name="sign_in_head">Entrar</string>
     <string name="login">Login</string>
     <string name="password">Senha</string>
     <string name="err_login_required">Login is required</string>
@@ -86,4 +87,46 @@
     <string name="confirm">Confirmar</string>
     <string name="cancel">Cancelar</string>
     <string name="reverse">Reverse</string>
+    <string name="evens">Empate</string>
+    <string name="half_1">Primeira metade</string>
+    <string name="half_2">Segunda metade</string>
+    <string name="general">Geral</string>
+    <string name="additional">Adicional</string>
+    <string name="pin">Fixar</string>
+    <string name="unpin">Desafixar</string>
+    <string name="print_receipt_prepare">Preparando o recibo…</string>
+    <string name="print_receipt_connecting">Conectando…</string>
+    <string name="print_receipt_printing">Conexão Bluetooth</string>
+    <string name="select_printer">Selecione uma impressora</string>
+    <string name="empty_paired_devices">Nenhum dispositivo emparelhado</string>
+    <string name="system_print">Impressão do sistema</string>
+    <string name="system_print_hint">Abrir a caixa de diálogo de impressão do Android</string>
+    <string name="paired_bluetooth_printers">Impressoras Bluetooth emparelhadas</string>
+
+    <string name="time_under">Tempo menor</string>
+    <string name="time_over">Tempo maior</string>
+
+    <string name="sector_1">Setor 1</string>
+    <string name="sector_2">Setor 2</string>
+    <string name="sector_3">Setor 3</string>
+    <string name="sector_4">Setor 4</string>
+
+    <string name="no_default_printer">Impressora não configurada</string>
+    <string name="tap_to_select_printer">Toque para escolher a impressora padrão</string>
+
+    <string name="default_printer">Impressora padrão</string>
+    <string name="not_selected">Não selecionada</string>
+    <string name="clear_bet">Limpar aposta</string>
+
+    <string name="localization">Idioma</string>
+    <string name="select_language">Selecionar idioma</string>
+    <string name="save">Salvar</string>
+
+    <string name="settings">Configurações</string>
+
+    <string name="theme">Tema</string>
+    <string name="select_theme">Selecionar tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_system">Sistema</string>
 </resources>

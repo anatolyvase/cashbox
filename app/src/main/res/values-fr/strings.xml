@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sign_in">Se connecter</string>
+    <string name="sign_in_head">Connexion</string>
     <string name="login">Connexion</string>
     <string name="password">Passe</string>
     <string name="err_login_required">Login is required</string>
@@ -86,4 +87,46 @@
     <string name="confirm">Confirmer</string>
     <string name="cancel">Annuler</string>
     <string name="reverse">Reverse</string>
+    <string name="evens">Égalité</string>
+    <string name="half_1">Première moitié</string>
+    <string name="half_2">Deuxième moitié</string>
+    <string name="general">Général</string>
+    <string name="additional">Supplémentaire</string>
+    <string name="pin">Épingler</string>
+    <string name="unpin">Désépingler</string>
+    <string name="print_receipt_prepare">Préparation du reçu…</string>
+    <string name="print_receipt_connecting">Connexion…</string>
+    <string name="print_receipt_printing">Impression…</string>
+    <string name="select_printer">Sélectionnez une imprimante</string>
+    <string name="empty_paired_devices">Aucun appareil appairé</string>
+    <string name="system_print">Impression système</string>
+    <string name="system_print_hint">Ouvrir la boîte de dialogue d’impression Android</string>
+    <string name="paired_bluetooth_printers">Imprimantes Bluetooth associées</string>
+
+    <string name="time_under">Temps inférieur</string>
+    <string name="time_over">Temps supérieur</string>
+
+    <string name="sector_1">Secteur 1</string>
+    <string name="sector_2">Secteur 2</string>
+    <string name="sector_3">Secteur 3</string>
+    <string name="sector_4">Secteur 4</string>
+
+    <string name="no_default_printer">Imprimante non configurée</string>
+    <string name="tap_to_select_printer">Appuyez pour choisir l’imprimante par défaut</string>
+
+    <string name="default_printer">Imprimante par défaut</string>
+    <string name="not_selected">Non sélectionnée</string>
+    <string name="clear_bet">Effacer le pari</string>
+
+    <string name="localization">Langue</string>
+    <string name="select_language">Choisir la langue</string>
+    <string name="save">Enregistrer</string>
+
+    <string name="settings">Paramètres</string>
+
+    <string name="theme">Thème</string>
+    <string name="select_theme">Choisir le thème</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_system">Système</string>
 </resources>

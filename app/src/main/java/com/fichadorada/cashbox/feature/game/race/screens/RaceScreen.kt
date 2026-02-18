@@ -6,7 +6,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
-import com.fichadorada.cashbox.feature.game.race.ui.Race6Content
+import com.fichadorada.cashbox.feature.game.race.ui.RaceContent
 import com.fichadorada.cashbox.feature.game.race.ui.Selection
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
@@ -14,7 +14,7 @@ import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 
 @Composable
-fun Race6Screen(
+fun RaceScreen(
     api: CashierApi,
     gameId: Int,
     gameName: String,
@@ -87,7 +87,7 @@ fun Race6Screen(
         alias = "",
         onEventsClick = onEventsClick
     ) {
-        Race6Content(
+        RaceContent(
             items = items,
             onConfirm = ::handleConfirm,
             onCombine = { list ->

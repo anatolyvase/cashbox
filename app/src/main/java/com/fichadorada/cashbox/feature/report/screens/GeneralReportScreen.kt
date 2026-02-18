@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
+import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
 import com.fichadorada.cashbox.feature.report.presentation.ReportViewModel
 import com.fichadorada.cashbox.feature.report.ui.DateTimeRangeMs
 import com.fichadorada.cashbox.feature.report.ui.DateTimeRangeWheelField
@@ -180,7 +180,7 @@ private fun GeneralReportTopBar(onBack: () -> Unit) {
             },
             title = {
                 Text(
-                    stringResource(R.string.general_report).uppercase(),
+                    stringResource(R.string.general_report),
                     fontWeight = FontWeight.SemiBold
                 )
             },
@@ -254,9 +254,9 @@ private fun KpiCard(
     modifier: Modifier = Modifier
 ) {
     val bg =
-        if (accent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
-    val fg =
-        if (accent) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+        if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+    val fg = if (value < 0.0) MaterialTheme.colorScheme.error else
+        if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
 
     Surface(
         modifier = modifier.defaultMinSize(minHeight = 84.dp),
@@ -303,13 +303,24 @@ private fun BottomActionsBar(
     onPrint: () -> Unit,
     onShare: () -> Unit,
 ) {
-    BottomAppBar(containerColor = Color.Transparent) {
+    BottomAppBar(containerColor = MaterialTheme.colorScheme.surface) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            FilledTonalButton(
+                onClick = onShare,
+                enabled = !isLoading,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                Icon(Icons.Filled.Share, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.share))
+            }
             Button(
                 onClick = onPrint,
                 enabled = !isLoading && !isPrintPending,
@@ -326,17 +337,6 @@ private fun BottomActionsBar(
                 } else Icon(Icons.Filled.Print, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.print))
-            }
-            FilledTonalButton(
-                onClick = onShare,
-                enabled = !isLoading,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                Icon(Icons.Filled.Share, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.share))
             }
         }
     }

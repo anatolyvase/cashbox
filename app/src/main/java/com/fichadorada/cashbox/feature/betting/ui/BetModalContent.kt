@@ -1,8 +1,6 @@
 package com.fichadorada.cashbox.feature.betting.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -34,39 +30,30 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
-import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
-import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import kotlinx.coroutines.delay
 
@@ -74,23 +61,22 @@ import kotlinx.coroutines.delay
 fun BetModalContent(
     state: BetViewModel.State = BetViewModel.State(),
     onClose: () -> Unit,
+    hideDivideOption: Boolean = false,
+    isEventsLoading: Boolean,
     isPrintPending: Boolean = false,
     setAmount: (Double) -> Unit = {},
     clearSelected: () -> Unit = {},
     fillToAmount: (BetWithValue, Int) -> Unit = { _, _ -> },
     onPlaceBets: () -> Unit = {},
     setDivide: (Boolean) -> Unit = {},
-    remove: (BetWithValue) -> Unit = {},
+    remove: (Int) -> Unit = {},
     eventStartAt: Long,
     tir: String = "000000",
 ) {
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val focusRequester = remember { FocusRequester() }
-    var autofocusRequested by remember { mutableStateOf(false) }
-
     val onSurface = MaterialTheme.colorScheme.onSurface
     val primary = MaterialTheme.colorScheme.primary
 
+    val keyboardController = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
 
     var tfv by remember {
@@ -98,21 +84,22 @@ fun BetModalContent(
     }
     var selectedOnce by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        if (!autofocusRequested) {
-            delay(50)
-            focusRequester.requestFocus()
-            delay(50)
-            keyboardController?.show()
-            autofocusRequested = true
-        }
-    }
-
     LaunchedEffect(state.amount) {
         if (!selectedOnce) {
             tfv = TextFieldValue(text = state.amount.toString())
-            keyboardController?.show()
         }
+    }
+
+    val parsed = tfv.text.toDoubleOrNull()
+    val minValue = state.info.minValue
+    val maxValue = state.info.maxValue
+
+    val amountError: String? = when {
+        tfv.text.isBlank() -> null
+        parsed == null -> "Format error"
+        parsed < minValue -> "Min: ${MoneyFormatter.formatCurrencyFull(minValue)}"
+        parsed > maxValue -> "Max: ${MoneyFormatter.formatCurrencyFull(maxValue)}"
+        else -> null
     }
 
     val totalValue = remember(state.selected) { state.selected.sumOf { it.value } }
@@ -121,26 +108,16 @@ fun BetModalContent(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface),
+                .background(MaterialTheme.colorScheme.background),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LabeledChip(stringResource(R.string.receipt), "#")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LabeledChip("Min", state.info.minValue.toString())
-                    LabeledChip("Max", state.info.maxValue.toString())
-                }
-            }
-
-            HorizontalDivider(Modifier, DividerDefaults.Thickness, color = onSurface.copy(0.08f))
+            BetsHeaderRow(
+                symbol = state.info.symbol,
+                min = minValue,
+                max = maxValue,
+                onSurface = onSurface
+            )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -151,8 +128,20 @@ fun BetModalContent(
                     onValueChange = { v ->
                         val filtered = v.text
                             .replace(',', '.')
-                            .filterIndexed { index, c -> c.isDigit() || (c == '.' && v.text.indexOf('.') == index) }
+                            .filterIndexed { index, c ->
+                                c.isDigit() || (c == '.' && v.text.indexOf(
+                                    '.'
+                                ) == index)
+                            }
                         tfv = v.copy(text = filtered)
+                    },
+                    isError = amountError != null,
+                    supportingText = {
+                        Text(
+                            text = amountError ?: "",
+                            color = if (amountError != null) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     },
                     label = { Text(stringResource(R.string.amount)) },
                     keyboardOptions = KeyboardOptions(
@@ -172,15 +161,9 @@ fun BetModalContent(
                         .onFocusChanged { f ->
                             if (f.isFocused && !selectedOnce) {
                                 selectedOnce = true
-                                tfv = tfv.copy(
-                                    selection = TextRange(
-                                        0,
-                                        tfv.text.length
-                                    )
-                                )
+                                tfv = tfv.copy(selection = TextRange(0, tfv.text.length))
                             }
-                        }
-                        .focusRequester(focusRequester),
+                        },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = primary,
                         focusedLabelColor = primary,
@@ -208,13 +191,14 @@ fun BetModalContent(
             }
 
             Surface(
+                color = MaterialTheme.colorScheme.background,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 12.dp)
             ) {
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(vertical = 12.dp),
+                    contentPadding = PaddingValues(bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (state.selected.isEmpty()) {
@@ -240,10 +224,10 @@ fun BetModalContent(
                                 tir = tir,
                                 data = bet,
                                 eventStartAt = eventStartAt,
-                                allowRightReveal = !state.isDivide,
+                                allowRightReveal = !state.isDivide && state.amount.toDouble() >= minValue,
                                 targetAmount = state.amount.toDouble(),
                                 onFillToAmount = { fillToAmount(it, i) },
-                                onDelete = { it -> remove(it) }
+                                onDelete = { remove(i) }
                             )
                         }
                         item { Spacer(Modifier.height(88.dp)) }
@@ -251,58 +235,118 @@ fun BetModalContent(
                 }
             }
 
-            HorizontalDivider(Modifier, DividerDefaults.Thickness, color = onSurface.copy(0.08f))
-            Surface() {
-                Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
+            val min = state.info.minValue
+            val max = state.info.maxValue
+
+            val betsInRange = state.selected.all { bet ->
+                bet.value in min..max
+            }
+
+            val isPlaceBetEnabled =
+                !state.isClosed &&
+                        !isEventsLoading &&
+                        state.selected.isNotEmpty() &&
+                        !state.isBetPending &&
+                        !isPrintPending &&
+                        betsInRange
+
+            BetsBottomBar(
+                totalValue = totalValue,
+                isDivide = state.isDivide,
+                onDivideChange = setDivide,
+                enabled = isPlaceBetEnabled,
+                pending = isPrintPending,
+                hideDivide = hideDivideOption,
+                onClick = {
+                    onPlaceBets()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BetsHeaderRow(
+    symbol: String,
+    min: Double,
+    max: Double,
+    onSurface: Color,
+) {
+    Surface() {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LabeledChip(stringResource(R.string.receipt), "#")
+
+            Spacer(Modifier.weight(1f))
+
+            LabeledChip("Min", "$symbol $min")
+            LabeledChip("Max", "$symbol $max")
+        }
+    }
+}
+
+@Composable
+private fun BetsBottomBar(
+    totalValue: Double,
+    isDivide: Boolean,
+    hideDivide: Boolean,
+    onDivideChange: (Boolean) -> Unit,
+    enabled: Boolean,
+    pending: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface() {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.total_bet_value),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        MoneyFormatter.formatCurrencyFull(totalValue),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                if (!hideDivide) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(R.string.divide_amount),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(Modifier.weight(1f))
-                        Switch(checked = state.isDivide, onCheckedChange = { setDivide(it) })
+                        Spacer(Modifier.width(8.dp))
+                        Switch(checked = isDivide, onCheckedChange = onDivideChange)
                     }
-                    Row(
-                        Modifier
-                            .fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.total_bet_value),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = onSurface.copy(0.7f)
-                            )
-                            Text(
-                                MoneyFormatter.formatCurrencyFull(totalValue),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                        Button(
-                            enabled = !state.isClosed && state.selected.isNotEmpty() && !state.isBetPending && !isPrintPending,
-                            onClick = {
-                                val parsed = tfv.text.toDoubleOrNull() ?: state.info.minValue
-                                setAmount(parsed)
-                                keyboardController?.hide()
-                                onPlaceBets()
-                            },
+                }
+            }
 
-                            shape = MaterialTheme.shapes.medium
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (state.isBetPending || isPrintPending) {
-                                    CircularProgressIndicator(
-                                        Modifier.size(16.dp),
-                                        strokeWidth = 2.dp
-                                    )
-                                }
-                                Text(stringResource(R.string.place_bet_action))
-                            }
-                        }
+            Spacer(Modifier.height(10.dp))
+
+            Button(
+                enabled = enabled,
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = MaterialTheme.shapes.extraLarge
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (pending) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
                     }
+                    Text(stringResource(R.string.place_bet_action))
                 }
             }
         }
@@ -312,12 +356,13 @@ fun BetModalContent(
 @Preview
 @Composable
 fun BetModalContentPreview() {
-    MaterialTheme {
-        Surface {
+    CashboxTheme {
+        Surface(color = MaterialTheme.colorScheme.background) {
             BetModalContent(
                 eventStartAt = 0,
                 onClose = {},
                 tir = "123456",
+                isEventsLoading = true
             )
         }
     }

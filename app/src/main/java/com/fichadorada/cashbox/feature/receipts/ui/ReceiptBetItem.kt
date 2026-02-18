@@ -45,11 +45,10 @@ fun ReceiptBetItem(
 ) {
     val (text, statusFg, statusBg) = statusUi(status)
 
-    val title = betName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
+    val title = getTitle(betName)
 
     Surface(
         shadowElevation = 1.dp,
-        border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
         shape = MaterialTheme.shapes.medium
     ) {
         Column(
@@ -58,11 +57,13 @@ fun ReceiptBetItem(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 16.dp, end=16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, start = 16.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "– $title ${postfix ?: ""}" ,
+                    text = "– $title ${postfix ?: ""}",
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -79,7 +80,10 @@ fun ReceiptBetItem(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = if (payout.toInt() == 0) 8.dp else 0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = if (payout.toInt() == 0) 8.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
@@ -109,14 +113,14 @@ fun ReceiptBetItem(
                     )
                 }
             }
-            val label = if (status == "paid") stringResource(R.string.paid) else stringResource(R.string.payout)
+            val label =
+                if (status == "paid") stringResource(R.string.paid) else stringResource(R.string.payout)
             if (payout > 0) {
                 Column(
                     Modifier
                         .fillMaxWidth()
                         .background(statusBg)
                 ) {
-                    HorizontalDivider()
                     Row(
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -139,6 +143,15 @@ fun ReceiptBetItem(
             }
         }
     }
+}
+
+
+private fun getTitle(betName: String): String {
+    if (betName.contains("lotto-x-c5", ignoreCase = true)) {
+        return betName.replace("lotto-x-c5", "", ignoreCase = true)
+    }
+
+    return betName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
 }
 
 @Preview(showBackground = true, device = Devices.NEXUS_5)

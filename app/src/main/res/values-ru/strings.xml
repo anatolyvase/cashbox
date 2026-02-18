@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sign_in">Войти</string>
+    <string name="sign_in_head">Вход</string>
     <string name="login">Логин</string>
     <string name="password">Пароль</string>
     <string name="err_login_required">Логин обязателен</string>
@@ -86,4 +87,46 @@
     <string name="confirm">Подтвердить</string>
     <string name="cancel">Отменить</string>
     <string name="reverse">Реверс</string>
+    <string name="evens">Ничья</string>
+    <string name="half_1">1я половина</string>
+    <string name="half_2">2я половина</string>
+    <string name="general">Основные</string>
+    <string name="additional">Дополнительные</string>
+    <string name="pin">Закрепить</string>
+    <string name="unpin">Открепить</string>
+    <string name="print_receipt_prepare">Подготовка чека…</string>
+    <string name="print_receipt_connecting">Подключение...</string>
+    <string name="print_receipt_printing">Печать...</string>
+    <string name="select_printer">Выберите принтер</string>
+    <string name="empty_paired_devices">Нет подключенных устройств</string>
+    <string name="system_print">Системная печать</string>
+    <string name="system_print_hint">Открыть системный диалог печати Android</string>
+    <string name="paired_bluetooth_printers">Сопряжённые Bluetooth-принтеры</string>
+
+    <string name="time_under">Время меньше</string>
+    <string name="time_over">Время больше</string>
+
+    <string name="sector_1">Сектор 1</string>
+    <string name="sector_2">Сектор 2</string>
+    <string name="sector_3">Сектор 3</string>
+    <string name="sector_4">Сектор 4</string>
+
+    <string name="no_default_printer">Принтер не настроен</string>
+    <string name="tap_to_select_printer">Нажмите, чтобы выбрать принтер по умолчанию</string>
+
+    <string name="default_printer">Принтер по умолчанию</string>
+    <string name="not_selected">Не выбран</string>
+    <string name="clear_bet">Очистить ставку</string>
+
+    <string name="localization">Язык</string>
+    <string name="select_language">Выберите язык</string>
+    <string name="save">Сохранить</string>
+
+    <string name="settings">Настройки</string>
+
+    <string name="theme">Тема</string>
+    <string name="select_theme">Выбор темы</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_system">Системная</string>
 </resources>

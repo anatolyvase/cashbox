@@ -3,6 +3,7 @@ package com.fichadorada.cashbox.feature.betting.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +109,8 @@ fun SwipeableBetCard(
             .height(IntrinsicSize.Min)
     ) {
         Row(
-            Modifier.matchParentSize(),
+            Modifier
+                .matchParentSize(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -198,10 +200,15 @@ fun SwipeableBetCard(
                 }
                 .clip(MaterialTheme.shapes.medium),
             shadowElevation = 2.dp,
-            border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
             shape = MaterialTheme.shapes.medium,
         ) {
-            BetCard(tir = tir, eventStartAt = eventStartAt, label = data.label, value = data.value, multiplier = data.multiplier)
+            BetCard(
+                tir = tir,
+                eventStartAt = eventStartAt,
+                label = data.label,
+                value = data.value,
+                multiplier = data.multiplier
+            )
         }
     }
 }

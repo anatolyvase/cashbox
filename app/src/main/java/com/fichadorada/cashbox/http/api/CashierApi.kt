@@ -10,6 +10,7 @@ import com.fichadorada.cashbox.http.serialization.BillInfo
 import com.fichadorada.cashbox.http.serialization.DailyReport
 import com.fichadorada.cashbox.http.serialization.DailyReportRequest
 import com.fichadorada.cashbox.http.serialization.Event
+import com.fichadorada.cashbox.http.serialization.FightBetsResponse
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.http.serialization.LastEvent
 import com.fichadorada.cashbox.http.serialization.MakeReceiptRequest
@@ -25,6 +26,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -188,7 +192,7 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         return response.body()
     }
 
-    suspend fun fetchLotto100Multipliers(gameId: Int): Map<String, Int> {
+    suspend fun fetchLotto100Multipliers(gameId: Int): Map<String, Double> {
         val response = client.post("$url/getLotto100v3Bets/") {
             contentType(ContentType.Application.Json)
             setBody(Lotto100MultipliersRequest(gameId = gameId))
@@ -196,8 +200,8 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
 
         val body = response.body<L100V3Response>()
 
-        fun maxOfMap(map: Map<String, Int>): Int {
-            return map.values.maxOrNull() ?: 0
+        fun maxOfMap(map: Map<String, Double>): Double {
+            return map.values.maxOrNull() ?: 0.0
         }
 
         return mapOf(
@@ -214,9 +218,28 @@ class CashierApi(val base: String = Configuration.BASE_URL) {
         }
 
         val body = response.body<RaceOddsResponse>()
-        Log.d("RACE", body.toString())
 
         return body
+    }
+
+    suspend fun fetchKenoMultipliers(gameId: Int): Map<String, Double> {
+        val response = client.post("$url/getKenoBets/") {
+            contentType(ContentType.Application.Json)
+            setBody(Lotto100MultipliersRequest(gameId))
+        }.bodyAsText()
+
+        return extractMaxMap(response)
+    }
+
+    suspend fun fetchFightMultipliers(eventId: String): FightBetsResponse {
+        val response = client.post("$url/getFightBets/") {
+            contentType(ContentType.Application.Json)
+            setBody(RaceBetsRequest(eventId))
+        }
+
+        val list = response.body<List<FightBetsResponse>>()
+
+        return list.first()
     }
 
     private fun BetWithValue.id(alias: String): String {
@@ -235,13 +258,13 @@ data class Lotto100MultipliersRequest(
 @Serializable
 data class L100V3Response(
     @SerialName("l100v3-quiniela")
-    val quiniela: Map<String, Int> = emptyMap(),
+    val quiniela: Map<String, Double> = emptyMap(),
 
     @SerialName("l100v3-pale")
-    val pale: Map<String, Int> = emptyMap(),
+    val pale: Map<String, Double> = emptyMap(),
 
     @SerialName("l100v3-tripleta")
-    val tripleta: Map<String, Int> = emptyMap()
+    val tripleta: Map<String, Double> = emptyMap()
 )
 
 @Serializable
@@ -293,3 +316,19 @@ data class MakeReceiptCopyResponse(val result: Boolean, val message: String)
 
 @Serializable
 data class PayoutResponse(val result: Boolean)
+
+fun extractMaxMap(json: String): Map<String, Double> {
+    val root = Json.parseToJsonElement(json).jsonObject
+
+    return root.mapNotNull { (key, value) ->
+        val maxStr = value
+            .jsonObject["max"]
+            ?.jsonPrimitive
+            ?.content
+
+        val max = maxStr
+            ?.toDoubleOrNull()
+
+        max?.let { key to it }
+    }.toMap()
+}

@@ -2,6 +2,7 @@ package com.fichadorada.cashbox.feature.auth.ui
 
 import android.os.Build
 import android.widget.Space
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,9 +10,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,78 +46,108 @@ import com.fichadorada.cashbox.ui.theme.CashboxTheme
 
 @Composable
 fun SignInForm(
+    modifier: Modifier = Modifier,
     state: SignInViewModel.State,
     onLanguageChange: (Language) -> Unit,
     onLoginChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     isUpdating: Boolean = false,
-    onSubmit: () -> Unit,
-    modifier: Modifier = Modifier
+    onSubmit: () -> Unit
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
 
     Localized(language = state.language, context = LocalContext.current) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        "Smart cashier".uppercase(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        stringResource(R.string.sign_in_desc),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+        Column(
+            modifier
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.Center
+        ) {
+
+            Column(
+                Modifier
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+
+
+                Text(
+                    stringResource(R.string.localization),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 LanguageDropdown(
+                    modifier = Modifier.fillMaxWidth(),
                     selected = state.language,
                     onSelect = onLanguageChange,
                 )
-            }
 
-            FormTextField(
-                label = stringResource(R.string.login),
-                value = state.login,
-                onValueChange = onLoginChange,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        keyboardController?.hide()
-                    }),
-                errors = state.loginErrors
-            )
-            FormTextField(
-                isPassword = true,
-                label = stringResource(R.string.password),
-                value = state.password,
-                onValueChange = onPasswordChange,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        keyboardController?.hide()
-                    }),
-                errors = state.passwordErrors
-            )
-
-            Button(
-                enabled = !state.isSubmitting && !isUpdating,
-                onClick = {
-                    keyboardController?.hide();
-                    onSubmit()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                Text(
-                    text = stringResource(R.string.sign_in),
-                    style = MaterialTheme.typography.titleMedium
+                FormTextField(
+                    label = stringResource(R.string.login),
+                    value = state.login,
+                    onValueChange = onLoginChange,
+                    placeholder = stringResource(R.string.login),
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Next,
+                        keyboardType = KeyboardType.Text
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { /* пусть фокус перейдёт сам внутри FormTextField */ }
+                    ),
+                    errors = state.loginErrors
                 )
+
+                FormTextField(
+                    label = stringResource(R.string.password),
+                    isPassword = true,
+                    value = state.password,
+                    placeholder = stringResource(R.string.password),
+                    onValueChange = onPasswordChange,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                        keyboardType = KeyboardType.Password
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            keyboardController?.hide()
+                            onSubmit()
+                        }
+                    ),
+                    errors = state.passwordErrors
+                )
+
+                // Primary action
+                val pending = state.isSubmitting || isUpdating
+
+                Spacer(Modifier.height(4.dp))
+
+                Button(
+                    enabled = !pending,
+                    onClick = {
+                        keyboardController?.hide()
+                        onSubmit()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp),
+                    shape = MaterialTheme.shapes.extraLarge
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (pending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.sign_in),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
             }
         }
     }
@@ -120,6 +157,19 @@ fun SignInForm(
 @Composable
 private fun SignInPreview() {
     CashboxTheme {
-        SignInScreen()
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            verticalArrangement = Arrangement.Center
+        ) {
+            SignInForm(
+                state = SignInViewModel.State(),
+                onLanguageChange = {},
+                onLoginChange = {},
+                onPasswordChange = {},
+                onSubmit = {}
+            )
+        }
     }
 }

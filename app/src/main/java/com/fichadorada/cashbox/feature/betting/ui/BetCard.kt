@@ -40,16 +40,19 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
     val specificLabel: String? =
         if (label.contains("quiniela") || label.contains("pale") || label.contains("tripleta") || label.contains(
                 "trifecta"
-            ) || label.contains("exacta") || label.contains("win_")
+            ) || label.contains("exacta") || (label.contains("win_") && !label.contains("sector"))
         ) {
             val (type, numbers) = parseBetWithType(label)
             "${type.capitalize(Locale.US)} (${numbers.joinToString(", ")})"
+        } else if (label.contains("keno")) {
+            val (type, numbers) = parseBetWithType(label)
+            numbers.joinToString(";")
         } else label
 
     Surface(
         Modifier.fillMaxWidth(),
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, Color(0xFFE0E0E0)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.medium,
     ) {
         Column {
@@ -60,14 +63,14 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
                 Row() {
                     Box(
                         Modifier.background(
-                            MaterialTheme.colorScheme.background,
+                            MaterialTheme.colorScheme.secondary,
                             shape = MaterialTheme.shapes.small
                         )
                     ) {
                         Text(
                             "#$tir",
                             modifier = Modifier.padding(12.dp, 2.dp),
-                            color = MaterialTheme.colorScheme.onBackground,
+                            color = MaterialTheme.colorScheme.onSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -110,3 +113,5 @@ private fun parseBetWithType(input: String): Pair<String, List<Int>> {
     val numbers = parts.drop(1).mapNotNull { it.toIntOrNull() }
     return type to numbers
 }
+
+

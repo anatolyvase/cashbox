@@ -2,6 +2,7 @@ package com.fichadorada.cashbox.feature.games.ui
 
 import android.app.Activity
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,11 +22,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,7 +69,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.games.presentation.GamesViewModel
+import com.fichadorada.cashbox.feature.games.presentation.PinnedGamesStore
 import com.fichadorada.cashbox.feature.games.presentation.UserViewModel
+import com.fichadorada.cashbox.feature.print.presentation.PrinterPrefs
 import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
@@ -80,12 +86,14 @@ import java.util.Locale
 @Composable
 fun HomeRoute(
     api: CashierApi,
+    pinnedGamesStore: PinnedGamesStore,
     onGameClick: (Game) -> Unit = {},
     onReportClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onReceiptsClick: () -> Unit = {},
     onExit: () -> Unit = {}
 ) {
-    val gamesVm: GamesViewModel = viewModel(factory = GamesViewModel.factory(api))
+    val gamesVm: GamesViewModel = viewModel(factory = GamesViewModel.factory(api, pinnedGamesStore))
     val userVm: UserViewModel = viewModel(factory = UserViewModel.factory(api))
 
     val gamesState by gamesVm.state
@@ -107,7 +115,9 @@ fun HomeRoute(
         userState = userState,
         gamesState = gamesState,
         onUserRefresh = userVm::refresh,
+        onPinToggle = gamesVm::togglePinned,
         onGamesRefresh = gamesVm::refresh,
+        onSettingsClick = onSettingsClick,
         onGameClick = onGameClick,
         onReportClick = onReportClick,
         onReceiptsClick = onReceiptsClick,
@@ -122,10 +132,12 @@ fun HomeScreen(
     gamesState: GamesViewModel.State,
     onUserRefresh: () -> Unit,
     onGamesRefresh: () -> Unit,
+    onSettingsClick: () -> Unit = {},
     onGameClick: (Game) -> Unit,
     onReceiptsClick: () -> Unit,
     onReportClick: () -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onPinToggle: (Int) -> Unit = {}
 ) {
     var showScanner by remember { mutableStateOf(false) }
     var receiptCode by remember { mutableStateOf<String?>(null) }
@@ -141,10 +153,10 @@ fun HomeScreen(
         )
         return
     }
-    
+
     ScannedReceipt(id = receiptCode, onDismissRequest = {
-        receiptCode = null }
-    )
+        receiptCode = null
+    })
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -153,7 +165,7 @@ fun HomeScreen(
                 icon = Icons.Filled.QrCodeScanner,
                 onClick = { showScanner = true })
         },
-        topBar = { HomeTopBar(onExit = onExit) }
+        topBar = { HomeTopBar(onExit = onExit, onSettings = onSettingsClick) }
     ) { innerPadding ->
 //            gamesState.error != null -> ErrorState(innerPadding, gamesState.error, onGamesRefresh)
         LazyColumn(
@@ -164,12 +176,15 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Hero(
-                    username = userState.username,
-                    balance = userState.balance,
-                    isLoading = userState.isLoading,
-                    onRefresh = onUserRefresh
-                )
+                Column() {
+                    Hero(
+                        username = userState.username,
+                        balance = userState.balance,
+                        isLoading = userState.isLoading,
+                        onRefresh = onUserRefresh,
+                        onOpenSettings = onSettingsClick,
+                    )
+                }
             }
 
             item {
@@ -239,7 +254,12 @@ fun HomeScreen(
                                 .padding(horizontal = 16.dp)
                                 .fillMaxSize()
                         ) {
-                            GameListItem(game = game, onClick = { onGameClick(game) })
+                            GameListItem(
+                                game = game,
+                                onClick = { onGameClick(game) },
+                                isPinned = game.id in gamesState.pinnedIds,
+                                onPinnedChange = { onPinToggle(game.id) }
+                            )
                         }
                     }
                 }
@@ -253,7 +273,7 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeTopBar(onExit: () -> Unit = {}) {
+private fun HomeTopBar(onExit: () -> Unit = {}, onSettings: () -> Unit = {}) {
     Column {
         TopAppBar(
             title = { Text("SMART CASHIER", fontWeight = FontWeight.SemiBold) },
@@ -263,7 +283,20 @@ private fun HomeTopBar(onExit: () -> Unit = {}) {
             ),
             actions = {
                 IconButton(
-                    onClick = onExit, colors = IconButtonDefaults.iconButtonColors(
+                    onClick = onSettings,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+
+                ) {
+                    Icon(
+                        Icons.Default.Settings,
+                        null,
+                    )
+                }
+                IconButton(
+                    onClick = onExit,
+                    colors = IconButtonDefaults.iconButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     )
                 ) {
@@ -273,10 +306,6 @@ private fun HomeTopBar(onExit: () -> Unit = {}) {
                     )
                 }
             }
-        )
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outline,
-            thickness = 0.5.dp
         )
     }
 }
@@ -359,9 +388,16 @@ private fun Hero(
     username: String = "unknown",
     isLoading: Boolean = true,
     balance: Double = 0.00,
+    onOpenSettings: () -> Unit = {},
     onRefresh: () -> Unit = {}
 ) {
     val context = LocalContext.current
+
+    var hasPrinter by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        hasPrinter = PrinterPrefs.getMac(context) != null
+    }
 
     var greetingRes by remember { mutableIntStateOf(greetingResForHour(currentHour())) }
 
@@ -384,14 +420,6 @@ private fun Hero(
     ) {
         Box(
             Modifier
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.02f),
-                            Color.Transparent
-                        )
-                    )
-                )
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -402,7 +430,7 @@ private fun Hero(
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), CircleShape)
                     ) {
                         Box(
                             modifier = Modifier
@@ -446,6 +474,7 @@ private fun Hero(
                     Row(Modifier.height(36.dp)) {
                         Text(
                             MoneyFormatter.getSymbol(),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Black
                         )
@@ -457,7 +486,7 @@ private fun Hero(
                                     .fillMaxWidth(0.6f)
                                     .zIndex(1f)
                                     .background(
-                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
                                         shape = MaterialTheme.shapes.small
                                     )
                             )
@@ -465,12 +494,14 @@ private fun Hero(
                             Text(
                                 money.major,
                                 style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Black
                             )
                             money.minor?.let {
                                 Text(
                                     ".$it",
                                     style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Black,
                                     lineHeight = 32.sp
                                 )
@@ -483,6 +514,39 @@ private fun Hero(
                             contentDescription = "Refresh",
                             modifier = Modifier.size(20.dp)
                         )
+                    }
+                }
+                if (!hasPrinter) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenSettings() }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Column {
+                                Text(
+                                    stringResource(R.string.no_default_printer),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.tap_to_select_printer),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
                     }
                 }
             }

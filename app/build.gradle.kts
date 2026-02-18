@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,7 +7,21 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file(keystoreProps["DEBUG_STORE_FILE"] as String)
+            keyAlias = keystoreProps["DEBUG_KEY_ALIAS"] as String
+            storePassword = keystoreProps["DEBUG_STORE_PASSWORD"] as String
+            keyPassword = keystoreProps["DEBUG_KEY_PASSWORD"] as String
+        }
+    }
     namespace = "com.fichadorada.cashbox"
     compileSdk = 36
 
@@ -13,11 +29,12 @@ android {
         applicationId = "com.fichadorada.cashbox"
         minSdk = 23
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.0.9r"
+        versionCode = 21
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
 
     buildTypes {
         release {
@@ -45,6 +62,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.html2bitmap)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -53,6 +71,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.material3.window.size.class1)
+    implementation(libs.androidx.print)
+    implementation(libs.androidx.material3)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -81,4 +102,6 @@ dependencies {
     implementation(libs.androidx.concurrent.futures.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.core)
+    implementation(libs.androidx.core.splashscreen)
+
 }

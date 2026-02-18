@@ -91,6 +91,26 @@ fun ActionsFooter(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                FilledTonalButton(
+                    enabled = !isCopyLoading,
+                    modifier = Modifier.weight(1f),
+                    onClick = onRepeat,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isCopyLoading)
+                            CircularProgressIndicator(
+                                Modifier.size(16.dp),
+                                strokeWidth = 2.dp
+                            )
+                        else
+                            Icon(Icons.Default.Repeat, contentDescription = null)
+                        Text(stringResource(R.string.repeat))
+                    }
+                }
                 if (isQrCodeEnabled) {
                     Button(
                         modifier = Modifier.weight(1f),
@@ -126,27 +146,6 @@ fun ActionsFooter(
                                 Icon(Icons.Default.Print, contentDescription = null)
                             Text(stringResource(R.string.print))
                         }
-                    }
-                }
-
-                FilledTonalButton(
-                    enabled = !isCopyLoading,
-                    modifier = Modifier.weight(1f),
-                    onClick = onRepeat,
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (isCopyLoading)
-                            CircularProgressIndicator(
-                                Modifier.size(16.dp),
-                                strokeWidth = 2.dp
-                            )
-                        else
-                            Icon(Icons.Default.Repeat, contentDescription = null)
-                        Text(stringResource(R.string.repeat))
                     }
                 }
             }
@@ -217,7 +216,7 @@ private fun PayoutAccordion(
                 Icon(
                     imageVector = Icons.Default.Paid,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.tertiary
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(

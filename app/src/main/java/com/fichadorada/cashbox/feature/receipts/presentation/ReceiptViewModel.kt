@@ -114,12 +114,15 @@ class ReceiptViewModel(
             try {
                 val response = api.makeReceiptCopy(id)
                 val copyId = response.message
+
+                if (SessionStore.isGenerateQR()) {
+                    onQrShow(copyId)
+                    return@launch
+                }
+
                 if (!SessionStore.isDisablePrint()) {
                     val print = api.fetchReceiptPrint(copyId)
                     _printJobs.emit(style + print)
-                }
-                if (SessionStore.isGenerateQR()) {
-                    onQrShow(copyId)
                 }
                 fetch(copyId)
             } catch (e: ClientRequestException) {

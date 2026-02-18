@@ -10,7 +10,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 
-object SafeDoubleSerializer : KSerializer<Double?> {
+object SafeDoubleNullableSerializer : KSerializer<Double?> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("FlexibleDouble", PrimitiveKind.STRING)
 
@@ -31,11 +31,33 @@ object SafeDoubleSerializer : KSerializer<Double?> {
     }
 }
 
+object SafeDoubleSerializer : KSerializer<Double> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("FlexibleDouble", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: Double) {
+        encoder.encodeString(value.toString())
+    }
+
+    override fun deserialize(decoder: Decoder): Double {
+        val raw = decoder.decodeString().trim()
+        if (raw.isEmpty()) return 0.0
+
+        val cleaned = raw
+            .replace(" ", "")
+            .replace(",", "")
+            .replace("−", "-")
+
+        return cleaned.toDouble()
+    }
+}
+
 @Serializable
 data class ReceiptBet(
     @SerialName("bet_event")
     val betEvent: String,
     val receipt: String,
+    @Serializable(with = SafeDoubleSerializer::class)
     @SerialName("bet_sum")
     val betSum: Double,
     @SerialName("bet_value")
@@ -43,9 +65,10 @@ data class ReceiptBet(
     @SerialName("bet_name")
     val betName: String,
     var status: String,
-    @Serializable(with = SafeDoubleSerializer::class)
+    @Serializable(with = SafeDoubleNullableSerializer::class)
     var payout: Double?,
     @SerialName("payout_num")
+    @Serializable(with = SafeDoubleNullableSerializer::class)
     val payoutNum: Double?,
     @SerialName("public_id")
     val publicId: String,
@@ -70,7 +93,7 @@ data class ReceiptBet(
     @SerialName("event_result")
     val eventResult: String?,
     @SerialName("total_payout")
-    @Serializable(with = SafeDoubleSerializer::class)
+    @Serializable(with = SafeDoubleNullableSerializer::class)
     val totalPayout: Double?,
     @SerialName("receipt_rejects_left")
     val receiptRejectsLeft: String,

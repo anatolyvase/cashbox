@@ -13,9 +13,11 @@ import kotlinx.coroutines.launch
 
 class GameViewModel(private val api: CashierApi) : ViewModel() {
     data class State(
+        val isEventsLoading: Boolean = true,
         val isLoading: Boolean = true,
         val events: List<Event> = emptyList(),
-        val multipliers: Map<String, Int> = emptyMap(),
+        val multipliers: Map<String, Double> = emptyMap(),
+        val players: List<String> = emptyList(),
         val error: String? = null,
         val isAuthError: Boolean = false,
     )
@@ -23,15 +25,28 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
     var state = mutableStateOf(State())
         private set
 
-    fun fetchEvents(gameId: Int, fetchMultiplier: Boolean = false) {
+    fun fetchEvents(gameId: Int, multipliers: String? = null) {
+        state.value = state.value.copy(isEventsLoading = true)
         viewModelScope.launch {
             try {
                 val events = api.fetchEvents(gameId)
-                if (fetchMultiplier) {
+                if (multipliers == "lotto100") {
                     val multipliers = api.fetchLotto100Multipliers(gameId)
                     state.value = state.value.copy(multipliers = multipliers)
                 }
-                state.value = state.value.copy(events = events, isLoading = false)
+                if (multipliers == "keno") {
+                    val multipliers = api.fetchKenoMultipliers(gameId)
+                    state.value = state.value.copy(multipliers = multipliers)
+                }
+                if (multipliers == "fight") {
+                    val multipliers = api.fetchFightMultipliers(events[0].id)
+                    state.value = state.value.copy(
+                        multipliers = multipliers.toMultiMap(),
+                        players = multipliers.toPlayersList()
+                    )
+                }
+                state.value =
+                    state.value.copy(events = events, isLoading = false, isEventsLoading = false)
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
                     state.value = state.value.copy(
@@ -43,12 +58,6 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
                 state.value =
                     state.value.copy(events = emptyList(), error = e.message, isLoading = false)
             }
-        }
-    }
-
-    fun fetchMultipliers(gameId: String) {
-        viewModelScope.launch {
-
         }
     }
 

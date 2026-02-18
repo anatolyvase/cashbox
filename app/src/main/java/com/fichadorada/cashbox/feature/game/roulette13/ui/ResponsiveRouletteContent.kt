@@ -31,7 +31,7 @@ fun ResponsiveRouletteContent(
     onToggleExtra: (String) -> Unit,
     onModeChange: (BetMode) -> Unit,
 ) {
-    val extras = if (skin == Skin.ANIMALITOS) setOf(
+    val extras = if (skin == Skin.ANIMALITOS || skin == Skin.DEFAULT) setOf(
         Extra.ODD,
         Extra.HALF,
         Extra.COLORS,
@@ -91,7 +91,7 @@ fun ResponsiveRouletteContent(
                         BetMode.Numbers -> NumberBetItems(
                             items = items,
                             skin = skin,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.weight(1f),
                             isDoubleZero = isDoubleZero,
                             selected = selectedNumbers,
                             toggleSelect = onToggleNumber

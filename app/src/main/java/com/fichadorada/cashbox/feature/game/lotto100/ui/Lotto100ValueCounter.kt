@@ -1,11 +1,15 @@
 package com.fichadorada.cashbox.feature.game.lotto100.ui
 
+import android.app.Activity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +24,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -27,15 +34,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun Lotto100ValueCounter(
     modifier: Modifier = Modifier,
+    isRow: Boolean = false,
     value: Int,
     max: Int = 99,
     isCompact: Boolean = false,
@@ -55,30 +65,74 @@ fun Lotto100ValueCounter(
         onValueChange(newValue)
     }
 
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Lotto100SelectedDisplay(
-            Modifier.size(96.dp),
-            onClick = onDisplayClick,
-            value = value.toString().padStart(2, '0'),
-            isSelected = isSelected,
-        )
-        Spacer(Modifier.height(16.dp))
-        Column(Modifier.width(if (isCompact) 96.dp else 160.dp)) {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                onClick = { increase() }
+    if (isRow) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Lotto100SelectedDisplay(
+                Modifier.size(96.dp),
+                onClick = onDisplayClick,
+                value = value.toString().padStart(2, '0'),
+                isSelected = isSelected,
+            )
+            Spacer(Modifier.height(16.dp))
+            Column(
+                Modifier.width(if (isCompact) 96.dp else 160.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(imageVector = Icons.Default.ArrowDropUp, contentDescription = null)
-            }
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                onClick = { decrease() }) {
-                Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(30.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    onClick = { increase() }
+                ) {
+                    Icon(imageVector = Icons.Default.ArrowDropUp, contentDescription = null)
+                }
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(30.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    onClick = { decrease() }) {
+                    Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+                }
             }
         }
-    }
+    } else
+        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            Lotto100SelectedDisplay(
+                Modifier.size(96.dp),
+                onClick = onDisplayClick,
+                value = value.toString().padStart(2, '0'),
+                isSelected = isSelected,
+            )
+            Spacer(Modifier.height(16.dp))
+            Column(
+                Modifier.width(if (isCompact) 96.dp else 160.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(30.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    onClick = { increase() }
+                ) {
+                    Icon(imageVector = Icons.Default.ArrowDropUp, contentDescription = null)
+                }
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(30.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                    onClick = { decrease() }) {
+                    Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+                }
+            }
+        }
 }
 
 @Preview(showBackground = true)

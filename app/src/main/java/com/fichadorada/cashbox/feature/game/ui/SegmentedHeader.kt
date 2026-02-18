@@ -29,7 +29,7 @@ fun SegmentedHeader(
     SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()
-            .padding(12.dp)
+            .padding(top = 12.dp, start = 12.dp, end = 12.dp, bottom = 0.dp)
     ) {
         SegmentedButton(
             selected = mode == BetMode.Numbers,

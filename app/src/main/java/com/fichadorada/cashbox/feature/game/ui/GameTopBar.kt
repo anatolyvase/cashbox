@@ -135,7 +135,10 @@ fun GameTopBar(
     val leftText = remember(leftMs) { formatRemaining(leftMs) }
 
     TopAppBar(
-        colors = topAppBarColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        colors = topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
@@ -151,7 +154,6 @@ fun GameTopBar(
                     Text(
                         text = specifiedTitle,
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -161,13 +163,11 @@ fun GameTopBar(
                     Text(
                         stringResource(R.string.next_tir),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         nextRoundId,
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
                 Row(
@@ -179,14 +179,12 @@ fun GameTopBar(
                     Text(
                         localEventDate,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
                         maxLines = 1
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         leftText,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }
@@ -209,15 +207,20 @@ private fun formatRemaining(ms: Long): String {
 
 private fun normalizeUtcOffsetToTimeZoneId(tz: String?): String {
     if (tz.isNullOrBlank()) return "UTC"
-    val m = Regex("""^UTC(?:(?<sign>[+-])(?<h>\d{1,2})(?::?(?<m>\d{2}))?)?$""")
-        .matchEntire(tz.trim().uppercase())
-    if (m != null) {
-        val sign = m.groups["sign"]?.value ?: return "UTC"
-        val hh = m.groups["h"]?.value?.padStart(2, '0') ?: "00"
-        val mm = m.groups["m"]?.value?.padStart(2, '0') ?: "00"
-        return "GMT$sign$hh:$mm"
-    }
-    return tz
+
+    val s = tz.trim().uppercase()
+
+    if (s == "UTC") return "UTC"
+
+    val m = Regex("""^UTC([+-])(\d{1,2})(?::?(\d{2}))?$""")
+        .matchEntire(s)
+        ?: return tz
+
+    val sign = m.groupValues[1]
+    val hh = m.groupValues[2].padStart(2, '0')
+    val mm = m.groupValues.getOrNull(3)?.padStart(2, '0') ?: "00"
+
+    return "GMT$sign$hh:$mm"
 }
 
 private fun formatEventDate(

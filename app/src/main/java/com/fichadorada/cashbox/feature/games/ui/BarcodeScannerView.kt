@@ -24,13 +24,28 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +67,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -64,6 +85,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import androidx.concurrent.futures.await
 import androidx.core.content.ContextCompat
+import com.fichadorada.cashbox.R
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalGetImage::class, ExperimentalCamera2Interop::class)
@@ -76,6 +98,11 @@ fun BarcodeScannerView(
         Barcode.FORMAT_CODE_128
     )
 ) {
+    var manual by remember { mutableStateOf("") }
+    var manualMode by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     var barcode by remember { mutableStateOf<String?>(null) }
     var detected by remember { mutableStateOf(false) }
     var boundingRect: android.graphics.Rect? by remember { mutableStateOf(null) }
@@ -87,7 +114,6 @@ fun BarcodeScannerView(
         LifecycleCameraController(context)
     }
 
-    // --- Блок работы с разрешением камеры ---
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -135,7 +161,7 @@ fun BarcodeScannerView(
                                 ContextCompat.getMainExecutor(ctx)
                             ) { result ->
                                 val barcodeResults = result?.getValue(barcodeScanner)
-                                if (!barcodeResults.isNullOrEmpty()) {
+                                if (!manualMode && !barcodeResults.isNullOrEmpty()) {
                                     val first = barcodeResults.first()
                                     barcode = first.rawValue
                                     detected = true
@@ -172,6 +198,65 @@ fun BarcodeScannerView(
                 contentDescription = null,
                 tint = Color.White
             )
+        }
+
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(12.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Surface(
+                tonalElevation = 3.dp,
+                shape = MaterialTheme.shapes.extraLarge
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    OutlinedTextField(
+                        value = manual,
+                        onValueChange = {
+                            manual = it.filter { c -> c.isDigit() }
+                            manualMode = manual.isNotEmpty()
+                        },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        placeholder = { Text("Enter receipt id") },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (manual.isNotBlank()) {
+                                    keyboard?.hide()
+                                    focusManager.clearFocus()
+                                    onScanned(manual)
+                                }
+                            }
+                        ),
+                        shape = MaterialTheme.shapes.large
+                    )
+
+                    Spacer(Modifier.width(6.dp))
+
+                    FilledTonalButton(
+                        enabled = manual.isNotBlank(),
+                        onClick = {
+                            keyboard?.hide()
+                            focusManager.clearFocus()
+                            onScanned(manual)
+                        }
+                    ) {
+                        Text("Ok")
+                    }
+                }
+            }
         }
     }
 }

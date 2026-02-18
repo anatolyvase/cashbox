@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.game.keno.screens.Mode
 
 @Composable
@@ -27,7 +29,7 @@ fun SegmentedHeader(
     SingleChoiceSegmentedButtonRow(
         Modifier
             .fillMaxWidth()
-            .padding(12.dp)
+            .padding(horizontal = 12.dp).padding(top = 10.dp)
     ) {
         SegmentedButton(
             selected = mode == Mode.GENERAL,
@@ -40,7 +42,7 @@ fun SegmentedHeader(
             shape = MaterialTheme.shapes.medium,
             label = {
                 Row {
-                    Text("General"); if (generalCount > 0) Spacer(
+                    Text(stringResource(R.string.general)); if (generalCount > 0) Spacer(
                     Modifier.width(
                         8.dp
                     )
@@ -65,7 +67,7 @@ fun SegmentedHeader(
             shape = MaterialTheme.shapes.medium,
             label = {
                 Row {
-                    Text("Additional"); if (additionalCount > 0) Spacer(
+                    Text(stringResource(R.string.additional)); if (additionalCount > 0) Spacer(
                     Modifier.width(
                         8.dp
                     )

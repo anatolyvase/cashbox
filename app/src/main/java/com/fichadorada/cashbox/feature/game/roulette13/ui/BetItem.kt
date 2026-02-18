@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,38 +32,66 @@ import com.fichadorada.cashbox.utils.getRouletteNumColor
 
 @Composable
 fun BetItem(
+    modifier: Modifier = Modifier,
     imageId: Int,
     id: String,
     skin: Skin = Skin.MINIMALITOS,
     selected: Boolean,
-    modifier: Modifier = Modifier,
     onSelect: (id: String) -> Unit
 ) {
-    val size = if (skin == Skin.MINIMALITOS) 72.dp else 48.dp
-    val borderColor = if (skin == Skin.MINIMALITOS) Color.Transparent else Color.Black
+    val borderColor =
+        if (skin == Skin.MINIMALITOS || skin == Skin.DEFAULT) Color.Transparent else MaterialTheme.colorScheme.outlineVariant
+
+
+    val bgColor =
+        if (skin == Skin.DEFAULT) {
+            if (!selected) getRouletteNumColor(id) else Color(0xFFFFA500)
+        }
+        else Color.Transparent
+
+    val fgColor = if (selected) Color.Black else Color.White
+
+    val overlayColor = Color(0xFFFFA500).copy(alpha = 0.6f)
+
+    val shape = if (skin == Skin.DEFAULT) MaterialTheme.shapes.medium else CircleShape
 
     Box(modifier = modifier) {
         Surface(
             onClick = { onSelect(id) },
             tonalElevation = 0.dp,
-            shape = CircleShape,
-            color = Color.Transparent,
+            shape = shape,
+            color = bgColor,
             modifier = Modifier
-                .size(size)
-                .border(1.dp, borderColor, CircleShape)
+                .fillMaxSize()
+                .aspectRatio(1f)
+                .border(1.dp, borderColor, shape)
         ) {
-            Image(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(if (skin == Skin.MINIMALITOS) 0.dp else 4.dp),
-                painter = painterResource(imageId),
-                contentDescription = null
-            )
-            if (selected) {
+
+            if (skin != Skin.DEFAULT) {
+                Image(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(if (skin == Skin.MINIMALITOS) 0.dp else 4.dp),
+                    painter = painterResource(imageId),
+                    contentDescription = null
+                )
+            } else {
+                Box() {
+                    Text(
+                        id,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = fgColor,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+            }
+
+            if (selected && skin != Skin.DEFAULT) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(Color(0xFFFFA500).copy(alpha = 0.6f))
+                        .background(overlayColor)
                 )
             }
         }
@@ -83,7 +112,10 @@ fun BetItem(
                     modifier = Modifier
                         .width(24.dp)
                         .height(16.dp)
-                        .background(getRouletteNumColor(id), MaterialTheme.shapes.medium)
+                        .background(
+                            getRouletteNumColor(id),
+                            MaterialTheme.shapes.medium
+                        )
                 )
             }
         }
@@ -96,7 +128,7 @@ private fun BetItemPreview() {
     BetItem(
         imageId = R.drawable.animalitos_0,
         id = "00",
-        skin = Skin.ANIMALITOS,
-        selected = false
+        skin = Skin.DEFAULT,
+        selected = true
     ) { }
 }

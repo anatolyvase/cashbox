@@ -13,6 +13,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -89,7 +90,7 @@ fun Lotto100V3Screen(
         onBack = onBack,
         onReceiptsClick = onReceiptsClick,
         onFetchEvents = { id ->
-            gameVm.fetchEvents(gameId = id, fetchMultiplier = true)
+            gameVm.fetchEvents(gameId = id, multipliers = "lotto100")
         },
         alias = "l100v3-",
         onEventsClick = onEventsClick
@@ -190,22 +191,14 @@ fun Lotto100V3Content(
         Spacer(Modifier.height(32.dp))
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
+                FilledTonalButton(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
                     onClick = { clear() }
                 ) {
                     Text(stringResource(R.string.clear))
                 }
-                Button(
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    ),
+                FilledTonalButton(
                     modifier = Modifier.weight(1f),
                     shape = MaterialTheme.shapes.medium,
                     onClick = { random() }
@@ -215,13 +208,9 @@ fun Lotto100V3Content(
             }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary
-                ),
                 shape = MaterialTheme.shapes.medium,
                 onClick = {
-                    onSelect(values.slice(0..mode.count() - 1))
+                    onSelect(values.slice(0..<mode.count()))
                 }
             ) {
 

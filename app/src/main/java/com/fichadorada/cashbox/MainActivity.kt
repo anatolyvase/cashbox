@@ -1,6 +1,7 @@
 package com.fichadorada.cashbox
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -10,7 +11,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,10 +25,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,20 +40,29 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
+import com.fichadorada.cashbox.feature.game.fight.screens.FightScreen
 import com.fichadorada.cashbox.feature.game.keno.screens.KenoScreen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
-import com.fichadorada.cashbox.feature.game.race.screens.Race6Screen
+import com.fichadorada.cashbox.feature.game.pick.screens.PickScreen
+import com.fichadorada.cashbox.feature.game.race.screens.RaceScreen
 import com.fichadorada.cashbox.feature.game.roulette.screens.RouletteScreen
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Roulette13Screen
+import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
+import com.fichadorada.cashbox.feature.games.presentation.PinnedGamesStore
 import com.fichadorada.cashbox.feature.games.ui.HomeRoute
 import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
 import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
+import com.fichadorada.cashbox.feature.settings.screens.SettingsRoute
+import com.fichadorada.cashbox.feature.settings.ui.Theme
 import com.fichadorada.cashbox.http.api.CashierApi
-import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.http.serialization.GameType
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import com.fichadorada.cashbox.utils.SettingsStore
 import com.fichadorada.cashbox.utils.enableImmersiveMode
+import com.fichadorada.cashbox.utils.setAppLocale
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,16 +70,34 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
+        val settings = SettingsStore(this)
 
-        setContent {
-            LaunchedEffect(Unit) { enableImmersiveMode() }
-            CashboxTheme {
-                AppNav(onExit = {
-                    startActivity(Intent(this, AuthActivity::class.java))
-                    finish()
-                })
+        lifecycleScope.launch {
+            val savedLang = settings.languageFlow.firstOrNull() ?: "es"
+            settings.setLanguage(savedLang)
+            setAppLocale(savedLang)
+
+            setContent {
+                LaunchedEffect(Unit) { enableImmersiveMode() }
+                AppRoot {
+                    AppNav(onExit = {
+                        startActivity(Intent(this@MainActivity, AuthActivity::class.java))
+                        finish()
+                    })
+                }
             }
         }
+    }
+
+//    override fun attachBaseContext(newBase: Context) {
+//        val cfg = Configuration(newBase.resources.configuration).apply { fontScale = 1f }
+//        super.attachBaseContext(newBase.createConfigurationContext(cfg))
+//    }
+
+    override fun applyOverrideConfiguration(overrideConfiguration: Configuration?) {
+        val cfg = Configuration(overrideConfiguration ?: resources.configuration)
+        cfg.fontScale = 1f
+        super.applyOverrideConfiguration(cfg)
     }
 
     override fun onResume() {
@@ -78,9 +112,34 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
+fun AppRoot(
+    settingsStore: SettingsStore = SettingsStore(LocalContext.current),
+    content: @Composable () -> Unit
+) {
+    val themeKey by settingsStore.themeFlow.collectAsStateWithLifecycle(initialValue = null)
+
+    if (themeKey == null) {
+        Box(Modifier.fillMaxSize())
+        return
+    }
+
+    val isDark = when (themeKey) {
+        Theme.DARK.key -> true
+        Theme.LIGHT.key -> false
+        else -> isSystemInDarkTheme()
+    }
+
+    CashboxTheme(darkTheme = isDark) {
+        content()
+    }
+}
+
+@Composable
 fun AppNav(onExit: () -> Unit = {}) {
     val nav = rememberNavController()
     val api = CashierApi()
+    val context = LocalContext.current
+    val pinnedGamesStore = PinnedGamesStore(context.applicationContext)
 
     NavHost(
         navController = nav,
@@ -101,6 +160,7 @@ fun AppNav(onExit: () -> Unit = {}) {
         composable(Routes.GAMES) {
             HomeRoute(
                 api = api,
+                pinnedGamesStore = pinnedGamesStore,
                 onGameClick = { game ->
                     nav.navigate(
                         Routes.game(
@@ -111,9 +171,16 @@ fun AppNav(onExit: () -> Unit = {}) {
                         )
                     )
                 },
+                onSettingsClick = { nav.navigate(Routes.SETTINGS) },
                 onReceiptsClick = { nav.navigate(Routes.receiptByGame("all")) },
                 onReportClick = { nav.navigate(Routes.REPORT) },
                 onExit = onExit
+            )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsRoute(
+                onBack = { nav.popBackStack() },
             )
         }
 
@@ -221,6 +288,17 @@ fun GameRoute(
             onEventsClick = onEventsClick
         )
 
+        GameType.LOTOX -> Lotto100Screen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            multiplier = 50,
+            alias = "lotto-x-c5_",
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
         GameType.LOTTO100V3 -> Lotto100V3Screen(
             api = api,
             gameId = gameId,
@@ -234,13 +312,18 @@ fun GameRoute(
             api = api,
             gameId = gameId,
             gameName = gameName,
+            skin = if (gameName.contains(
+                    "animalitos",
+                    ignoreCase = true
+                )
+            ) Skin.ANIMALITOS else Skin.DEFAULT,
             isDoubleZero = isDoubleZero,
             onBack = onBack,
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick
         )
 
-        GameType.RACE6 -> Race6Screen(
+        GameType.RACE6 -> RaceScreen(
             api = api,
             gameId = gameId,
             gameName = gameName,
@@ -249,7 +332,7 @@ fun GameRoute(
             onEventsClick = onEventsClick
         )
 
-        GameType.RACE8 -> Race6Screen(
+        GameType.RACE8 -> RaceScreen(
             api = api,
             gameId = gameId,
             items = 8,
@@ -259,7 +342,7 @@ fun GameRoute(
             onEventsClick = onEventsClick
         )
 
-        GameType.RACE7 -> Race6Screen(
+        GameType.RACE7 -> RaceScreen(
             api = api,
             gameId = gameId,
             items = 7,
@@ -270,6 +353,24 @@ fun GameRoute(
         )
 
         GameType.KENO -> KenoScreen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.FIGHT -> FightScreen(
+            api = api,
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.PICK -> PickScreen(
             api = api,
             gameId = gameId,
             gameName = gameName,

@@ -35,6 +35,9 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
         val isSubmitting: Boolean = false
     )
 
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
+
     init {
         viewModelScope.launch {
             settings.languageFlow.firstOrNull()?.let { saved ->
@@ -53,10 +56,6 @@ class SignInViewModel(private val repo: AuthApi = AuthApi(), private val setting
         data object SubmitSuccess : Event
         data class SubmitFailure(@param: StringRes val messageRes: Int) : Event
     }
-
-    private val _state = MutableStateFlow(State())
-    val state: StateFlow<State> = _state.asStateFlow()
-
 
     private val _events = Channel<Event>(capacity = Channel.BUFFERED)
     val events: Flow<Event> = _events.receiveAsFlow()

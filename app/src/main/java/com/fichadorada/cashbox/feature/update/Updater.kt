@@ -1,20 +1,20 @@
 package com.fichadorada.cashbox.feature.update
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.core.content.FileProvider
 import com.fichadorada.cashbox.BuildConfig
-import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.http.DownloadErrors
 import com.fichadorada.cashbox.http.api.DownloadApi
 import com.fichadorada.cashbox.http.api.UpdateApi
 import com.fichadorada.cashbox.http.retryOnNetwork
 import com.fichadorada.cashbox.utils.DeviceIdentification
 import com.fichadorada.cashbox.utils.HashUtils
-import com.fichadorada.cashbox.utils.formatBytes
 import io.ktor.client.plugins.ClientRequestException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.max
 
@@ -55,16 +55,16 @@ object Updater {
         val hashHex = artifact.hashHex.uppercase()
 
         val dir = File(context.cacheDir, "updater").apply { mkdirs() }
-        val baseName = hashHex
-        val partFile = File(dir, "$baseName.apk.part")
-        val apkFile = File(dir, "$baseName.apk")
+        val partFile = File(dir, "$hashHex.apk.part")
+        val apkFile = File(dir, "$hashHex.apk")
 
         if (apkFile.exists()) {
             onStatus("Verify exists file")
             val actual = HashUtils.sha256Hex(apkFile).uppercase()
             if (actual == hashHex) {
                 onStatus("Update ready")
-                return runInstall(context, apkFile)
+
+                return runInstall(context, apkFile, onStatus)
             } else {
                 apkFile.delete()
             }
@@ -135,38 +135,25 @@ object Updater {
             partFile.delete()
         }
 
+        onStatus("Verify downloaded apk")
+        val actual = HashUtils.sha256Hex(apkFile).uppercase()
+        if (actual != hashHex) {
+            onStatus("Bad apk hash. Re-download.")
+            apkFile.delete()
+            partFile.delete()
+            return false
+        }
+
         onStatus("Update ready")
-        return runInstall(context, apkFile)
+        return runInstall(context, apkFile, onStatus)
     }
 
-    private fun runInstall(
+    private suspend fun runInstall(
         context: Context,
         apkFile: File,
+        onStatus: suspend (String) -> Unit
     ): Boolean {
-        return try {
-            val authority = "${context.packageName}.fileprovider"
-            val uri: Uri = FileProvider.getUriForFile(context, authority, apkFile)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            context.startActivity(intent)
-            false
-        } catch (e: ActivityNotFoundException) {
-            try {
-                val authority = "${context.packageName}.fileprovider"
-                val uri: Uri = FileProvider.getUriForFile(context, authority, apkFile)
-                val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
-                    data = uri
-                    putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                context.startActivity(intent)
-                false
-            } catch (t: Throwable) {
-                true
-            }
-        }
+        val failed = ApkInstaller.installWithFallback(context, apkFile, onStatus)
+        return failed
     }
-
 }

@@ -48,6 +48,8 @@ import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModal
+import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModalActions
+import com.fichadorada.cashbox.feature.betting.screens.PlaceBetModalConfig
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.game.roulette13.screens.LoadingScreen
 import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
@@ -64,6 +66,7 @@ fun DefaultGameLayout(
     betsVm: BetViewModel = viewModel(),
     printJobs: SharedFlow<String> = MutableSharedFlow(),
     gameState: GameViewModel.State,
+    hideDivideOption: Boolean = false,
     alias: String,
     gameId: Int,
     gameName: String,
@@ -71,91 +74,47 @@ fun DefaultGameLayout(
     onReceiptsClick: () -> Unit = {},
     onFetchEvents: (gameId: Int) -> Unit = {},
     onEventsClick: () -> Unit = {},
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    var sheet by remember { mutableStateOf(false) }
+    var isBetsSheetOpen by remember { mutableStateOf(false) }
     var showScanner by remember { mutableStateOf(false) }
     var receiptCode by remember { mutableStateOf<String?>(null) }
 
-    var isFirstFetch by remember { mutableStateOf(true) }
     val betsState by betsVm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(gameId) {
         onFetchEvents(gameId)
-        isFirstFetch = false
     }
 
+    val nearestEvent = remember(gameState.events) {
+        gameState.events.minByOrNull { it.publicId.toIntOrNull() ?: Int.MAX_VALUE }
+    }
 
-    val isLoading = gameState.isLoading
-    val nearestEvent = gameState.events.minByOrNull { it.publicId.toInt() }
-
-    if ((isFirstFetch && isLoading) || nearestEvent == null) {
-        LoadingScreen(onBack = onBack)
-        return
+    val eventStartAt = remember(nearestEvent?.publicId, nearestEvent?.timeTo) {
+        val e = nearestEvent ?: return@remember 0L
+        System.currentTimeMillis() + e.timeTo * 1000L
     }
 
     val context = LocalContext.current
-    fun navigateToAuth() {
-        context.startActivity(Intent(context, AuthActivity::class.java))
-        (context as? Activity)?.finish()
+    val navigateToAuth = remember(context) {
+        {
+            context.startActivity(Intent(context, AuthActivity::class.java))
+            (context as? Activity)?.finish()
+        }
     }
 
     LaunchedEffect(betsState.isAuthError, gameState.isAuthError) {
-        if (betsState.isAuthError || gameState.isAuthError) {
-            navigateToAuth()
-        }
+        if (betsState.isAuthError || gameState.isAuthError) navigateToAuth()
     }
 
-    val eventStartAt =
-        remember(nearestEvent) { System.currentTimeMillis() + (nearestEvent.timeTo) * 1000 }
-
-    DefaultGameLayoutContent(
-        isRoundClosed = betsState.isClosed,
-        gameId = gameId,
-        gameName = gameName,
-        onEventsClick = onEventsClick,
-        onReceiptsClick = onReceiptsClick,
-        nearestEvent = nearestEvent,
-        eventStartAt = eventStartAt,
-        onBetsModalOpen = {
-            sheet = true
-        },
-        onScannerOpen = {
-            showScanner = true
-        },
-        onCloseRoundChange = {
-            betsVm.setClosed(it)
-        },
-        selected = betsState.selected,
-        isLoading = isLoading,
-        onBack = onBack,
-        content = content,
-        betsModal = {
-            PlaceBetModal(
-                isOpen = sheet,
-                state = betsState,
-                onPlaceBets = { publicEvent, privateEvent, gameId ->
-                    betsVm.placeBets(
-                        publicEvent = publicEvent,
-                        privateEvent = privateEvent,
-                        gameId = gameId,
-                        alias = alias
-                    )
-                },
-                onAmountChange = betsVm::setAmount,
-                onIsDivideChange = betsVm::setDivide,
-                onClearSelected = betsVm::clearSelected,
-                onRemoveSelected = betsVm::removeSelected,
-                onFillToAmount = betsVm::fillToAmount,
-                printJobs = printJobs,
-                eventStartAt = eventStartAt,
-                tir = nearestEvent.publicId,
-                privateTir = nearestEvent.id,
-                gameId = gameId,
-                close = { sheet = false }
-            )
-        }
-    )
+    if (gameState.isLoading && nearestEvent == null) {
+        LoadingScreen(onBack = onBack)
+        return
+    }
+    if (nearestEvent == null) {
+        LoadingScreen(onBack = onBack)
+        return
+    }
 
     if (showScanner) {
         BarcodeScannerView(
@@ -169,142 +128,92 @@ fun DefaultGameLayout(
         return
     }
 
-    ScannedReceipt(id = receiptCode, onDismissRequest = {
-        receiptCode = null
-    })
+    val uiState = remember(
+        betsState.isClosed,
+        gameState.isLoading,
+        betsState.selected.size,
+        nearestEvent,
+        eventStartAt,
+        gameName,
+        gameId
+    ) {
+        GameLayoutUiState(
+            isRoundClosed = betsState.isClosed,
+            isLoading = gameState.isLoading,
+            selectedCount = betsState.selected.size,
+            header = GameHeaderUi(
+                gameId = gameId,
+                gameName = gameName,
+                nextRoundId = "#${nearestEvent.publicId}",
+                eventDate = nearestEvent.date,
+                eventStartAt = eventStartAt
+            )
+        )
+    }
+
+    val uiActions =
+        remember(gameId, onFetchEvents, betsVm, onBack, onEventsClick, onReceiptsClick) {
+            GameLayoutActions(
+                onBack = onBack,
+                onTimerEnd = {
+                    onFetchEvents(gameId)
+                    betsVm.setClosed(false)
+                },
+                onCloseBets = { betsVm.setClosed(true) },
+                onBetsModalOpen = { isBetsSheetOpen = true },
+                onScannerOpen = { showScanner = true },
+                onReceiptsClick = onReceiptsClick,
+                onEventsClick = onEventsClick,
+            )
+        }
+
+    DefaultGameLayoutContent(
+        state = uiState,
+        actions = uiActions,
+        content = content,
+        betsModal = {
+            PlaceBetModal(
+                config = PlaceBetModalConfig(
+                    isOpen = isBetsSheetOpen,
+                    state = betsState,
+                    isEventsLoading = gameState.isEventsLoading,
+                    eventStartAt = eventStartAt,
+                    tir = nearestEvent.publicId,
+                    privateTir = nearestEvent.id,
+                    gameId = gameId,
+                    hideDivideOption = hideDivideOption
+                ),
+                actions = PlaceBetModalActions(
+                    setAmount = betsVm::setAmount,
+                    clearSelected = betsVm::clearSelected,
+                    fillToAmount = betsVm::fillToAmount,
+                    setDivide = betsVm::setDivide,
+                    removeSelected = betsVm::removeSelected,
+                    placeBets = { publicEvent, privateEvent, gameId ->
+                        betsVm.placeBets(
+                            publicEvent,
+                            privateEvent,
+                            gameId,
+                            alias
+                        )
+                    },
+                    close = { isBetsSheetOpen = false }
+                ),
+                printJobs = printJobs
+            )
+        }
+    )
+
+    ScannedReceipt(
+        id = receiptCode,
+        onDismissRequest = { receiptCode = null }
+    )
 
     QrReceiptDialog(
         visible = betsState.qrData != null,
         title = stringResource(R.string.receipt),
         subtitle = "# " + (betsState.qrData?.id ?: ""),
-        payload = betsState.qrData?.link ?: "",
-        onDismiss = {
-            betsVm.closeQrDialog()
-        }
+        payload = betsState.qrData?.link.orEmpty(),
+        onDismiss = betsVm::closeQrDialog
     )
-}
-
-@Composable
-fun DefaultGameLayoutContent(
-    isRoundClosed: Boolean = false,
-    isLoading: Boolean = true,
-    onBack: () -> Unit = {},
-    gameId: Int = 126,
-    onFetchEvents: (gameId: Int) -> Unit = {},
-    onCloseRoundChange: (Boolean) -> Unit = {},
-    gameName: String = "Game",
-    onEventsClick: () -> Unit = {},
-    onReceiptsClick: () -> Unit = {},
-    nearestEvent: Event = Event("000000", "", 126, "", "", "", "", 12L, "y"),
-    eventStartAt: Long = 0L,
-    betsModal: @Composable () -> Unit = {},
-    selected: List<BetWithValue> = emptyList(),
-    onBetsModalOpen: () -> Unit = {},
-    onScannerOpen: () -> Unit = {},
-    content: @Composable () -> Unit = {},
-) {
-    Box(Modifier.fillMaxSize()) {
-        if (isRoundClosed || isLoading) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .zIndex(1f)
-                    .clickable(
-                        enabled = true,
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) { },
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-                            .padding(horizontal = 24.dp, vertical = 16.dp)
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = stringResource(R.string.bets_closed),
-                                style = MaterialTheme.typography.headlineSmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = "${stringResource(R.string.bets_closed_desc)}...",
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    color = MaterialTheme.colorScheme.onSurface.copy(0.8f)
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        Scaffold(
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                GameTopBar(
-                    onBack = onBack,
-                    onTimerEnd = {
-                        onFetchEvents(gameId)
-                        onCloseRoundChange(false)
-                    },
-                    onCloseBets = {
-                        onCloseRoundChange(true)
-                    },
-                    nextRoundId = "#${nearestEvent.publicId}",
-                    scheduledAtEpochMillis = eventStartAt,
-                    eventDate = nearestEvent.date,
-                    title = gameName
-                )
-            },
-            floatingActionButton = {
-                Box(modifier = Modifier.offset(y = 80.dp)) {
-                    BadgedBox(
-                        badge = {
-                            val count = selected.size
-                            if (count > 0) Badge(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .offset(x = (-14).dp, y = 2.dp)
-                            ) { Text(count.toString()) }
-                        }
-                    ) {
-                        LargeCenterAction(
-                            icon = Icons.Outlined.Add,
-                            onClick = onBetsModalOpen,
-                            onLongPress = onScannerOpen
-                        )
-                    }
-                }
-            },
-            floatingActionButtonPosition = FabPosition.Center,
-            bottomBar = {
-                Box(Modifier.fillMaxWidth()) {
-                    GameBottomBar(
-                        onReceipts = onReceiptsClick,
-                        onResults = onEventsClick,
-                    )
-                }
-            }
-
-        ) { inner ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-            ) {
-                Column(Modifier.padding(inner)) {
-                    content()
-                }
-            }
-            betsModal()
-        }
-    }
 }

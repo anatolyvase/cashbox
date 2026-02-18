@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +51,13 @@ fun GameBottomBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(modifier = Modifier.weight(1f), onClick = onReceipts) {
+                TextButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onReceipts,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(imageVector = Icons.Default.Receipt, contentDescription = null)
                         Text(stringResource(R.string.bets))
@@ -59,9 +66,18 @@ fun GameBottomBar(
 
                 Spacer(Modifier.width(88.dp))
 
-                TextButton(modifier = Modifier.weight(1f), onClick = onResults) {
+                TextButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onResults,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(imageVector = Icons.Default.WorkspacePremium, contentDescription = null)
+                        Icon(
+                            imageVector = Icons.Default.WorkspacePremium,
+                            contentDescription = null
+                        )
                         Text(stringResource(R.string.results))
                     }
                 }

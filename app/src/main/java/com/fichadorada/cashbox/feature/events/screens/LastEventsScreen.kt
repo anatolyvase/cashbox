@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
+import com.fichadorada.cashbox.feature.events.ui.EventCard
 import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.utils.getRouletteNumColor
@@ -75,6 +76,7 @@ enum class EventSkin {
     LOTTO100,
     LOTTO100V3,
     ANIMALITOS,
+    KENO,
     UNKNOWN,
 }
 
@@ -93,6 +95,7 @@ fun LastEventsRoute(gameId: String, gameName: String, api: CashierApi, onBack: (
         gameName.lowercase().contains("loto100") -> EventSkin.LOTTO100
         gameName.lowercase().contains("minimalitos") -> EventSkin.MINIMALITOS
         gameName.lowercase().contains("animalitos") -> EventSkin.ANIMALITOS
+        gameName.lowercase().contains("keno") -> EventSkin.KENO
         else -> EventSkin.UNKNOWN
     }
 
@@ -131,9 +134,9 @@ fun LastEventsScreen(
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
                 title = {
                     if (isSearching) {
@@ -149,16 +152,16 @@ fun LastEventsScreen(
                             colors = TextFieldDefaults.colors(
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent,
-                                cursorColor = MaterialTheme.colorScheme.onPrimary,
-                                focusedTextColor = MaterialTheme.colorScheme.onPrimary,
-                                unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
-                                focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                cursorColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                focusedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                focusedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
-                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(
+                                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(
                                     0.8f
                                 ),
-                                focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(
                                     0.8f
                                 )
                             ),
@@ -192,7 +195,7 @@ fun LastEventsScreen(
                             )
                         )
                     } else {
-                        Text(stringResource(R.string.results))
+                        Text(stringResource(R.string.results), fontWeight = FontWeight.SemiBold)
                     }
                 },
                 navigationIcon = {
@@ -240,175 +243,4 @@ fun EventCardPreview() {
         date = "15.10.2025 07:37:21",
         skin = EventSkin.ANIMALITOS
     )
-}
-
-@Composable
-fun EventCard(id: String, skin: EventSkin, result: String, date: String) {
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.raffle) + " #" + id,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.CalendarToday,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = date,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            when (skin) {
-                EventSkin.LOTTO100 -> {
-                    Lotto100Avatar(n = result)
-                }
-
-                EventSkin.LOTTO100V3 -> {
-                    result.split("-").forEach {
-                        Lotto100Avatar(
-                            n = it,
-                            size = 38.dp,
-                            textStyle = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(Modifier.width(4.dp))
-                    }
-                }
-
-                EventSkin.MINIMALITOS -> {
-                    Image(
-                        modifier = Modifier
-                            .size(48.dp),
-                        painter = painterResource(getImageId(result)),
-                        contentDescription = null
-                    )
-                }
-
-                EventSkin.ANIMALITOS -> {
-                    AnimalitosAvatar(n = result)
-                }
-
-                EventSkin.UNKNOWN -> {
-                    Text(result)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Lotto100Avatar(
-    n: String,
-    size: Dp = 48.dp,
-    textStyle: TextStyle = MaterialTheme.typography.headlineSmall
-) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
-    ) {
-        Text(
-            n,
-            modifier = Modifier.align(Alignment.Center),
-            style = textStyle,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-@Composable
-private fun AnimalitosAvatar(
-    n: String,
-    size: Dp = 48.dp,
-    textStyle: TextStyle = MaterialTheme.typography.headlineSmall
-) {
-    Box(
-        modifier = Modifier
-            .size(size)
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
-        )
-        Image(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp),
-            painter = painterResource(getImageId(n, Skin.ANIMALITOS)),
-            contentDescription = null
-        )
-        Row(
-            Modifier
-                .align(Alignment.BottomCenter),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                n,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-                modifier = Modifier
-                    .width(24.dp)
-                    .height(16.dp)
-                    .background(getRouletteNumColor(n), MaterialTheme.shapes.medium)
-            )
-        }
-    }
-}
-
-private fun getImageId(n: String, skin: Skin = Skin.MINIMALITOS): Int {
-    val resName = when (skin) {
-        Skin.ANIMALITOS -> "animalitos_${n}"
-        else -> "minimalitos_${n}"
-    }
-
-    val resId = runCatching {
-        R.drawable::class.java.getField(resName).getInt(null)
-    }.getOrElse {
-        if (skin == Skin.ANIMALITOS) R.drawable.animalitos_00 else R.drawable.minimalitos_00
-    }
-
-    return resId
 }

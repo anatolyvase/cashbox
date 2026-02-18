@@ -43,7 +43,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.betting.utils.ReceiptPrinter
+import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptViewModel
@@ -171,12 +171,12 @@ private fun Content(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = padding, vertical = 12.dp)
         ) {
             Row(
@@ -192,7 +192,9 @@ private fun Content(
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = "#${data.id}",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
@@ -217,7 +219,9 @@ private fun Content(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = data.cashierAccept,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 )
             }
             if (data.payoutDateTz !== null) {
@@ -225,12 +229,16 @@ private fun Content(
                 Row() {
                     Text(
                         text = stringResource(R.string.paid),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = data.payoutDateTz,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                 }
             }
@@ -239,12 +247,16 @@ private fun Content(
                 Row() {
                     Text(
                         text = stringResource(R.string.rejected),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = data.rejectDateTz,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                 }
             }

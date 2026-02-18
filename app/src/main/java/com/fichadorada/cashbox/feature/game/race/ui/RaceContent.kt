@@ -1,34 +1,12 @@
 package com.fichadorada.cashbox.feature.game.race.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,34 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
-import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
-import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayoutContent
-import com.fichadorada.cashbox.ui.theme.CashboxTheme
-import kotlinx.coroutines.flow.SharedFlow
-
-
-@Preview(showBackground = true, device = NEXUS_5)
-@Composable
-fun Race6ContentPreview() {
-    CashboxTheme {
-        DefaultGameLayoutContent(
-            isRoundClosed = false,
-            isLoading = false,
-        ) {
-            Race6Content(items = 6)
-        }
-    }
-}
 
 enum class Mode {
     Multi2, Multi3
@@ -114,7 +65,7 @@ data class Selection(
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun Race6Content(
+fun RaceContent(
     modifier: Modifier = Modifier,
     items: Int = 6,
     initialMode: Mode = Mode.Multi2,
