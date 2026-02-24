@@ -59,11 +59,12 @@ import com.fichadorada.cashbox.http.serialization.Event
 import com.fichadorada.cashbox.ui.LargeCenterAction
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DefaultGameLayout(
-    betsVm: BetViewModel = viewModel(),
+    betsVm: BetViewModel = koinViewModel(),
     printJobs: SharedFlow<String> = MutableSharedFlow(),
     gameState: GameViewModel.State,
     hideDivideOption: Boolean = false,

@@ -2,36 +2,80 @@
 
 package com.fichadorada.cashbox.feature.report.ui
 
-import android.app.Activity
-import android.graphics.Color
 import android.graphics.Paint
 import android.os.Build
 import android.widget.EditText
 import android.widget.NumberPicker
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import java.text.SimpleDateFormat
-import java.util.*
+import androidx.compose.ui.viewinterop.AndroidView
 import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 data class DateTimeRangeMs(val startMs: Long? = null, val endMs: Long? = null)
 enum class Sheet { None, StartDate, StartTime, EndDate, EndTime }
+
+@Preview
+@Composable
+fun DateTimeRangeWheelFieldPreview() {
+    CashboxTheme() {
+        Surface(
+            shadowElevation = 1.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                DateTimeRangeWheelField(
+                    isDisabled = false,
+                    value = DateTimeRangeMs(),
+                    onValueChange = {}
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun DateTimeRangeWheelField(
@@ -39,13 +83,12 @@ fun DateTimeRangeWheelField(
     isDisabled: Boolean = false,
     value: DateTimeRangeMs,
     onValueChange: (DateTimeRangeMs) -> Unit,
-    label: String = "Periodo",
     tzId: String = "America/Asuncion",
     locale: Locale = Locale("es", "PY"),
 ) {
     val tz = remember(tzId) { TimeZone.getTimeZone(tzId) }
     val dateFmt = remember(locale, tz) {
-        SimpleDateFormat("dd.MM.yyyy", locale).apply { timeZone = tz }
+        SimpleDateFormat("dd MMM yyyy", locale).apply { timeZone = tz }
     }
     val timeFmt = remember(locale, tz) {
         SimpleDateFormat("HH:mm", locale).apply { timeZone = tz }
@@ -60,175 +103,254 @@ fun DateTimeRangeWheelField(
         sheet = Sheet.None
     }
 
-    Column() {
-        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            LabeledChipsRow(
-                title = "Start",
-                dateText = dateFmt.format(Date(start)),
-                timeText = timeFmt.format(Date(start)),
-                onDateClick = { sheet = Sheet.StartDate },
-                onTimeClick = { sheet = Sheet.StartTime },
-                modifier = Modifier
+            DateTimeSelector(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.start),
+                date = dateFmt.format(Date(start)),
+                time = timeFmt.format(Date(start)),
+                onDateClick = { if (!isDisabled) sheet = Sheet.StartDate },
+                onTimeClick = { if (!isDisabled) sheet = Sheet.StartTime }
             )
-            Text("–")
-            LabeledChipsRow(
-                title = "End",
-                dateText = dateFmt.format(Date(end)),
-                timeText = timeFmt.format(Date(end)),
-                onDateClick = { sheet = Sheet.EndDate },
-                onTimeClick = { sheet = Sheet.EndTime },
-                modifier = Modifier
-            )
-        }
-    }
 
-    if (sheet == Sheet.StartDate || sheet == Sheet.EndDate) {
-        val current = if (sheet == Sheet.StartDate) start else end
-        ModalBottomSheet(
-            onDismissRequest = { close() },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            DateWheel(
-                currentMs = current,
-                tz = tz,
-                onChange = { ms ->
-                    if (sheet == Sheet.StartDate) {
-                        start = carryTime(from = start, toDate = ms, tz = tz)
-                    } else {
-                        end = carryTime(from = end, toDate = ms, tz = tz)
-                    }
-                }
-            )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    onClick = { close() }) { Text("Cancel") }
-                Button(
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    onClick = { close() }) { Text("OK") }
+            Column() {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    "→",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
             }
-            Spacer(Modifier.height(8.dp))
-        }
-    }
 
-    if (sheet == Sheet.StartTime || sheet == Sheet.EndTime) {
-        val current = if (sheet == Sheet.StartTime) start else end
-        ModalBottomSheet(
-            onDismissRequest = { close() },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            TimeWheel(
-                currentMs = current,
-                tz = tz,
-                onChange = { ms ->
-                    if (sheet == Sheet.StartTime) {
-                        start = carryTime(toDate = start, from = ms, tz = tz)
-                    } else {
-                        end = carryTime(toDate = end, from = ms, tz = tz)
-                    }
-                }
+            DateTimeSelector(
+                modifier = Modifier.weight(1f),
+                label = stringResource(R.string.end),
+                date = dateFmt.format(Date(end)),
+                time = timeFmt.format(Date(end)),
+                onDateClick = { if (!isDisabled) sheet = Sheet.EndDate },
+                onTimeClick = { if (!isDisabled) sheet = Sheet.EndTime }
             )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    onClick = { close() }) { Text("Cancel") }
-                Button(
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    onClick = { close() }) { Text("OK") }
-            }
-            Spacer(Modifier.height(8.dp))
         }
-    }
 
-    Column() {
+        Column() {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PresetChip(
+                    label = stringResource(R.string.today),
+                    modifier = Modifier.weight(1f),
+                    enabled = !isDisabled,
+                    onClick = {
+                        val (s, e) = todayRange(tz)
+                        start = s; end = e
+                        onValueChange(DateTimeRangeMs(s, e))
+                    }
+                )
+                PresetChip(
+                    label = stringResource(R.string.yesterday),
+                    modifier = Modifier.weight(1f),
+                    enabled = !isDisabled,
+                    onClick = {
+                        val (s, e) = yesterdayRange(tz)
+                        start = s; end = e
+                        onValueChange(DateTimeRangeMs(s, e))
+                    }
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PresetChip(
+                    label = stringResource(R.string.this_month),
+                    modifier = Modifier.weight(1f),
+                    enabled = !isDisabled,
+                    onClick = {
+                        val (s, e) = thisMonthRange(tz)
+                        start = s; end = e
+                        onValueChange(DateTimeRangeMs(s, e))
+                    }
+                )
+                PresetChip(
+                    label = stringResource(R.string.past_month),
+                    modifier = Modifier.weight(1f),
+                    enabled = !isDisabled,
+                    onClick = {
+                        val (s, e) = previousMonthRange(tz)
+                        start = s; end = e
+                        onValueChange(DateTimeRangeMs(s, e))
+                    }
+                )
+            }
+        }
+
         Button(
             enabled = !isDisabled,
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            shape = MaterialTheme.shapes.large,
             onClick = {
                 val (a, b) = if (start <= end) start to end else end to start
                 onValueChange(DateTimeRangeMs(a, b))
             }
-        ) { Text(stringResource(R.string.accept)) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PresetButton(
-                stringResource(R.string.today),
-                modifier = Modifier.weight(1f),
-                enabled = !isDisabled,
-                onClick = {
-                    val (s, e) = todayRange(tz)
-                    start = s; end = e
-                    onValueChange(DateTimeRangeMs(s, e))
-                }
-            )
-            PresetButton(
-                stringResource(R.string.yesterday),
-                modifier = Modifier.weight(1f),
-                enabled = !isDisabled,
-                onClick = {
-                    val (s, e) = yesterdayRange(tz)
-                    start = s; end = e
-                    onValueChange(DateTimeRangeMs(s, e))
-                }
-            )
+        ) {
+            Text(stringResource(R.string.accept))
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PresetButton(
-                stringResource(R.string.this_month),
-                modifier = Modifier.weight(1f),
-                enabled = !isDisabled,
-                onClick = {
-                    val (s, e) = thisMonthRange(tz)
-                    start = s; end = e
-                    onValueChange(DateTimeRangeMs(s, e))
+    }
+
+    if (sheet != Sheet.None) {
+        val current = when (sheet) {
+            Sheet.StartDate, Sheet.StartTime -> start
+            Sheet.EndDate, Sheet.EndTime -> end
+            else -> 0L
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { close() },
+            containerColor = MaterialTheme.colorScheme.surface,
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = when (sheet) {
+                        Sheet.StartDate, Sheet.EndDate -> stringResource(R.string.select_date)
+                        else -> stringResource(R.string.select_time)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+                )
+
+                if (sheet == Sheet.StartDate || sheet == Sheet.EndDate) {
+                    DateWheel(
+                        currentMs = current,
+                        tz = tz,
+                        onChange = { ms ->
+                            if (sheet == Sheet.StartDate) {
+                                start = carryTime(from = start, toDate = ms, tz = tz)
+                            } else {
+                                end = carryTime(from = end, toDate = ms, tz = tz)
+                            }
+                        }
+                    )
+                } else {
+                    TimeWheel(
+                        currentMs = current,
+                        tz = tz,
+                        onChange = { ms ->
+                            if (sheet == Sheet.StartTime) {
+                                start = carryTime(toDate = start, from = ms, tz = tz)
+                            } else {
+                                end = carryTime(toDate = end, from = ms, tz = tz)
+                            }
+                        }
+                    )
                 }
-            )
-            PresetButton(
-                stringResource(R.string.past_month),
-                modifier = Modifier.weight(1f),
-                enabled = !isDisabled,
-                onClick = {
-                    val (s, e) = previousMonthRange(tz)
-                    start = s; end = e
-                    onValueChange(DateTimeRangeMs(s, e))
+
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.medium,
+                        onClick = { close() }
+                    ) { Text(stringResource(R.string.cancel)) }
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.medium,
+                        onClick = { close() }
+                    ) { Text(stringResource(R.string.confirm)) }
                 }
-            )
+            }
         }
     }
 }
 
 @Composable
-fun DateTimeRangeWheelModal() {
+private fun DateTimeSelector(
+    modifier: Modifier = Modifier,
+    label: String,
+    date: String,
+    time: String,
+    onDateClick: () -> Unit,
+    onTimeClick: () -> Unit
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = MaterialTheme.shapes.medium,
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant
+            )
+        ) {
+            Column(modifier = Modifier.padding(8.dp)) {
+                SelectorItem(
+                    icon = Icons.Default.CalendarToday,
+                    text = date,
+                    onClick = onDateClick
+                )
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                SelectorItem(
+                    icon = Icons.Default.Schedule,
+                    text = time,
+                    onClick = onTimeClick
+                )
+            }
+        }
+    }
 }
 
+@Composable
+private fun SelectorItem(
+    icon: ImageVector,
+    text: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(onClick = onClick)
+            .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1
+        )
+    }
+}
 
 @Composable
-private fun PresetButton(
-    text: String,
+private fun PresetChip(
+    label: String,
     modifier: Modifier,
     enabled: Boolean = true,
     onClick: () -> Unit
@@ -236,39 +358,18 @@ private fun PresetButton(
     FilledTonalButton(
         onClick = onClick,
         enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-    ) { Text(text, maxLines = 1) }
-}
-
-
-@Composable
-private fun LabeledChipsRow(
-    modifier: Modifier,
-    title: String,
-    dateText: String,
-    timeText: String,
-    onDateClick: () -> Unit,
-    onTimeClick: () -> Unit
-) {
-    Column(modifier = modifier) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                dateText,
-                maxLines = 1,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable(onClick = onDateClick)
-            )
-            Text(
-                timeText,
-                maxLines = 1,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable(onClick = onTimeClick)
-            )
-        }
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
+                alpha = 0.5f
+            ),
+            maxLines = 1
+        )
     }
 }
 
@@ -311,19 +412,19 @@ private fun DateWheel(
             values = (1970..2100).map(Int::toString).toTypedArray(),
             value = year - 1970,
             onValueChange = { year = it + 1970 },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1.2f)
         )
         NumberPickerComposable(
             values = months,
             value = month,
             onValueChange = { month = it },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(0.8f)
         )
         NumberPickerComposable(
             values = (1..31).map { it.toString().padStart(2, '0') }.toTypedArray(),
             value = day - 1,
             onValueChange = { day = it + 1 },
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(0.8f)
         )
     }
 }
@@ -376,10 +477,10 @@ private fun NumberPickerComposable(
     onValueChange: (Int) -> Unit,
     modifier: Modifier
 ) {
-    val color = MaterialTheme.colorScheme.onSurface.copy().toArgb()
+    val color = MaterialTheme.colorScheme.onSurface.toArgb()
 
     AndroidView(
-        modifier = modifier.height(160.dp),
+        modifier = modifier.height(180.dp),
         factory = { ctx ->
             NumberPicker(ctx).apply {
                 minValue = 0
@@ -419,7 +520,7 @@ private fun setNumberPickerTextColor(picker: NumberPicker, color: Int) {
                 val child = picker.getChildAt(i)
                 if (child is EditText) {
                     child.setTextColor(color)
-                    child.setHighlightColor(Color.TRANSPARENT)
+                    child.setHighlightColor(android.graphics.Color.TRANSPARENT)
                 }
             }
             picker.invalidate()

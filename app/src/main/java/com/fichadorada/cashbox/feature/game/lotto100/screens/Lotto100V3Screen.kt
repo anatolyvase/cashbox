@@ -40,24 +40,25 @@ import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.game.lotto100.ui.Lotto100ScreenDialogHook
 import com.fichadorada.cashbox.feature.game.lotto100.ui.Lotto100ValueCounter
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
+import com.fichadorada.cashbox.feature.game.presentation.Multipliers
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Lotto100V3Screen(
-    api: CashierApi,
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
 ) {
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+    val vm: BetViewModel = koinViewModel()
+    val gameVm: GameViewModel = koinViewModel()
     val gameState = gameVm.state.value
 
     val betState = vm.state.collectAsStateWithLifecycle()
@@ -90,7 +91,7 @@ fun Lotto100V3Screen(
         onBack = onBack,
         onReceiptsClick = onReceiptsClick,
         onFetchEvents = { id ->
-            gameVm.fetchEvents(gameId = id, multipliers = "lotto100")
+            gameVm.fetchEvents(gameId = id, multipliers = Multipliers.LOTTO100)
         },
         alias = "l100v3-",
         onEventsClick = onEventsClick

@@ -12,50 +12,46 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val CashboxColorScheme = lightColorScheme(
-    // === BRAND / PRIMARY (shadcn-like) ===
-    primary = Color(0xFF1447e6),
+    primary = Color(0xFF1447E6),
     onPrimary = Color(0xFFFAFAFA),
-    primaryContainer = Color(0xFF09090B),       // мягкая подсветка (blue-50-ish)
-    onPrimaryContainer = Color(0xFFFAFAFA),
+    primaryContainer = Color(0xFFDDE1FF),
+    onPrimaryContainer = Color(0xFF001257),
 
-    // === NEUTRAL SECONDARY (shadcn) ===
-    secondary = Color(0xFFF4F4F5),              // zinc-100
-    onSecondary = Color(0xFF18181B),            // zinc-900
-    secondaryContainer = Color(0xFFE4E4E7),     // zinc-200
+    secondary = Color(0xFFF4F4F5),          // zinc-100 ok
+    onSecondary = Color(0xFF18181B),        // zinc-900
+    secondaryContainer = Color(0xFFE4E4E7), // zinc-200 ok
     onSecondaryContainer = Color(0xFF18181B),
 
-    // === SUCCESS / TERTIARY ===
-    tertiary = Color(0xFF16A34A),               // green-600
+    tertiary = Color(0xFF16A34A),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFDCFCE7),      // green-100
+    tertiaryContainer = Color(0xFFDCFCE7),
     onTertiaryContainer = Color(0xFF05210F),
 
-    // === BACKGROUNDS ===
-    background = Color(0xFFFAFAFA),             // shadcn background
-    onBackground = Color(0xFF09090B),           // almost black
+    background = Color(0xFFFAFAFA),
+    onBackground = Color(0xFF09090B),
 
-    surface = Color(0xFFFFFFFF),                // card/popover
+    surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF09090B),
 
-    surfaceVariant = Color(0xFFF4F4F5),         // muted/accent
-    onSurfaceVariant = Color(0xFF71717A),       // zinc-500 (muted-foreground)
+    surfaceVariant = Color(0xFFEDEFF3),     // чуть темнее/холоднее чем zinc-100
+    onSurfaceVariant = Color(0xFF3F3F46),   // zinc-700
 
-    surfaceTint = Color(0xFF71717A),            // ring
+    surfaceTint = Color(0xFF1447E6),
 
     inverseSurface = Color(0xFF18181B),
     inverseOnSurface = Color(0xFFFAFAFA),
     inversePrimary = Color(0xFF1447E6),
 
     // === BORDERS ===
-    outline = Color(0xFF000000).copy(alpha = 0.10f),        // border 10%
-    outlineVariant = Color(0xFF000000).copy(alpha = 0.06f), // чуть мягче
+    outline = Color(0xFFD4D4D8),            // zinc-300
+    outlineVariant = Color(0xFFE4E4E7),     // zinc-200
 
     scrim = Color(0x66000000),
 
     // === DESTRUCTIVE ===
     error = Color(0xFFEF4444),
     onError = Color(0xFFFAFAFA),
-    errorContainer = Color(0xFFFFE4E6),        // rose-100
+    errorContainer = Color(0xFFFFE4E6),
     onErrorContainer = Color(0xFF410000),
 )
 
@@ -64,8 +60,8 @@ private val CashboxDarkColorScheme = darkColorScheme(
     // === BRAND / PRIMARY ===
     primary = Color(0xFF1447e6),
     onPrimary = Color(0xFFFAFAFA),
-    primaryContainer = Color(0xFF141416),
-    onPrimaryContainer = Color(0xFFFAFAFA),
+    primaryContainer = Color(0xFF1A2E7A),
+    onPrimaryContainer = Color(0xFFDDE1FF),
 
     // === ACCENT ===
     secondary = Color(0xFF27272A),

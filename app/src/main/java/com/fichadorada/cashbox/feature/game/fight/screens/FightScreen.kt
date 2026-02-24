@@ -35,12 +35,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
+import com.fichadorada.cashbox.feature.game.presentation.Multipliers
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
-import com.fichadorada.cashbox.ui.Badge
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import org.koin.androidx.compose.koinViewModel
 
 enum class FightBetType(val key: String) {
     WIN_1("winner1"),
@@ -50,10 +51,10 @@ enum class FightBetType(val key: String) {
     TIME_OVER("time_over"),
     TIME_UNDER("time_under"),
 
-    SECTOR_1("win_sector_1"),
-    SECTOR_2("win_sector_2"),
-    SECTOR_3("win_sector_3"),
-    SECTOR_4("win_sector_4"),
+    SECTOR_1("win-sector_1"),
+    SECTOR_2("win-sector_2"),
+    SECTOR_3("win-sector_3"),
+    SECTOR_4("win-sector_4"),
 
     WIN_1_TIME_OVER("winner1_time_over"),
     WIN_1_TIME_UNDER("winner1_time_under"),
@@ -104,15 +105,14 @@ private fun List<String>.p(i: Int, fallback: String) = getOrNull(i) ?: fallback
 
 @Composable
 fun FightScreen(
-    api: CashierApi,
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
 ) {
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+    val vm: BetViewModel = koinViewModel()
+    val gameVm: GameViewModel = koinViewModel()
     val gameState = gameVm.state.value
 
     val betState = vm.state.collectAsStateWithLifecycle()
@@ -133,7 +133,7 @@ fun FightScreen(
         gameName = gameName,
         onBack = onBack,
         onReceiptsClick = onReceiptsClick,
-        onFetchEvents = { gameVm.fetchEvents(gameId, "fight") },
+        onFetchEvents = { gameVm.fetchEvents(gameId, Multipliers.FIGHT) },
         alias = "",
         onEventsClick = onEventsClick
     ) {

@@ -3,6 +3,7 @@ package com.fichadorada.cashbox.feature.games.ui
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,11 +31,13 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -81,20 +85,20 @@ import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.currentHour
 import com.fichadorada.cashbox.utils.greetingResForHour
 import kotlinx.coroutines.delay
+import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
 
 @Composable
 fun HomeRoute(
-    api: CashierApi,
-    pinnedGamesStore: PinnedGamesStore,
     onGameClick: (Game) -> Unit = {},
     onReportClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onReceiptsClick: () -> Unit = {},
+    onTablesClick: () -> Unit = {},
     onExit: () -> Unit = {}
 ) {
-    val gamesVm: GamesViewModel = viewModel(factory = GamesViewModel.factory(api, pinnedGamesStore))
-    val userVm: UserViewModel = viewModel(factory = UserViewModel.factory(api))
+    val gamesVm: GamesViewModel = koinViewModel()
+    val userVm: UserViewModel = koinViewModel()
 
     val gamesState by gamesVm.state
     val userState by userVm.state
@@ -115,10 +119,11 @@ fun HomeRoute(
         userState = userState,
         gamesState = gamesState,
         onUserRefresh = userVm::refresh,
-        onPinToggle = gamesVm::togglePinned,
+        onPinToggle = gamesVm::togglePin,
         onGamesRefresh = gamesVm::refresh,
         onSettingsClick = onSettingsClick,
         onGameClick = onGameClick,
+        onTablesClick = onTablesClick,
         onReportClick = onReportClick,
         onReceiptsClick = onReceiptsClick,
         onExit = onExit
@@ -133,11 +138,12 @@ fun HomeScreen(
     onUserRefresh: () -> Unit,
     onGamesRefresh: () -> Unit,
     onSettingsClick: () -> Unit = {},
+    onTablesClick: () -> Unit = {},
     onGameClick: (Game) -> Unit,
     onReceiptsClick: () -> Unit,
     onReportClick: () -> Unit,
     onExit: () -> Unit,
-    onPinToggle: (Int) -> Unit = {}
+    onPinToggle: (id: String) -> Unit = {}
 ) {
     var showScanner by remember { mutableStateOf(false) }
     var receiptCode by remember { mutableStateOf<String?>(null) }
@@ -195,18 +201,26 @@ fun HomeScreen(
                     SectionHeader(stringResource(R.string.my_cashier))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         HomeScreenButton(
                             Icons.Filled.Book,
                             stringResource(R.string.general_report),
                             onClick = onReportClick
                         )
+                        Spacer(Modifier.weight(1f))
                         HomeScreenButton(
                             Icons.Filled.Receipt,
                             stringResource(R.string.bets),
                             onClick = onReceiptsClick
                         )
+                        Spacer(Modifier.weight(1f))
+                        HomeScreenButton(
+                            Icons.Filled.Window,
+                            "Tables",
+                            onClick = onTablesClick
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.width(72.dp))
                     }
                 }
             }
@@ -257,8 +271,8 @@ fun HomeScreen(
                             GameListItem(
                                 game = game,
                                 onClick = { onGameClick(game) },
-                                isPinned = game.id in gamesState.pinnedIds,
-                                onPinnedChange = { onPinToggle(game.id) }
+                                isPinned = game.id.toString() in gamesState.pinned,
+                                onPinnedChange = { onPinToggle(game.id.toString()) }
                             )
                         }
                     }
@@ -273,36 +287,41 @@ fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeTopBar(onExit: () -> Unit = {}, onSettings: () -> Unit = {}) {
+private fun HomeTopBar(
+    onExit: () -> Unit = {},
+    onSettings: () -> Unit = {},
+) {
     Column {
         TopAppBar(
-            title = { Text("SMART CASHIER", fontWeight = FontWeight.SemiBold) },
+            title = {
+                Text(
+                    text = stringResource(R.string.app_name).uppercase(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                actionIconContentColor = MaterialTheme.colorScheme.onSurface
             ),
             actions = {
-                IconButton(
-                    onClick = onSettings,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-
-                ) {
+                IconButton(onClick = onSettings) {
                     Icon(
-                        Icons.Default.Settings,
-                        null,
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.settings)
                     )
                 }
+
                 IconButton(
-                    onClick = onExit,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
+                    onClick = onExit, colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ExitToApp,
-                        null,
+                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = null
                     )
                 }
             }
@@ -317,12 +336,12 @@ fun HomeScreenButton(icon: ImageVector, label: String, onClick: () -> Unit = {})
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        ElevatedButton(
+        FilledTonalButton(
             onClick = onClick,
             modifier = Modifier.size(64.dp),
             contentPadding = PaddingValues(0.dp),
             shape = CircleShape,
-            colors = ButtonDefaults.elevatedButtonColors(
+            colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
@@ -380,177 +399,6 @@ private fun HomeScreenPreview() {
             onReceiptsClick = {},
             onExit = {}
         )
-    }
-}
-
-@Composable
-private fun Hero(
-    username: String = "unknown",
-    isLoading: Boolean = true,
-    balance: Double = 0.00,
-    onOpenSettings: () -> Unit = {},
-    onRefresh: () -> Unit = {}
-) {
-    val context = LocalContext.current
-
-    var hasPrinter by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        hasPrinter = PrinterPrefs.getMac(context) != null
-    }
-
-    var greetingRes by remember { mutableIntStateOf(greetingResForHour(currentHour())) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000)
-            greetingRes = greetingResForHour(currentHour())
-        }
-    }
-
-    val greeting = stringResource(greetingRes)
-
-    val money = remember(balance) {
-        MoneyFormatter.formatMoneyParts(balance, locale = Locale.US)
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primaryContainer
-    ) {
-        Box(
-            Modifier
-                .padding(horizontal = 16.dp, vertical = 16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), CircleShape)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(3.dp)
-                                .background(MaterialTheme.colorScheme.background, CircleShape)
-                                .fillMaxSize()
-                        ) {
-                            Icon(
-                                Icons.Filled.Person, null,
-                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier
-                                    .padding(6.dp)
-                                    .fillMaxSize()
-                            )
-                        }
-                    }
-                    Column {
-                        Text(
-                            greeting,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                username,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(Modifier.height(36.dp)) {
-                        Text(
-                            MoneyFormatter.getSymbol(),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Black
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        if (isLoading) {
-                            Box(
-                                modifier = Modifier
-                                    .height(32.dp)
-                                    .fillMaxWidth(0.6f)
-                                    .zIndex(1f)
-                                    .background(
-                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
-                                        shape = MaterialTheme.shapes.small
-                                    )
-                            )
-                        } else {
-                            Text(
-                                money.major,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.Black
-                            )
-                            money.minor?.let {
-                                Text(
-                                    ".$it",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Black,
-                                    lineHeight = 32.sp
-                                )
-                            }
-                        }
-                    }
-                    IconButton(onClick = onRefresh, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Filled.Refresh,
-                            contentDescription = "Refresh",
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                if (!hasPrinter) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onOpenSettings() }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            Column {
-                                Text(
-                                    stringResource(R.string.no_default_printer),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    stringResource(R.string.tap_to_select_printer),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 

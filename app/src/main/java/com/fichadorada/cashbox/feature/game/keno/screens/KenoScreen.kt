@@ -54,11 +54,13 @@ import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetWithValue
 import com.fichadorada.cashbox.feature.game.keno.ui.SegmentedHeader
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
+import com.fichadorada.cashbox.feature.game.presentation.Multipliers
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import org.koin.androidx.compose.koinViewModel
 
 enum class Mode {
     GENERAL,
@@ -79,15 +81,14 @@ fun Additional.toBetName() = when (this) {
 
 @Composable
 fun KenoScreen(
-    api: CashierApi,
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
 ) {
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+    val vm: BetViewModel = koinViewModel()
+    val gameVm: GameViewModel = koinViewModel()
     val gameState = gameVm.state.value
 
     var selected: Set<Int> by remember { mutableStateOf(emptySet()) }
@@ -144,7 +145,7 @@ fun KenoScreen(
         gameName = gameName,
         onBack = onBack,
         onReceiptsClick = onReceiptsClick,
-        onFetchEvents = { gameVm.fetchEvents(gameId, "keno") },
+        onFetchEvents = { gameVm.fetchEvents(gameId, Multipliers.KENO) },
         alias = "",
         onEventsClick = onEventsClick
     ) {
@@ -382,7 +383,8 @@ private fun KenoFooter(
     ) {
         Row(
             Modifier
-                .padding(12.dp).padding(top = 0.dp)
+                .padding(12.dp)
+                .padding(top = 0.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)

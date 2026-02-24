@@ -68,8 +68,10 @@ import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
 import com.fichadorada.cashbox.feature.events.ui.EventCard
 import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.GameApi
 import com.fichadorada.cashbox.utils.getRouletteNumColor
 import kotlinx.coroutines.delay
+import org.koin.androidx.compose.koinViewModel
 
 enum class EventSkin {
     MINIMALITOS,
@@ -81,8 +83,8 @@ enum class EventSkin {
 }
 
 @Composable
-fun LastEventsRoute(gameId: String, gameName: String, api: CashierApi, onBack: () -> Unit) {
-    val vm: LastEventsViewModel = viewModel(factory = LastEventsViewModel.factory(api))
+fun LastEventsRoute(gameId: String, gameName: String, onBack: () -> Unit) {
+    val vm: LastEventsViewModel = koinViewModel()
 
     val state = vm.state.value
 
@@ -133,10 +135,10 @@ fun LastEventsScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 title = {
                     if (isSearching) {

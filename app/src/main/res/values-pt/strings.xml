@@ -129,4 +129,16 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_system">Sistema</string>
+
+    <string name="start">Início</string>
+    <string name="end">Fim</string>
+    <string name="select_time">Selecionar horário</string>
+    <string name="select_date">Selecionar data</string>
+
+    <string name="show_all">Mostrar tudo</string>
+    <string name="empty_transactions">Nenhuma transação encontrada para este período.</string>
+    <string name="transactions">Transações</string>
+    <string name="total_refill">Total de recargas</string>
+    <string name="total_withdraw">Total de saques</string>
+    <string name="period">Período</string>
 </resources>

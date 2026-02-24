@@ -1,15 +1,13 @@
 package com.fichadorada.cashbox.feature.events.presentation
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.GameApi
 import com.fichadorada.cashbox.http.serialization.LastEvent
 import kotlinx.coroutines.launch
 
-class LastEventsViewModel(val api: CashierApi) : ViewModel() {
+class LastEventsViewModel(val api: GameApi) : ViewModel() {
     data class State(
         val isLoading: Boolean = true,
         val events: List<LastEvent> = emptyList(),
@@ -53,15 +51,5 @@ class LastEventsViewModel(val api: CashierApi) : ViewModel() {
                     )
             }
         }
-    }
-
-    companion object {
-        fun factory(api: CashierApi): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return LastEventsViewModel(api) as T
-                }
-            }
     }
 }

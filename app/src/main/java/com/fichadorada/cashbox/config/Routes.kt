@@ -10,6 +10,7 @@ object Routes {
     const val LAST_EVENTS = "last_events/{gameId}/{gameName}"
     const val RECEIPTS = "receipts/{gameName}"
     const val SETTINGS = "settings"
+    const val TABLES = "tables"
 
     fun game(id: Int, type: GameType, name: String, kind: String? = null) = "game/$id/${name}/${type.name}/$kind"
     fun events(gameId: String, gameName: String) = "last_events/$gameId/$gameName"

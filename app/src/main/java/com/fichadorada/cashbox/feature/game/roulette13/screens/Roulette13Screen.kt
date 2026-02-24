@@ -17,6 +17,7 @@ import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
+import org.koin.androidx.compose.koinViewModel
 
 enum class BetMode { Numbers, Extra }
 data class Bet(val label: String, val multiplier: Number)
@@ -24,7 +25,6 @@ data class Bet(val label: String, val multiplier: Number)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Roulette13Screen(
-    api: CashierApi,
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
@@ -33,8 +33,8 @@ fun Roulette13Screen(
     onEventsClick: () -> Unit = {}
 ) {
     var mode by remember { mutableStateOf(BetMode.Numbers) }
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+    val vm: BetViewModel = koinViewModel()
+    val gameVm: GameViewModel = koinViewModel()
     val state by vm.state.collectAsStateWithLifecycle()
     val gameState = gameVm.state.value
 
@@ -84,7 +84,6 @@ fun Roulette13Screen(
 private fun Roulette13Preview() {
     CashboxTheme {
         Roulette13Screen(
-            api = CashierApi(),
             gameId = 119,
             gameName = "Minimalitos",
             isDoubleZero = true,

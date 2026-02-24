@@ -1,5 +1,8 @@
+package com.fichadorada.cashbox.http.serialization
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.collections.forEach
 
 @Serializable
 data class RaceOddsResponse(
@@ -58,6 +61,8 @@ data class RaceOddsResponse(
             4 -> trifectaBets4
             5 -> trifectaBets5
             6 -> trifectaBets6
+            7 -> trifectaBets7
+            8 -> trifectaBets8
             else -> null
         } ?: return null
 
@@ -82,6 +87,60 @@ data class RaceOddsResponse(
             ?.winOdds
             ?.toDoubleOrNull()
     }
+
+    fun toPlainMap(): Map<String, Double> {
+        val result = mutableMapOf<String, Double?>()
+
+        mainBets.forEach { (p, bet) ->
+            result["${p}_win"] = bet.winOdds.toDoubleOrNull()
+            result["${p}_place"] = bet.placeOdds.toDoubleOrNull()
+            result["${p}_show"] = bet.showOdds.toDoubleOrNull()
+            result["${p}_no_win"] = bet.noWinOdds.toDoubleOrNull()
+            result["${p}_no_place"] = bet.noPlaceOdds.toDoubleOrNull()
+            result["${p}_no_show"] = bet.noShowOdds.toDoubleOrNull()
+        }
+
+        exactaBets.forEach { (p1, subMap) ->
+            subMap.forEach { (p2, odd) ->
+                result["exacta_${p1}_${p2}"] = odd.toDoubleOrNull()
+            }
+        }
+
+        val trifectas = listOf(
+            trifectaBets1, trifectaBets2, trifectaBets3, trifectaBets4,
+            trifectaBets5, trifectaBets6, trifectaBets7, trifectaBets8
+        )
+        trifectas.forEachIndexed { index, map ->
+            map?.forEach { (p2, subMap) ->
+                subMap.forEach { (p3, odd) ->
+                    result["trifecta_p${index + 1}_${p2}_${p3}"] = odd.toDoubleOrNull()
+                }
+            }
+        }
+
+        return result.mapValues { it.value ?: 0.0 }
+    }
+}
+
+fun Map<String, Double>.getTrifectaOdd(
+    first: Int,
+    second: Int,
+    third: Int
+): Double? {
+    return this["trifecta_p${first}_p${second}_p${third}"]
+}
+
+fun Map<String, Double>.getExactaOdd(
+    first: Int,
+    second: Int
+): Double? {
+    return this["exacta_p${first}_p$second"]
+}
+
+fun Map<String, Double>.getWinOdd(
+    part: Int
+): Double? {
+    return this["p${part}_win"]
 }
 
 @Serializable

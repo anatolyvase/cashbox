@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.ReceiptApi
 import com.fichadorada.cashbox.http.serialization.Receipt
 import com.fichadorada.cashbox.http.serialization.ReceiptBet
 import com.fichadorada.cashbox.utils.SessionStore
@@ -15,7 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
 class ReceiptViewModel(
-    private val api: CashierApi
+    private val api: ReceiptApi
 ) : ViewModel() {
     private val _printJobs = MutableSharedFlow<String>()
     val printJobs = _printJobs.asSharedFlow()
@@ -189,11 +190,11 @@ class ReceiptViewModel(
     }
 
     companion object {
-        fun factory(api: CashierApi): ViewModelProvider.Factory =
+        fun factory(cashierApi: CashierApi): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return ReceiptViewModel(api) as T
+                    return ReceiptViewModel(ReceiptApi(cashierApi.base)) as T
                 }
             }
     }

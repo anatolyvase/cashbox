@@ -54,6 +54,7 @@ import com.fichadorada.cashbox.http.serialization.Receipt
 import com.fichadorada.cashbox.http.serialization.ReceiptBet
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.SessionStore
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +63,7 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
     var isCopyPrintPending by remember { mutableStateOf(false) }
     var isPrintPending by remember { mutableStateOf(false) }
     var isPayoutPrintPending by remember { mutableStateOf(false) }
-    val vm: ReceiptViewModel = viewModel(factory = ReceiptViewModel.factory(CashierApi()))
+    val vm: ReceiptViewModel = koinViewModel()
     val state = vm.state.value
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

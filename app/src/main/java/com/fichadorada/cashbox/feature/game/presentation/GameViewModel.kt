@@ -5,13 +5,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.fichadorada.cashbox.http.api.BettingApi
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.GameApi
 import com.fichadorada.cashbox.http.serialization.Event
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.launch
 
+enum class Multipliers {
+    LOTTO100, KENO, FIGHT, RACE, NONE
+}
 
-class GameViewModel(private val api: CashierApi) : ViewModel() {
+class GameViewModel(private val api: GameApi, private val bettingApi: BettingApi) : ViewModel() {
     data class State(
         val isEventsLoading: Boolean = true,
         val isLoading: Boolean = true,
@@ -25,24 +30,32 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
     var state = mutableStateOf(State())
         private set
 
-    fun fetchEvents(gameId: Int, multipliers: String? = null) {
+    fun fetchEvents(gameId: Int, multipliers: Multipliers = Multipliers.NONE) {
         state.value = state.value.copy(isEventsLoading = true)
         viewModelScope.launch {
             try {
                 val events = api.fetchEvents(gameId)
-                if (multipliers == "lotto100") {
-                    val multipliers = api.fetchLotto100Multipliers(gameId)
+                if (multipliers == Multipliers.LOTTO100) {
+                    val multipliers = bettingApi.fetchLotto100Multipliers(gameId)
                     state.value = state.value.copy(multipliers = multipliers)
                 }
-                if (multipliers == "keno") {
-                    val multipliers = api.fetchKenoMultipliers(gameId)
+                if (multipliers == Multipliers.KENO) {
+                    val multipliers = bettingApi.fetchKenoMultipliers(gameId)
                     state.value = state.value.copy(multipliers = multipliers)
                 }
-                if (multipliers == "fight") {
-                    val multipliers = api.fetchFightMultipliers(events[0].id)
+                if (multipliers == Multipliers.FIGHT) {
+                    val multipliers = bettingApi.fetchFightMultipliers(events[0].id)
                     state.value = state.value.copy(
                         multipliers = multipliers.toMultiMap(),
                         players = multipliers.toPlayersList()
+                    )
+                }
+                if (multipliers == Multipliers.RACE) {
+                    val multipliers = bettingApi.fetchRaceBets(events[0].id)
+
+                    Log.d("GameViewModel", "fetchRaceBets: ${multipliers.toPlainMap()}")
+                    state.value = state.value.copy(
+                        multipliers = multipliers.toPlainMap(),
                     )
                 }
                 state.value =
@@ -59,15 +72,5 @@ class GameViewModel(private val api: CashierApi) : ViewModel() {
                     state.value.copy(events = emptyList(), error = e.message, isLoading = false)
             }
         }
-    }
-
-    companion object {
-        fun factory(api: CashierApi): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GameViewModel(api) as T
-                }
-            }
     }
 }

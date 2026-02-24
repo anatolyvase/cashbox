@@ -3,6 +3,7 @@ package com.fichadorada.cashbox.feature.games.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -34,6 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +61,9 @@ fun GameListItem(
 
     val offsetX = remember(game.id) { Animatable(0f) }
     val maxDragPx = with(androidx.compose.ui.platform.LocalDensity.current) { 140.dp.toPx() }
-    val pinThresholdPx = with(androidx.compose.ui.platform.LocalDensity.current) { 72.dp.toPx() }
+    val pinThresholdPx = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
+
+    val haptics = LocalHapticFeedback.current
 
     Box(
         modifier = modifier
@@ -108,7 +114,10 @@ fun GameListItem(
                     onDragStopped = {
                         scope.launch {
                             val shouldPin = offsetX.value >= pinThresholdPx
-                            if (shouldPin) onPinnedChange(!isPinned)
+                            if (shouldPin) {
+                                onPinnedChange(!isPinned)
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
                             offsetX.animateTo(
                                 targetValue = 0f,
                                 animationSpec = spring(

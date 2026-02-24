@@ -14,7 +14,7 @@
     <string name="greeting_evening">Добрый вечер!</string>
     <string name="greeting_night">Доброй ночи!</string>
     <string name="total_income">Общий доход</string>
-    <string name="total_paid">"Общая сумма выплат "</string>
+    <string name="total_paid">Общие выплаты</string>
     <string name="pending_payment">Ожидающие выплаты</string>
     <string name="gross_total">Валовой доход</string>
     <string name="net_total">Чистая сумма</string>
@@ -95,8 +95,8 @@
     <string name="pin">Закрепить</string>
     <string name="unpin">Открепить</string>
     <string name="print_receipt_prepare">Подготовка чека…</string>
-    <string name="print_receipt_connecting">Подключение...</string>
-    <string name="print_receipt_printing">Печать...</string>
+    <string name="print_receipt_connecting">Подключение…</string>
+    <string name="print_receipt_printing">Печать…</string>
     <string name="select_printer">Выберите принтер</string>
     <string name="empty_paired_devices">Нет подключенных устройств</string>
     <string name="system_print">Системная печать</string>
@@ -129,4 +129,16 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_system">Системная</string>
+
+    <string name="start">Начало</string>
+    <string name="end">Конец</string>
+    <string name="select_time">Выберите время</string>
+    <string name="select_date">Выберите дату</string>
+
+    <string name="show_all">Показать все</string>
+    <string name="empty_transactions">За выбранный период транзакции не найдены.</string>
+    <string name="transactions">Транзакции</string>
+    <string name="total_refill">Общая сумма пополнений</string>
+    <string name="total_withdraw">Общая сумма снятий</string>
+    <string name="period">Период</string>
 </resources>

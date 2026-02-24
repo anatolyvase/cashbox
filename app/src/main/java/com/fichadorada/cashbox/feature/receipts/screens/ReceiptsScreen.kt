@@ -72,6 +72,7 @@ import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
+import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptViewModel
 import com.fichadorada.cashbox.feature.receipts.presentation.ReceiptsViewModel
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.statusUi
@@ -79,15 +80,18 @@ import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.SessionStore
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 import kotlin.math.roundToInt
 
 @SuppressLint("MissingPermission")
 @Composable
-fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit) {
+fun ReceiptsRoute(gameName: String? = null, onBack: () -> Unit) {
     var isPrintPending by remember { mutableStateOf(false) }
-    val vm: ReceiptsViewModel = viewModel(factory = ReceiptsViewModel.factory(api))
+    val vm: ReceiptsViewModel = koinViewModel()
+    val receiptVm: ReceiptViewModel = koinViewModel()
 
     val state = vm.state.value
+    val receiptState = receiptVm.state.value
     val context = LocalContext.current
 
     fun navigateToAuth() {
@@ -96,7 +100,7 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
     }
 
     LaunchedEffect(gameName) {
-        vm.refetch(gameName)
+        vm.fetch(gameName)
     }
 
     LaunchedEffect(state.isAuthError) {
@@ -105,17 +109,18 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
 
     ReceiptsScreen(
         state = state,
+        receiptState = receiptState,
         isPrintPending = isPrintPending,
         onBack = onBack,
-        onRefresh = { vm.refetch(gameName) },
+        onRefresh = { vm.fetch(gameName) },
         onPrint = {
             isPrintPending = true
-            vm.fetchPrint(it)
+            receiptVm.fetchPrint(it)
         },
-        onCancel = { vm.cancelReceipt(it) },
+        onCancel = { receiptVm.cancel(it) },
     )
 
-    ReceiptPrinter(vm.printJobs) {
+    ReceiptPrinter(receiptVm.printJobs) {
         isPrintPending = false
     }
 }
@@ -124,6 +129,7 @@ fun ReceiptsRoute(api: CashierApi, gameName: String? = null, onBack: () -> Unit)
 @Composable
 fun ReceiptsScreen(
     state: ReceiptsViewModel.State,
+    receiptState: ReceiptViewModel.State,
     isPrintPending: Boolean = false,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
@@ -138,9 +144,9 @@ fun ReceiptsScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 title = {
                     Text(stringResource(R.string.bets), fontWeight = FontWeight.SemiBold)
@@ -159,16 +165,16 @@ fun ReceiptsScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.padding(12.dp)
             ) {
-                if (state.receipts.isEmpty() && !state.isLoading)
+                if (state.items.isEmpty() && !state.isLoading)
                     Box() {
                         Text(stringResource(R.string.empty_receipts))
                     }
                 LazyColumn(Modifier.fillMaxSize()) {
-                    items(state.receipts) {
+                    items(state.items) {
                         SwipeableCard(
                             isQrCodeEnabled = isQrCodeEnabled,
                             isLeftAllow = (!isPrintPending && !state.isPrintLoading && !SessionStore.isDisablePrint()) || isQrCodeEnabled,
-                            isRightAllow = !state.isCancelPending && it.status == "not_played" && it.canCancel == "y",
+                            isRightAllow = !receiptState.isCancelPending && it.status == "not_played" && it.canCancel == "y",
                             onLeft = {
                                 if (isQrCodeEnabled) {
                                     qrData = QRCodeUtils.generateData(it.id)

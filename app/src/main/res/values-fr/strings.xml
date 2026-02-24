@@ -129,4 +129,16 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_system">Système</string>
+
+    <string name="start">Début</string>
+    <string name="end">Fin</string>
+    <string name="select_time">Sélectionner l\'heure</string>
+    <string name="select_date">Sélectionner la date</string>
+
+    <string name="show_all">Afficher tout</string>
+    <string name="empty_transactions">Aucune transaction trouvée pour cette période.</string>
+    <string name="transactions">Transactions</string>
+    <string name="total_refill">Total des recharges</string>
+    <string name="total_withdraw">Total des retraits</string>
+    <string name="period">Période</string>
 </resources>

@@ -104,4 +104,8 @@ dependencies {
     implementation(libs.core)
     implementation(libs.androidx.core.splashscreen)
 
+    // Koin
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+
 }

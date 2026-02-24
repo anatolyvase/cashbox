@@ -3,13 +3,16 @@ package com.fichadorada.cashbox.feature.report.screens
 import android.app.Activity
 import android.content.Intent
 import android.print.exportReportPdfAndShare
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,10 +21,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -39,9 +51,13 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,13 +73,18 @@ import com.fichadorada.cashbox.feature.report.ui.DateTimeRangeWheelField
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
+import org.koin.androidx.compose.koinViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun GeneralReportRoute(api: CashierApi, onBack: () -> Unit) {
-    val vm: ReportViewModel = viewModel(factory = ReportViewModel.factory(api))
+fun GeneralReportRoute(onBack: () -> Unit) {
+    val vm: ReportViewModel = koinViewModel()
     val state by vm.state
 
     val context = LocalContext.current
+
     fun navigateToAuth() {
         context.startActivity(Intent(context, AuthActivity::class.java))
         (context as? Activity)?.finish()
@@ -73,6 +94,10 @@ fun GeneralReportRoute(api: CashierApi, onBack: () -> Unit) {
         if (state.isAuthError) {
             navigateToAuth()
         }
+    }
+
+    LaunchedEffect(Unit) {
+        vm.fetch()
     }
 
     GeneralReportScreen(
@@ -85,7 +110,7 @@ fun GeneralReportRoute(api: CashierApi, onBack: () -> Unit) {
                 exportReportPdfAndShare(context, html, context.getString(R.string.general_report))
             }
         },
-        fetch = vm::fetchReport
+        fetch = vm::fetch
     )
     ReceiptPrinter(vm.printJobs, onStarted = {
         vm.setIsPrintPending(false)
@@ -112,6 +137,7 @@ fun GeneralReportScreen(
             )
         },
         snackbarHost = { SnackbarHost(remember { SnackbarHostState() }) },
+        containerColor = MaterialTheme.colorScheme.background
     ) { inner ->
         LazyColumn(
             modifier = Modifier.padding(inner),
@@ -130,7 +156,7 @@ fun GeneralReportScreen(
                 )
             }
             item {
-                Box(Modifier.padding(horizontal = 12.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp)) {
                     SectionTitle(stringResource(R.string.statistics))
                 }
             }
@@ -141,25 +167,33 @@ fun GeneralReportScreen(
                         KpiItem(
                             stringResource(R.string.total_income),
                             state.report.sumInAll,
+                            icon = Icons.Filled.TrendingUp,
                             accent = true
                         ),
-                        KpiItem(stringResource(R.string.total_paid), state.report.sumOutAll),
                         KpiItem(
-                            stringResource(R.string.pending_payment),
-                            state.report.sumPayoutAllPend
-                        ),
-                        KpiItem(
-                            stringResource(R.string.gross_total),
-                            state.report.sumInAll - state.report.sumOutAll
+                            stringResource(R.string.total_paid),
+                            state.report.sumOutAll,
+                            icon = Icons.Filled.Payments
                         ),
                         KpiItem(
                             stringResource(R.string.net_total),
-                            state.report.sumInAll - (state.report.sumOutAll + state.report.sumPayoutAllPend)
+                            state.report.sumInAll - (state.report.sumOutAll + state.report.sumPayoutAllPend),
+                            icon = Icons.Filled.AccountBalance
+                        ),
+                        KpiItem(
+                            stringResource(R.string.gross_total),
+                            state.report.sumInAll - state.report.sumOutAll,
+                            icon = Icons.Filled.BarChart
+                        ),
+                        KpiItem(
+                            stringResource(R.string.pending_payment),
+                            state.report.sumPayoutAllPend,
+                            icon = Icons.Filled.HourglassEmpty
                         ),
                     )
                 )
             }
-            item { Spacer(Modifier.height(64.dp)) }
+            item { Spacer(Modifier.height(32.dp)) }
         }
     }
 }
@@ -173,7 +207,7 @@ private fun GeneralReportTopBar(onBack: () -> Unit) {
                 IconButton(onClick = onBack) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         contentDescription = null,
                     )
                 }
@@ -185,8 +219,8 @@ private fun GeneralReportTopBar(onBack: () -> Unit) {
                 )
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface
             )
         )
         HorizontalDivider(
@@ -202,30 +236,96 @@ private fun FilterCard(
     range: DateTimeRangeMs,
     onRangeChange: (DateTimeRangeMs) -> Unit,
 ) {
+    var isExpanded by remember { mutableStateOf(false) }
+    val rotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        label = "rotation"
+    )
+
+    val sdf = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()) }
+    val rangeSummary = remember(range) {
+        if (range.startMs != null && range.endMs != null) {
+            "${sdf.format(Date(range.startMs))} — ${sdf.format(Date(range.endMs))}"
+        } else {
+            ""
+        }
+    }
+
     Surface(
         shadowElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DateTimeRangeWheelField(
-                isDisabled = isDisabled,
-                label = stringResource(R.string.select_period),
-                value = range,
-                onValueChange = onRangeChange
-            )
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { isExpanded = !isExpanded }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    Icons.Default.CalendarToday,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.select_period),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (!isExpanded && rangeSummary.isNotEmpty()) {
+                        Text(
+                            rangeSummary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Icon(
+                    Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.rotate(rotation)
+                )
+            }
+
+            AnimatedVisibility(visible = isExpanded) {
+                Column(
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    DateTimeRangeWheelField(
+                        isDisabled = isDisabled,
+                        value = range,
+                        locale = Locale.getDefault(),
+                        onValueChange = {
+                            onRangeChange(it)
+                            isExpanded = false
+                        }
+                    )
+                }
+            }
         }
     }
 }
 
-data class KpiItem(val title: String, val value: Double, val accent: Boolean = false)
+data class KpiItem(
+    val title: String,
+    val value: Double,
+    val icon: ImageVector,
+    val accent: Boolean = false
+)
 
 @Composable
 private fun KpiGrid(isLoading: Boolean, items: List<KpiItem>) {
     Column(
-        Modifier.padding(horizontal = 12.dp),
+        Modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items.chunked(1).forEach { row ->
+        items.chunked(2).forEach { row ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -234,12 +334,12 @@ private fun KpiGrid(isLoading: Boolean, items: List<KpiItem>) {
                     KpiCard(
                         title = item.title,
                         value = item.value,
+                        icon = item.icon,
                         isLoading = isLoading,
                         accent = item.accent,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.weight(1f)
                     )
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -249,42 +349,81 @@ private fun KpiGrid(isLoading: Boolean, items: List<KpiItem>) {
 private fun KpiCard(
     title: String,
     value: Double,
+    icon: ImageVector,
     isLoading: Boolean,
     accent: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val bg =
-        if (accent) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-    val fg = if (value < 0.0) MaterialTheme.colorScheme.error else
-        if (accent) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val containerColor = if (accent) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
 
-    Surface(
-        modifier = modifier.defaultMinSize(minHeight = 84.dp),
+    val contentColor = if (accent) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+    val valueColor = if (value < 0 && !isLoading) {
+        MaterialTheme.colorScheme.error
+    } else if (accent) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+
+    Card(
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        tonalElevation = if (accent) 2.dp else 1.dp,
-        shadowElevation = if (accent) 0.dp else 1.dp,
-        color = bg
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColor
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(title, color = fg.copy(alpha = 0.9f), style = MaterialTheme.typography.labelLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor.copy(alpha = 0.7f)
+                )
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = if (accent) valueColor.copy(alpha = 0.7f) else contentColor
+                )
+            }
+
             if (isLoading) {
                 Box(
                     modifier = Modifier
-                        .height(24.dp)
+                        .height(28.dp)
                         .fillMaxWidth(0.6f)
-                        .background(fg.copy(alpha = 0.15f), shape = MaterialTheme.shapes.small)
+                        .background(
+                            color = contentColor.copy(alpha = 0.1f),
+                            shape = MaterialTheme.shapes.extraSmall
+                        )
                 )
             } else {
                 Text(
-                    MoneyFormatter.formatCurrencyFull(value),
-                    color = fg,
+                    text = MoneyFormatter.formatCurrencyFull(value),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold,
+                    color = valueColor
                 )
             }
         }
@@ -293,7 +432,12 @@ private fun KpiCard(
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onBackground
+    )
 }
 
 @Composable
@@ -303,39 +447,46 @@ private fun BottomActionsBar(
     onPrint: () -> Unit,
     onShare: () -> Unit,
 ) {
-    BottomAppBar(containerColor = MaterialTheme.colorScheme.surface) {
+    BottomAppBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             FilledTonalButton(
                 onClick = onShare,
                 enabled = !isLoading,
+                contentPadding = PaddingValues(horizontal = 4.dp),
                 shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .weight(1f)
+                modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Filled.Share, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.share))
             }
             Button(
                 onClick = onPrint,
                 enabled = !isLoading && !isPrintPending,
                 shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .weight(1f)
+                modifier = Modifier.weight(1f)
             ) {
                 if (isPrintPending) {
                     CircularProgressIndicator(
-                        Modifier.size(16.dp),
-                        strokeWidth = 2.dp
+                        Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
-
-                } else Icon(Icons.Filled.Print, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
+                } else {
+                    Icon(
+                        Icons.Filled.Print,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.print))
             }
         }
@@ -346,7 +497,9 @@ private fun BottomActionsBar(
 @Composable
 private fun GeneralReportScreenPreview() {
     CashboxTheme {
-        GeneralReportScreen(onBack = {}, state = ReportViewModel.State(), fetch = { _ -> })
+        GeneralReportScreen(
+            onBack = {},
+            state = ReportViewModel.State(isLoading = false),
+            fetch = { _ -> })
     }
 }
-

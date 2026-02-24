@@ -1,17 +1,15 @@
 package com.fichadorada.cashbox.feature.betting.presentation
 
-import RaceOddsResponse
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.ReceiptApi
 import com.fichadorada.cashbox.http.serialization.BillInfo
 import com.fichadorada.cashbox.utils.SessionStore
-import com.fichadorada.cashbox.utils.currentHour
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -33,15 +31,14 @@ data class BetWithValue(
     val mode: BetMode
 )
 
-class BetViewModel(private val api: CashierApi) : ViewModel() {
+class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierApi) : ViewModel() {
     private val _printJobs = MutableSharedFlow<String>()
     val printJobs = _printJobs.asSharedFlow()
-
     private val style = """        
             <style>
                 @page {
-                    size: auto; 
-                    margin: 0; 
+                    size: auto; /* auto is the initial value */
+                    margin: 0mm; /* this affects the margin in the printer settings */
                     padding: 0;
                 }
             </style>
@@ -50,7 +47,6 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
     data class State(
         val isLoading: Boolean = true,
         val info: BillInfo = BillInfo(minValue = 0.5, maxValue = 0.5),
-        val odds: RaceOddsResponse? = null,
         val qrData: QRCodeUtils.Data? = null,
         val isClosed: Boolean = false,
         val selected: List<BetWithValue> = emptyList(),
@@ -355,7 +351,7 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         _state.value = state.value.copy(isLoading = true, error = null)
         viewModelScope.launch {
             try {
-                val info = api.fetchBillInfo()
+                val info = cashierApi.fetchBillInfo()
                 _state.value =
                     State(isLoading = false, info = info, error = null, amount = info.minValue)
             } catch (e: ClientRequestException) {
@@ -386,62 +382,25 @@ class BetViewModel(private val api: CashierApi) : ViewModel() {
         )
     }
 
-    fun fetchRaceBets(eventId: String) {
-        viewModelScope.launch {
-            val odds = api.fetchRaceBets(eventId)
-
-            val updatedBets = state.value.selected.map { bet ->
-                val newMultiplier = when (val parsed = parseBetLabel(bet.label)) {
-                    is ParsedBet.Win -> odds.getWinOdd(parsed.p1)
-                    is ParsedBet.Exacta -> odds.getExactaOdd(parsed.p1, parsed.p2)
-                    is ParsedBet.Trifecta -> odds.getTrifectaOdd(parsed.p1, parsed.p2, parsed.p3)
-                    null -> null
-                } ?: 1.0
-
-                bet.copy(multiplier = newMultiplier)
-            }
-
-            _state.value = _state.value.copy(
-                odds = odds,
-                selected = updatedBets
-            )
-        }
-    }
-
-    companion object {
-        fun factory(api: CashierApi): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return BetViewModel(api) as T
-                }
-            }
-    }
-}
-
-private sealed class ParsedBet {
-    data class Win(val p1: Int) : ParsedBet()
-    data class Exacta(val p1: Int, val p2: Int) : ParsedBet()
-    data class Trifecta(val p1: Int, val p2: Int, val p3: Int) : ParsedBet()
-}
-
-private fun parseBetLabel(label: String): ParsedBet? {
-    val parts = label.split('_')
-    return when (parts.firstOrNull()) {
-        "win" -> parts.getOrNull(1)?.toIntOrNull()?.let { ParsedBet.Win(it) }
-        "exacta" -> {
-            val p1 = parts.getOrNull(1)?.toIntOrNull()
-            val p2 = parts.getOrNull(2)?.toIntOrNull()
-            if (p1 != null && p2 != null) ParsedBet.Exacta(p1, p2) else null
-        }
-
-        "trifecta" -> {
-            val p1 = parts.getOrNull(1)?.toIntOrNull()
-            val p2 = parts.getOrNull(2)?.toIntOrNull()
-            val p3 = parts.getOrNull(3)?.toIntOrNull()
-            if (p1 != null && p2 != null && p3 != null) ParsedBet.Trifecta(p1, p2, p3) else null
-        }
-
-        else -> null
-    }
+//    fun fetchRaceBets(eventId: String) {
+//        viewModelScope.launch {
+//            val odds = api.fetchRaceBets(eventId)
+//
+//            val updatedBets = state.value.selected.map { bet ->
+//                val newMultiplier = when (val parsed = parseBetLabel(bet.label)) {
+//                    is ParsedBet.Win -> odds.getWinOdd(parsed.p1)
+//                    is ParsedBet.Exacta -> odds.getExactaOdd(parsed.p1, parsed.p2)
+//                    is ParsedBet.Trifecta -> odds.getTrifectaOdd(parsed.p1, parsed.p2, parsed.p3)
+//                    null -> null
+//                } ?: 1.0
+//
+//                bet.copy(multiplier = newMultiplier)
+//            }
+//
+//            _state.value = _state.value.copy(
+//                odds = odds,
+//                selected = updatedBets
+//            )
+//        }
+//    }
 }

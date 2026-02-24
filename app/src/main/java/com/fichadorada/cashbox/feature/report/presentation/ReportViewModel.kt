@@ -38,11 +38,7 @@ class ReportViewModel(val api: CashierApi) : ViewModel() {
     var state = androidx.compose.runtime.mutableStateOf(State())
         private set
 
-    init {
-        refresh()
-    }
-
-    fun fetchReport(range: DateTimeRangeMs) {
+    fun fetch(range: DateTimeRangeMs = defaultTodayRange()) {
         state.value = state.value.copy(isLoading = true, error = null)
         val startMs = range.startMs ?: return
         val endMs = range.endMs ?: return
@@ -84,7 +80,7 @@ class ReportViewModel(val api: CashierApi) : ViewModel() {
     }
 
     fun refresh() {
-        fetchReport(state.value.dateRange)
+        fetch(state.value.dateRange)
     }
 
     fun print(context: Context) {
@@ -269,16 +265,6 @@ class ReportViewModel(val api: CashierApi) : ViewModel() {
               </body>
             </html>
             """.trim()
-    }
-
-    companion object {
-        fun factory(api: CashierApi): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return ReportViewModel(api) as T
-                }
-            }
     }
 }
 

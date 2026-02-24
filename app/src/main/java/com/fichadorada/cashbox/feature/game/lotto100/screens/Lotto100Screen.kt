@@ -62,10 +62,10 @@ import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
 import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun Lotto100Screen(
-    api: CashierApi,
     gameId: Int,
     alias: String = "lotto100_",
     multiplier: Int = 80,
@@ -74,8 +74,8 @@ fun Lotto100Screen(
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
 ) {
-    val vm: BetViewModel = viewModel(factory = BetViewModel.factory(api))
-    val gameVm: GameViewModel = viewModel(factory = GameViewModel.factory(api))
+    val vm: BetViewModel = koinViewModel()
+    val gameVm: GameViewModel = koinViewModel()
     val gameState = gameVm.state.value
 
     val betState = vm.state.collectAsStateWithLifecycle()

@@ -92,6 +92,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun BarcodeScannerView(
     onScanned: (String) -> Unit,
+    enableManual: Boolean = false,
     onClose: () -> Unit,
     formats: IntArray = intArrayOf(
         Barcode.FORMAT_EAN_13,
@@ -200,60 +201,62 @@ fun BarcodeScannerView(
             )
         }
 
-        Column(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(12.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Surface(
-                tonalElevation = 3.dp,
-                shape = MaterialTheme.shapes.extraLarge
+        if (enableManual) {
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    tonalElevation = 3.dp,
+                    shape = MaterialTheme.shapes.extraLarge
                 ) {
-
-                    OutlinedTextField(
-                        value = manual,
-                        onValueChange = {
-                            manual = it.filter { c -> c.isDigit() }
-                            manualMode = manual.isNotEmpty()
-                        },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        placeholder = { Text("Enter receipt id") },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                if (manual.isNotBlank()) {
-                                    keyboard?.hide()
-                                    focusManager.clearFocus()
-                                    onScanned(manual)
-                                }
-                            }
-                        ),
-                        shape = MaterialTheme.shapes.large
-                    )
-
-                    Spacer(Modifier.width(6.dp))
-
-                    FilledTonalButton(
-                        enabled = manual.isNotBlank(),
-                        onClick = {
-                            keyboard?.hide()
-                            focusManager.clearFocus()
-                            onScanned(manual)
-                        }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Ok")
+
+                        OutlinedTextField(
+                            value = manual,
+                            onValueChange = {
+                                manual = it.filter { c -> c.isDigit() }
+                                manualMode = manual.isNotEmpty()
+                            },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            placeholder = { Text("Enter receipt id") },
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (manual.isNotBlank()) {
+                                        keyboard?.hide()
+                                        focusManager.clearFocus()
+                                        onScanned(manual)
+                                    }
+                                }
+                            ),
+                            shape = MaterialTheme.shapes.large
+                        )
+
+                        Spacer(Modifier.width(6.dp))
+
+                        FilledTonalButton(
+                            enabled = manual.isNotBlank(),
+                            onClick = {
+                                keyboard?.hide()
+                                focusManager.clearFocus()
+                                onScanned(manual)
+                            }
+                        ) {
+                            Text("Ok")
+                        }
                     }
                 }
             }

@@ -1,65 +1,61 @@
 package com.fichadorada.cashbox.feature.games.presentation
 
-import android.util.Log
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.GameApi
 import com.fichadorada.cashbox.http.serialization.Game
 import io.ktor.client.plugins.ClientRequestException
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class GamesViewModel(
-    private val api: CashierApi,
+    private val api: GameApi,
     private val pinnedStore: PinnedGamesStore
 ) : ViewModel() {
 
     data class State(
         val isLoading: Boolean = true,
         val items: List<Game> = emptyList(),
-        val pinnedIds: Set<Int> = emptySet(),
+        val pinned: Set<String> = emptySet(),
         val error: String? = null,
         val isAuthError: Boolean = false
     )
 
-    var state = androidx.compose.runtime.mutableStateOf(State())
+    var state = mutableStateOf(State())
         private set
 
     init {
         viewModelScope.launch {
-            pinnedStore.pinnedIdsFlow.collectLatest { pinned ->
-                Log.d("PINNED", pinned.toString())
-                state.value = state.value.copy(
-                    pinnedIds = pinned,
-                    items = applyPinnedSort(state.value.items, pinned)
-                )
-            }
+            state.value = state.value.copy(
+                pinned = pinnedStore.get(),
+            )
+            refresh()
         }
-        refresh()
     }
 
-    private fun applyPinnedSort(items: List<Game>, pinned: Set<Int>): List<Game> {
+    private fun applyPinnedSort(items: List<Game>, pinned: Set<String>): List<Game> {
         if (items.isEmpty()) return items
         return items.sortedWith(
-            compareByDescending<Game> { it.id in pinned }
+            compareByDescending<Game> { it.id.toString() in pinned }
                 .thenBy { it.displayName.lowercase() }
         )
     }
 
-    fun togglePinned(gameId: Int) {
+    fun togglePin(id: String) {
         viewModelScope.launch {
-            val current = state.value.pinnedIds
-            val next = if (gameId in current) current - gameId else current + gameId
-
+            val pinned = state.value.pinned.toMutableList()
+            if (pinned.contains(id)) {
+                pinned.remove(id)
+            } else {
+                pinned.add(id)
+            }
+            pinnedStore.save(pinned)
             state.value = state.value.copy(
-                pinnedIds = next,
-                items = applyPinnedSort(state.value.items, next)
+                pinned = pinned.toSet(),
+                items = applyPinnedSort(state.value.items, pinned.toSet())
             )
-
-            pinnedStore.setPinnedIds(next)
         }
     }
 
@@ -67,22 +63,20 @@ class GamesViewModel(
         state.value = state.value.copy(isLoading = true, error = null)
         viewModelScope.launch {
             try {
-                val games = api.fetchGames()
-                Log.d("GAMES", games.toString())
+                val response = api.fetchGames()
 
                 val availableGames =
-                    games.filter {
+                    response.filter {
                         val isAvailable =
                             it.gameType in com.fichadorada.cashbox.config.Configuration.availableGameTypes
                         val isExtraAvailable = it.betAliasCode?.contains("animalitos") ?: false
                         isAvailable || isExtraAvailable
                     }
 
-                val pinned = state.value.pinnedIds
                 state.value = State(
                     isLoading = false,
-                    items = applyPinnedSort(availableGames, pinned),
-                    pinnedIds = pinned,
+                    items = applyPinnedSort(availableGames, pinnedStore.get()),
+                    pinned = pinnedStore.get(),
                     error = null
                 )
             } catch (e: ClientRequestException) {
@@ -98,19 +92,10 @@ class GamesViewModel(
                 state.value = state.value.copy(
                     isLoading = false,
                     items = emptyList(),
+                    pinned = pinnedStore.get(),
                     error = t.message ?: "Unknown error"
                 )
             }
         }
-    }
-
-    companion object {
-        fun factory(api: CashierApi, pinnedStore: PinnedGamesStore): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GamesViewModel(api, pinnedStore) as T
-                }
-            }
     }
 }
