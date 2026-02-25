@@ -118,13 +118,11 @@ class ReceiptViewModel(
 
                 if (SessionStore.isGenerateQR()) {
                     onQrShow(copyId)
-                    return@launch
-                }
-
-                if (!SessionStore.isDisablePrint()) {
+                } else if (!SessionStore.isDisablePrint()) {
                     val print = api.fetchReceiptPrint(copyId)
                     _printJobs.emit(style + print)
                 }
+
                 fetch(copyId)
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
@@ -187,15 +185,5 @@ class ReceiptViewModel(
                 state.value = state.value.copy(isCancelPending = false)
             }
         }
-    }
-
-    companion object {
-        fun factory(cashierApi: CashierApi): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return ReceiptViewModel(ReceiptApi(cashierApi.base)) as T
-                }
-            }
     }
 }

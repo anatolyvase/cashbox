@@ -141,4 +141,5 @@
     <string name="total_refill">Общая сумма пополнений</string>
     <string name="total_withdraw">Общая сумма снятий</string>
     <string name="period">Период</string>
+    <string name="tables">Столы</string>
 </resources>

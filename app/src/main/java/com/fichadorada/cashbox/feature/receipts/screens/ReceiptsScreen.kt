@@ -79,6 +79,8 @@ import com.fichadorada.cashbox.ui.statusUi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import com.fichadorada.cashbox.utils.SessionStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.roundToInt
@@ -86,7 +88,6 @@ import kotlin.math.roundToInt
 @SuppressLint("MissingPermission")
 @Composable
 fun ReceiptsRoute(gameName: String? = null, onBack: () -> Unit) {
-    var isPrintPending by remember { mutableStateOf(false) }
     val vm: ReceiptsViewModel = koinViewModel()
     val receiptVm: ReceiptViewModel = koinViewModel()
 
@@ -110,19 +111,14 @@ fun ReceiptsRoute(gameName: String? = null, onBack: () -> Unit) {
     ReceiptsScreen(
         state = state,
         receiptState = receiptState,
-        isPrintPending = isPrintPending,
         onBack = onBack,
         onRefresh = { vm.fetch(gameName) },
+        printJobs = receiptVm.printJobs,
         onPrint = {
-            isPrintPending = true
             receiptVm.fetchPrint(it)
         },
         onCancel = { receiptVm.cancel(it) },
     )
-
-    ReceiptPrinter(receiptVm.printJobs) {
-        isPrintPending = false
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,12 +126,14 @@ fun ReceiptsRoute(gameName: String? = null, onBack: () -> Unit) {
 fun ReceiptsScreen(
     state: ReceiptsViewModel.State,
     receiptState: ReceiptViewModel.State,
-    isPrintPending: Boolean = false,
+    printJobs: SharedFlow<String>,
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onPrint: (id: String) -> Unit,
     onCancel: (id: String) -> Unit
 ) {
+    var isPrintPending by remember { mutableStateOf(false) }
+
     var selected by remember { mutableStateOf<String?>(null) }
     var qrData by remember { mutableStateOf<QRCodeUtils.Data?>(null) }
     val isQrCodeEnabled = SessionStore.isGenerateQR()
@@ -178,7 +176,10 @@ fun ReceiptsScreen(
                             onLeft = {
                                 if (isQrCodeEnabled) {
                                     qrData = QRCodeUtils.generateData(it.id)
-                                } else onPrint(it.id)
+                                } else {
+                                    isPrintPending = true
+                                    onPrint(it.id)
+                                }
                             },
                             onRight = { onCancel(it.id) }
                         ) {
@@ -200,23 +201,28 @@ fun ReceiptsScreen(
         }
     }
 
-    val view = LocalView.current
-    val activity = (view.context as Activity)
-
-    ScannedReceipt(id = selected, onDismissRequest = {
-        selected = null
-    }
-    )
-
-    QrReceiptDialog(
-        visible = qrData != null,
-        title = stringResource(R.string.receipt),
-        subtitle = "# " + (qrData?.id ?: ""),
-        payload = qrData?.link ?: "",
-        onDismiss = {
-            qrData = null
+    ScannedReceipt(
+        id = selected,
+        onDismissRequest = {
+            selected = null
         }
     )
+
+    if (selected == null) {
+        ReceiptPrinter(printJobs) {
+            isPrintPending = false
+        }
+
+        QrReceiptDialog(
+            visible = qrData != null,
+            title = stringResource(R.string.receipt),
+            subtitle = "# " + (qrData?.id ?: ""),
+            payload = qrData?.link ?: "",
+            onDismiss = {
+                qrData = null
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true, device = NEXUS_5)

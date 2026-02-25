@@ -216,7 +216,7 @@ fun HomeScreen(
                         Spacer(Modifier.weight(1f))
                         HomeScreenButton(
                             Icons.Filled.Window,
-                            "Tables",
+                            stringResource(R.string.tables),
                             onClick = onTablesClick
                         )
                         Spacer(Modifier.weight(1f))

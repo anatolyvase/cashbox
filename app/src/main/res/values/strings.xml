@@ -141,4 +141,6 @@
     <string name="total_refill">Total Refill</string>
     <string name="total_withdraw">Total Withdraw</string>
     <string name="period">Period</string>
+
+    <string name="tables">Tables</string>
 </resources>

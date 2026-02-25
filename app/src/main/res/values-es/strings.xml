@@ -141,4 +141,5 @@
     <string name="total_refill">Total de recargas</string>
     <string name="total_withdraw">Total de retiros</string>
     <string name="period">Período</string>
+    <string name="tables">Mesas</string>
 </resources>

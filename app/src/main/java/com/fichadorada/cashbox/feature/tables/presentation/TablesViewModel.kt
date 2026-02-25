@@ -2,18 +2,16 @@ package com.fichadorada.cashbox.feature.tables.presentation
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.fichadorada.cashbox.feature.tables.data.TablesApi
+import com.fichadorada.cashbox.feature.tables.domain.repository.TablesRepository
 import com.fichadorada.cashbox.feature.tables.models.BoxHistory
 import com.fichadorada.cashbox.feature.tables.models.Table
-import com.fichadorada.cashbox.feature.tables.models.toDomain
 import com.fichadorada.cashbox.http.api.CashierApi
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.launch
 
 class TablesViewModel(
-    private val tablesApi: TablesApi,
+    private val repository: TablesRepository,
     private val cashierApi: CashierApi
 ) : ViewModel() {
 
@@ -38,12 +36,9 @@ class TablesViewModel(
         state.value = state.value.copy(isLoading = true, error = null)
         viewModelScope.launch {
             try {
-                val response = tablesApi.fetchTables()
-
-                Log.d("TablesViewModel", "Tables: $response")
+                val tables = repository.getTables()
                 val info = cashierApi.fetchBillInfo()
 
-                val tables = response.toDomain()
                 state.value = State(
                     isLoading = false,
                     items = tables,
@@ -73,8 +68,8 @@ class TablesViewModel(
         viewModelScope.launch {
             state.value = state.value.copy(isPending = true)
             try {
-                val history = tablesApi.fetchBoxHistory(id, cnt)
-                state.value = state.value.copy(boxHistory = history.toDomain())
+                val history = repository.getBoxHistory(id, cnt)
+                state.value = state.value.copy(boxHistory = history)
             } catch (t: Throwable) {
                 Log.e("TablesViewModel", "Error fetching history", t)
             } finally {
@@ -87,7 +82,7 @@ class TablesViewModel(
         viewModelScope.launch {
             state.value = state.value.copy(isPending = true)
             try {
-                tablesApi.refillBox(id, amount)
+                repository.refillBox(id, amount)
                 refresh()
             } catch (e: Throwable) {
                 Log.e("TablesViewModel", "Error top up", e)
@@ -101,7 +96,7 @@ class TablesViewModel(
         viewModelScope.launch {
             state.value = state.value.copy(isPending = true)
             try {
-                tablesApi.lockBox(id)
+                repository.lockBox(id)
                 refresh()
             } catch (e: Throwable) {
                 Log.e("TablesViewModel", "Error locking box", e)
@@ -115,7 +110,7 @@ class TablesViewModel(
         viewModelScope.launch {
             state.value = state.value.copy(isPending = true)
             try {
-                tablesApi.unlockBox(id)
+                repository.unlockBox(id)
                 refresh()
             } catch (e: Throwable) {
                 Log.e("TablesViewModel", "Error unlocking box", e)

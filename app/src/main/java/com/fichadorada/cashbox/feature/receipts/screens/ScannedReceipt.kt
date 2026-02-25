@@ -125,7 +125,7 @@ fun ScannedReceipt(id: String? = null, onDismissRequest: () -> Unit = {}) {
                         vm.makeCopy(id) {
                             qrData = QRCodeUtils.generateData(it)
                         }
-                        if (!SessionStore.isDisablePrint()) {
+                        if (!SessionStore.isDisablePrint() && !SessionStore.isGenerateQR()) {
                             isCopyPrintPending = true
                         }
                     },
@@ -177,7 +177,8 @@ private fun Content(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = padding, vertical = 12.dp)
         ) {
             Row(
