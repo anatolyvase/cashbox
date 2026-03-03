@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.tables.models.BoxHistory
 import com.fichadorada.cashbox.feature.tables.models.BoxState
@@ -53,6 +53,7 @@ fun TablesRoute(onBack: () -> Unit) {
         onRefresh = vm::refresh,
         onLock = vm::lock,
         onUnlock = vm::unlock,
+        onWithdraw = vm::withdraw,
         onHistoryFetch = vm::history,
         onTopUp = vm::refill
     )
@@ -66,12 +67,13 @@ fun TablesScreen(
     onRefresh: () -> Unit = {},
     onHistoryFetch: (id: Int, cnt: Int) -> Unit = { _, _ -> },
     onTopUp: (id: Int, amount: String) -> Unit = { _, _ -> },
+    onWithdraw: (id: Int, amount: String) -> Unit = { _, _ -> },
     onLock: (id: String) -> Unit = {},
     onUnlock: (id: String) -> Unit = {}
 ) {
     var topUpTarget by remember { mutableStateOf<TopUpTarget?>(null) }
     var blockTarget by remember { mutableStateOf<BlockTarget?>(null) }
-    var historyTarget by remember { mutableStateOf<Int?>(null) }
+    var historyTarget by remember { mutableStateOf<HistoryTarget?>(null) }
 
     Scaffold(
         topBar = {
@@ -87,7 +89,7 @@ fun TablesScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
+                        Icon(Lucide.ArrowLeft, contentDescription = null)
                     }
                 },
             )
@@ -108,9 +110,11 @@ fun TablesScreen(
                     items(state.items) {
                         TableCard(
                             table = it,
+                            onPayout = { box -> onWithdraw(box.id, box.payout) },
                             onTopUp = { box -> topUpTarget = TopUpTarget(box, it.name) },
-                            onHistory = { box -> historyTarget = box.id },
-                            onBlock = { box -> blockTarget = BlockTarget(box, it.name) }
+                            onHistory = { box -> historyTarget = HistoryTarget(box.id, box.num) },
+                            onBlock = { box -> blockTarget = BlockTarget(box, it.name) },
+                            onUnlockStat = { box -> onUnlock(box.id.toString()) }
                         )
                     }
                 }
@@ -144,7 +148,7 @@ fun TablesScreen(
         }
 
         BoxHistoryModal(
-            id = historyTarget,
+            target = historyTarget,
             data = state.boxHistory,
             isLoading = state.isPending,
             onClose = { historyTarget = null },

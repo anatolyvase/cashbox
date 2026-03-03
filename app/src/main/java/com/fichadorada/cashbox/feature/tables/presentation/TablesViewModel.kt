@@ -92,6 +92,20 @@ class TablesViewModel(
         }
     }
 
+    fun withdraw(id: Int, amount: String) {
+        viewModelScope.launch {
+            state.value = state.value.copy(isPending = true)
+            try {
+                repository.withdrawBox(id, amount)
+                refresh()
+            } catch (e: Throwable) {
+                Log.e("TablesViewModel", "Error top up", e)
+            } finally {
+                state.value = state.value.copy(isPending = false)
+            }
+        }
+    }
+
     fun lock(id: String) {
         viewModelScope.launch {
             state.value = state.value.copy(isPending = true)
@@ -111,6 +125,20 @@ class TablesViewModel(
             state.value = state.value.copy(isPending = true)
             try {
                 repository.unlockBox(id)
+                refresh()
+            } catch (e: Throwable) {
+                Log.e("TablesViewModel", "Error unlocking box", e)
+            } finally {
+                state.value = state.value.copy(isPending = false)
+            }
+        }
+    }
+
+    fun unlockBoxStat(id: String) = viewModelScope.launch {
+        viewModelScope.launch {
+            state.value = state.value.copy(isPending = true)
+            try {
+                repository.unlockBoxStat(id)
                 refresh()
             } catch (e: Throwable) {
                 Log.e("TablesViewModel", "Error unlocking box", e)

@@ -63,6 +63,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Search
+import com.composables.icons.lucide.Trash2
+import com.composables.icons.lucide.X
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
 import com.fichadorada.cashbox.feature.events.ui.EventCard
@@ -171,7 +176,7 @@ fun LastEventsScreen(
                                 Row {
                                     if (query.isNotEmpty()) {
                                         IconButton(onClick = { query = "" }) {
-                                            Icon(Icons.Outlined.Delete, contentDescription = null)
+                                            Icon(Lucide.Trash2, contentDescription = null)
                                         }
                                     }
                                     IconButton(onClick = {
@@ -180,7 +185,7 @@ fun LastEventsScreen(
                                         onRefresh()
                                         kb?.hide()
                                     }) {
-                                        Icon(Icons.Outlined.Close, contentDescription = null)
+                                        Icon(Lucide.X, contentDescription = null)
                                     }
                                 }
                             },
@@ -202,13 +207,13 @@ fun LastEventsScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
+                        Icon(Lucide.ArrowLeft, contentDescription = null)
                     }
                 },
                 actions = {
                     if (!isSearching) {
                         IconButton(onClick = { isSearching = true }) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search")
+                            Icon(Lucide.Search, contentDescription = "Search")
                         }
                     }
                 }

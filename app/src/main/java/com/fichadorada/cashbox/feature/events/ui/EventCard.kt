@@ -36,6 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Calendar
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.screens.EventSkin
 import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
@@ -95,7 +97,7 @@ private fun EventCardMeta(id: String, date: String) {
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = Icons.Default.CalendarToday,
+                imageVector = Lucide.Calendar,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(14.dp)

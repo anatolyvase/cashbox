@@ -1,11 +1,7 @@
-package com.fichadorada.cashbox.feature.games.ui
+package com.fichadorada.cashbox.feature.games.screens
 
 import android.app.Activity
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,76 +13,53 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composables.icons.lucide.Album
+import com.composables.icons.lucide.Book
+import com.composables.icons.lucide.LogOut
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Receipt
+import com.composables.icons.lucide.ScanQrCode
+import com.composables.icons.lucide.Settings
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.games.presentation.GamesViewModel
-import com.fichadorada.cashbox.feature.games.presentation.PinnedGamesStore
 import com.fichadorada.cashbox.feature.games.presentation.UserViewModel
-import com.fichadorada.cashbox.feature.print.presentation.PrinterPrefs
+import com.fichadorada.cashbox.feature.games.ui.BarcodeScannerView
+import com.fichadorada.cashbox.feature.games.ui.GameListItem
+import com.fichadorada.cashbox.feature.games.ui.Hero
+import com.fichadorada.cashbox.feature.games.ui.HomeScreenButton
 import com.fichadorada.cashbox.feature.receipts.screens.ScannedReceipt
-import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.ui.LargeCenterAction
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
-import com.fichadorada.cashbox.utils.MoneyFormatter
-import com.fichadorada.cashbox.utils.currentHour
-import com.fichadorada.cashbox.utils.greetingResForHour
-import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
-import java.util.Locale
 
 @Composable
 fun HomeRoute(
@@ -168,7 +141,7 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
             LargeCenterAction(
-                icon = Icons.Filled.QrCodeScanner,
+                icon = Lucide.ScanQrCode,
                 onClick = { showScanner = true })
         },
         topBar = { HomeTopBar(onExit = onExit, onSettings = onSettingsClick) }
@@ -203,19 +176,19 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         HomeScreenButton(
-                            Icons.Filled.Book,
+                            Lucide.Album,
                             stringResource(R.string.general_report),
                             onClick = onReportClick
                         )
                         Spacer(Modifier.weight(1f))
                         HomeScreenButton(
-                            Icons.Filled.Receipt,
+                            Lucide.Receipt,
                             stringResource(R.string.bets),
                             onClick = onReceiptsClick
                         )
                         Spacer(Modifier.weight(1f))
                         HomeScreenButton(
-                            Icons.Filled.Window,
+                            painterResource(R.drawable.game_roulette_pro),
                             stringResource(R.string.tables),
                             onClick = onTablesClick
                         )
@@ -309,51 +282,22 @@ private fun HomeTopBar(
             actions = {
                 IconButton(onClick = onSettings) {
                     Icon(
-                        imageVector = Icons.Default.Settings,
+                        imageVector = Lucide.Settings,
                         contentDescription = stringResource(R.string.settings)
                     )
                 }
 
                 IconButton(
                     onClick = onExit, colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        contentColor = MaterialTheme.colorScheme.error,
                     )
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        imageVector = Lucide.LogOut,
                         contentDescription = null
                     )
                 }
             }
-        )
-    }
-}
-
-@Composable
-fun HomeScreenButton(icon: ImageVector, label: String, onClick: () -> Unit = {}) {
-    Column(
-        modifier = Modifier.width(72.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        FilledTonalButton(
-            onClick = onClick,
-            modifier = Modifier.size(64.dp),
-            contentPadding = PaddingValues(0.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 2.dp)
-        ) {
-            Icon(icon, null, modifier = Modifier.size(28.dp))
-        }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

@@ -60,8 +60,8 @@ private val CashboxDarkColorScheme = darkColorScheme(
     // === BRAND / PRIMARY ===
     primary = Color(0xFF1447e6),
     onPrimary = Color(0xFFFAFAFA),
-    primaryContainer = Color(0xFF1A2E7A),
-    onPrimaryContainer = Color(0xFFDDE1FF),
+    primaryContainer = Color(0xFF111C45),
+    onPrimaryContainer = Color(0xFFDDE4FF),
 
     // === ACCENT ===
     secondary = Color(0xFF27272A),

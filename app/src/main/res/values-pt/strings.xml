@@ -142,4 +142,27 @@
     <string name="total_withdraw">Total de saques</string>
     <string name="period">Período</string>
     <string name="tables">Mesas</string>
+
+    <string name="top_up_box">Recarregar</string>
+    <string name="current_balance">Saldo atual</string>
+
+    <string name="lock_box">Bloquear caixa</string>
+    <string name="unlock_box">Desbloquear caixa</string>
+    <string name="on_table">Na mesa</string>
+    <string name="lock_box_atention">Tem certeza de que deseja realizar esta ação? A caixa perderá acesso às funcionalidades.</string>
+    <string name="unlock_box_atention">Tem certeza de que deseja desbloquear esta caixa? A caixa recuperará o acesso às funcionalidades.</string>
+    <string name="history">Histórico</string>
+    <string name="lock">Bloquear</string>
+    <string name="unlock">Desbloquear</string>
+
+    <string name="box_active">Ativo</string>
+    <string name="box_blocked_stat">Estatísticas bloqueadas</string>
+    <string name="box_blocked_by_cashier">Bloqueado pelo caixa</string>
+    <string name="box_blocked_payout">Pagamento pendente</string>
+    <string name="box_betting">Em aposta</string>
+
+    <string name="receipts_report">Relatório de recibos</string>
+    <string name="tables_report">Relatório de mesas</string>
+    <string name="deposited_by_cashier">Depositado [caixa]</string>
+    <string name="deposited_by_table">Depositado [mesa]</string>
 </resources>

@@ -40,16 +40,28 @@ class TablesApi(val base: String = Configuration.BASE_URL) {
         postJson<Unit>("$base/table/unlockBox/", LockUnlockBody(id))
     }
 
+    suspend fun unlockBoxStat(id: String) = postJson<Unit>(
+        "$base/table/unlockBoxStat/",
+        LockUnlockBody(id)
+    )
+
     suspend fun fetchBoxHistory(id: Int, cnt: Int): BoxHistoryResponse =
         postJson("$base/table/getBoxHistory/", BoxHistoryRequest(id, cnt))
 
     suspend fun refillBox(id: Int, amount: String) {
         postJson<Unit>("$base/table/refillBox/", RefillBoxRequest(id, amount))
     }
+
+    suspend fun withdrawBox(id: Int, amount: String) {
+        postJson<Unit>("$base/table/withdrawBox/", WithdrawBoxRequest(id.toString(), amount))
+    }
 }
 
 @Serializable
 data class RefillBoxRequest(val id: Int, val amount: String)
+
+@Serializable
+data class WithdrawBoxRequest(val id: String, val amount: String)
 
 @Serializable
 data class BoxHistoryRequest(

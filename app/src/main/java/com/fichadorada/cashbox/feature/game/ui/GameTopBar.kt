@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.SessionStore
@@ -142,7 +144,7 @@ fun GameTopBar(
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    Lucide.ArrowLeft,
                     tint = MaterialTheme.colorScheme.onSurface,
                     contentDescription = null,
                 )

@@ -47,6 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.composables.icons.lucide.ArrowRight
+import com.composables.icons.lucide.Calendar
+import com.composables.icons.lucide.Clock
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import java.text.SimpleDateFormat
@@ -120,10 +124,11 @@ fun DateTimeRangeWheelField(
 
             Column() {
                 Spacer(Modifier.height(24.dp))
-                Text(
-                    "→",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.outlineVariant
+                Icon(
+                    imageVector = Lucide.ArrowRight,
+                    modifier = Modifier.size(16.dp),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outlineVariant
                 )
             }
 
@@ -299,7 +304,7 @@ private fun DateTimeSelector(
         ) {
             Column(modifier = Modifier.padding(8.dp)) {
                 SelectorItem(
-                    icon = Icons.Default.CalendarToday,
+                    icon = Lucide.Calendar,
                     text = date,
                     onClick = onDateClick
                 )
@@ -309,7 +314,7 @@ private fun DateTimeSelector(
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
                 SelectorItem(
-                    icon = Icons.Default.Schedule,
+                    icon = Lucide.Clock,
                     text = time,
                     onClick = onTimeClick
                 )

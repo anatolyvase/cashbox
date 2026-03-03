@@ -2,6 +2,7 @@ package com.fichadorada.cashbox.di
 
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.events.presentation.LastEventsViewModel
+import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.games.presentation.GamesViewModel
 import com.fichadorada.cashbox.feature.games.presentation.PinnedGamesStore
 import com.fichadorada.cashbox.feature.games.presentation.UserViewModel
@@ -36,6 +37,7 @@ val appModule = module {
 
     // ViewModels
     viewModel { GamesViewModel(get(), get()) }
+    viewModel { GameViewModel(get(), get()) }
     viewModel { UserViewModel(get()) }
     viewModel { ReportViewModel(get()) }
     viewModel { ReceiptViewModel(get()) }

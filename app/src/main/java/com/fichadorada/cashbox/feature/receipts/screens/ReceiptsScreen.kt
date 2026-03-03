@@ -26,10 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,6 +63,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.composables.icons.lucide.Calendar
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Printer
+import com.composables.icons.lucide.QrCode
+import com.composables.icons.lucide.Trash2
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
@@ -311,7 +312,7 @@ fun ReceiptCard(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = Lucide.Calendar,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
@@ -458,7 +459,7 @@ fun SwipeableCard(
                 ) {
                     Icon(
                         modifier = Modifier.size(32.dp),
-                        imageVector = if (isQrCodeEnabled) Icons.Default.QrCode else Icons.Default.Print,
+                        imageVector = if (isQrCodeEnabled) Lucide.QrCode else Lucide.Printer,
                         contentDescription = "Print",
                         tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f + 0.15f * p)
                     )
@@ -484,7 +485,7 @@ fun SwipeableCard(
                 ) {
                     Icon(
                         modifier = Modifier.size(32.dp),
-                        imageVector = Icons.Filled.Delete,
+                        imageVector = Lucide.Trash2,
                         contentDescription = "Remove",
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f + 0.15f * p)
                     )

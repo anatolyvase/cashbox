@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,11 +42,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices.NEXUS_5
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.BadgeDollarSign
+import com.composables.icons.lucide.ChevronDown
+import com.composables.icons.lucide.ChevronUp
+import com.composables.icons.lucide.CircleDollarSign
+import com.composables.icons.lucide.DollarSign
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Printer
+import com.composables.icons.lucide.QrCode
+import com.composables.icons.lucide.Repeat
+import com.composables.icons.lucide.Trash
+import com.composables.icons.lucide.Trash2
+import com.composables.icons.lucide.X
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import com.fichadorada.cashbox.utils.MoneyFormatter
@@ -85,6 +99,7 @@ fun ActionsFooter(
                     isPrintDisabled = isPrintDisabled,
                     isQrCodeEnabled = isQrCodeEnabled
                 )
+                Spacer(Modifier.height(6.dp))
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -107,7 +122,11 @@ fun ActionsFooter(
                                 strokeWidth = 2.dp
                             )
                         else
-                            Icon(Icons.Default.Repeat, contentDescription = null)
+                            Icon(
+                                Lucide.Repeat,
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = null
+                            )
                         Text(stringResource(R.string.repeat))
                     }
                 }
@@ -121,7 +140,11 @@ fun ActionsFooter(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.QrCode, contentDescription = null)
+                            Icon(
+                                Lucide.QrCode,
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = null
+                            )
                             Text("QR")
                         }
                     }
@@ -143,7 +166,11 @@ fun ActionsFooter(
                                     strokeWidth = 2.dp
                                 )
                             else
-                                Icon(Icons.Default.Print, contentDescription = null)
+                                Icon(
+                                    Lucide.Printer,
+                                    modifier = Modifier.size(18.dp),
+                                    contentDescription = null
+                                )
                             Text(stringResource(R.string.print))
                         }
                     }
@@ -156,7 +183,7 @@ fun ActionsFooter(
                     onClick = onCancel,
                     shape = MaterialTheme.shapes.medium,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                        containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                         disabledContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
                         disabledContentColor = MaterialTheme.colorScheme.onError.copy(alpha = 0.6f)
@@ -173,7 +200,11 @@ fun ActionsFooter(
                                 color = MaterialTheme.colorScheme.error
                             )
                         } else {
-                            Icon(Icons.Filled.Delete, contentDescription = null)
+                            Icon(
+                                Lucide.X,
+                                modifier = Modifier.size(18.dp),
+                                contentDescription = null
+                            )
                         }
 
                         Text(stringResource(R.string.cancel))
@@ -203,7 +234,8 @@ private fun PayoutAccordion(
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable { expanded = !expanded }
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
 
@@ -211,11 +243,11 @@ private fun PayoutAccordion(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Paid,
+                    imageVector = Lucide.CircleDollarSign,
                     contentDescription = null,
+                    modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.tertiary
                 )
                 Spacer(Modifier.width(8.dp))
@@ -232,8 +264,9 @@ private fun PayoutAccordion(
                 )
                 Spacer(Modifier.width(4.dp))
                 Icon(
-                    imageVector = if (expanded) Icons.Default.KeyboardArrowUp
-                    else Icons.Default.KeyboardArrowDown,
+                    imageVector = if (expanded) Lucide.ChevronUp
+                    else Lucide.ChevronDown,
+                    modifier = Modifier.size(18.dp),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -252,8 +285,9 @@ private fun PayoutAccordion(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = if (isQrCodeEnabled) Icons.Default.QrCode else Icons.Default.Print,
+                            imageVector = if (isQrCodeEnabled) Lucide.QrCode else Lucide.Printer,
                             contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(Modifier.width(8.dp))
@@ -289,7 +323,11 @@ private fun PayoutAccordion(
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
                             else
-                                Icon(Icons.Default.Paid, contentDescription = null)
+                                Icon(
+                                    Lucide.CircleDollarSign,
+                                    modifier = Modifier.size(18.dp),
+                                    contentDescription = null
+                                )
                             Text(stringResource(R.string.payout))
                         }
                     }
@@ -304,7 +342,7 @@ private fun PayoutAccordion(
 fun ActionsFooterPreview() {
     CashboxTheme {
         ActionsFooter(
-            totalPayout = 4000000000000.00,
+            totalPayout = 4000.00,
             isPayoutEnabled = true,
             isCancelable = true,
             isPrintLoading = false,

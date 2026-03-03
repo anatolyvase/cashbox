@@ -29,8 +29,8 @@ android {
         applicationId = "com.fichadorada.cashbox"
         minSdk = 23
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.2.0"
+        versionCode = 22
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -103,6 +103,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.core)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.lucide)
 
     // Koin
     implementation(libs.koin.android)

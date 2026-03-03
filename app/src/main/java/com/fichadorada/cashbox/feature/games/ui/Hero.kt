@@ -41,6 +41,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MessageCircleWarning
+import com.composables.icons.lucide.PersonStanding
+import com.composables.icons.lucide.RefreshCcw
+import com.composables.icons.lucide.RefreshCw
+import com.composables.icons.lucide.ShieldAlert
+import com.composables.icons.lucide.TriangleAlert
+import com.composables.icons.lucide.User
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.print.presentation.PrinterPrefs
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
@@ -109,7 +117,7 @@ fun Hero(
                         modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
-                            Icons.Filled.Person,
+                            Lucide.User,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(10.dp)
@@ -133,7 +141,7 @@ fun Hero(
 
                 IconButton(onClick = onRefresh, modifier = Modifier.size(36.dp)) {
                     Icon(
-                        Icons.Filled.Refresh,
+                        Lucide.RefreshCw,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -198,7 +206,7 @@ fun Hero(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Default.Warning,
+                            Lucide.TriangleAlert,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onErrorContainer
                         )

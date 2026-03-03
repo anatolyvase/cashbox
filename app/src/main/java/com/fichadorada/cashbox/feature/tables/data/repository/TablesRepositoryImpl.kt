@@ -28,4 +28,12 @@ class TablesRepositoryImpl(
     override suspend fun refillBox(id: Int, amount: String) {
         api.refillBox(id, amount)
     }
+
+    override suspend fun withdrawBox(id: Int, amount: String) {
+        api.withdrawBox(id, amount)
+    }
+
+    override suspend fun unlockBoxStat(id: String) {
+        api.unlockBoxStat(id)
+    }
 }

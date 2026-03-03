@@ -93,6 +93,8 @@ class ReceiptViewModel(
             try {
                 if (!SessionStore.isDisablePrint()) {
                     val response = api.fetchReceiptPrint(id)
+
+                    Log.d("ReceiptViewModel", "response: $response")
                     _printJobs.emit(style + response)
                 }
             } catch (e: ClientRequestException) {

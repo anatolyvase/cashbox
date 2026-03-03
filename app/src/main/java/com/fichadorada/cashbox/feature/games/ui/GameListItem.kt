@@ -43,6 +43,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.ChevronRight
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Pin
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.http.serialization.Game
 import com.fichadorada.cashbox.http.serialization.GameType
@@ -84,7 +87,7 @@ fun GameListItem(
                 horizontalArrangement = Arrangement.Start
             ) {
                 Icon(
-                    imageVector = Icons.Filled.PushPin,
+                    imageVector = Lucide.Pin,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
@@ -153,7 +156,7 @@ fun GameListItem(
                         if (isPinned) {
                             Spacer(Modifier.width(10.dp))
                             Icon(
-                                imageVector = Icons.Filled.PushPin,
+                                imageVector = Lucide.Pin,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
                                 modifier = Modifier.size(18.dp)
@@ -163,7 +166,7 @@ fun GameListItem(
                 }
 
                 Icon(
-                    imageVector = Icons.Filled.ChevronRight,
+                    imageVector = Lucide.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                 )

@@ -73,7 +73,6 @@ fun ReceiptPrinter(
         isPrinting = true
         try {
             val device = PrintController.findBondedBtDeviceOrNull(context, printerAddress!!)
-            Log.d("PRINT_DEVICE", device?.toString() ?: "null")
 
             val bmp =
                 withContext(Dispatchers.Default) {

@@ -85,6 +85,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import androidx.concurrent.futures.await
 import androidx.core.content.ContextCompat
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import kotlinx.coroutines.delay
 
@@ -195,7 +197,7 @@ fun BarcodeScannerView(
                 .background(Color.Black.copy(0.4f), CircleShape)
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                imageVector = Lucide.ArrowLeft,
                 contentDescription = null,
                 tint = Color.White
             )

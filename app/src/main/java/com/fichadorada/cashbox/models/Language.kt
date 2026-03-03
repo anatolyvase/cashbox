@@ -7,6 +7,6 @@ enum class Language(val code: String, @param:DrawableRes val icon: Int, val labe
     EN("EN", R.drawable.en, "English"),
     ES("ES", R.drawable.es, "Español"),
     FR("FR", R.drawable.fr, "Français"),
-    PT("PT", R.drawable.pt, "Português"),
+    PT("PT", R.drawable.br, "Português"),
     RU("RU", R.drawable.ru, "Русский"),
 }

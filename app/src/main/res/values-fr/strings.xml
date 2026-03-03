@@ -142,4 +142,27 @@
     <string name="total_withdraw">Total des retraits</string>
     <string name="period">Période</string>
     <string name="tables">Tables</string>
+
+    <string name="top_up_box">Recharge</string>
+    <string name="current_balance">Solde actuel</string>
+
+    <string name="lock_box">Verrouiller la caisse</string>
+    <string name="unlock_box">Déverrouiller la caisse</string>
+    <string name="on_table">Sur la table</string>
+    <string name="lock_box_atention">Êtes-vous sûr de vouloir effectuer cette action ? La caisse perdra l’accès aux fonctionnalités.</string>
+    <string name="unlock_box_atention">Êtes-vous sûr de vouloir déverrouiller cette caisse ? La caisse retrouvera l’accès aux fonctionnalités.</string>
+    <string name="history">Historique</string>
+    <string name="lock">Verrouiller</string>
+    <string name="unlock">Déverrouiller</string>
+
+    <string name="box_active">Actif</string>
+    <string name="box_blocked_stat">Statistiques bloquées</string>
+    <string name="box_blocked_by_cashier">Bloqué par le caissier</string>
+    <string name="box_blocked_payout">Paiement en attente</string>
+    <string name="box_betting">Pari</string>
+
+    <string name="receipts_report">Rapport des reçus</string>
+    <string name="tables_report">Rapport des tables</string>
+    <string name="deposited_by_cashier">Déposé [caissier]</string>
+    <string name="deposited_by_table">Déposé [table]</string>
 </resources>

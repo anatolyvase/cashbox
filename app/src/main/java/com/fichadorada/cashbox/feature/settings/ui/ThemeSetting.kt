@@ -1,51 +1,37 @@
 package com.fichadorada.cashbox.feature.settings.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.ModeNight
-import androidx.compose.material.icons.outlined.Nightlight
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.composables.icons.lucide.CircleCheck
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Moon
+import com.composables.icons.lucide.Palette
+import com.composables.icons.lucide.Phone
+import com.composables.icons.lucide.Smartphone
+import com.composables.icons.lucide.Sun
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.utils.SettingsStore
 import kotlinx.coroutines.launch
 
 enum class Theme(val key: String, val labelRes: Int, val icon: ImageVector) {
-    LIGHT("light", R.string.theme_light, Icons.Outlined.LightMode),
-    DARK("dark", R.string.theme_dark, Icons.Outlined.Nightlight),
-    SYSTEM("system", R.string.theme_system, Icons.Outlined.Sync),
+    LIGHT("light", R.string.theme_light, Lucide.Sun),
+    DARK("dark", R.string.theme_dark, Lucide.Moon),
+    SYSTEM("system", R.string.theme_system, Lucide.Smartphone),
 }
 
 @Composable
@@ -80,7 +66,7 @@ fun ThemeSetting(settingsStore: SettingsStore = SettingsStore(LocalContext.curre
         onClick = { showPicker = true },
         title = stringResource(R.string.theme),
         subtitle = stringResource(current.labelRes),
-        icon = if (isDark) Icons.Outlined.Nightlight else Icons.Outlined.LightMode
+        icon = if (isDark) Lucide.Moon else Lucide.Sun
     )
 }
 
@@ -88,84 +74,103 @@ fun ThemeSetting(settingsStore: SettingsStore = SettingsStore(LocalContext.curre
 private fun ThemePickerDialog(
     initial: Theme,
     onDismiss: () -> Unit,
-    onPicked: (Theme) -> Unit,
-    items: List<Theme> = listOf(
-        Theme.LIGHT,
-        Theme.DARK,
-        Theme.SYSTEM,
-    )
+    onPicked: (Theme) -> Unit
 ) {
-    var selected by remember { mutableStateOf(initial) }
-
-    LaunchedEffect(initial.key) {
-        selected = initial
-    }
+    val items = Theme.entries
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text(stringResource(R.string.select_theme)) },
+        title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Icon(
+                    imageVector = Lucide.Palette,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.select_theme),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Normal
+                )
+            }
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                }
-                LazyColumn(
-                    modifier = Modifier.heightIn(max = 320.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(items) { item ->
-                        val isSelected = item.key == selected.key
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            tonalElevation = if (isSelected) 2.dp else 0.dp,
-                            color = if (isSelected)
-                                MaterialTheme.colorScheme.secondaryContainer
-                            else
-                                MaterialTheme.colorScheme.surface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable { selected = item }
-                        ) {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(10.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = null
-                                )
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        stringResource(item.labelRes),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = { selected = item }
-                                )
-                            }
-                        }
-                    }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(1),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(items) { item ->
+                    val isSelected = item.key == initial.key
+                    ThemeItem(
+                        theme = item,
+                        isSelected = isSelected,
+                        onClick = { onPicked(item) }
+                    )
                 }
             }
         },
-        confirmButton = {
-            Button(
-                shape = MaterialTheme.shapes.medium,
-                onClick = {
-                    onPicked(selected)
-                }
-            ) { Text(stringResource(R.string.save)) }
-        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
     )
+}
+
+@Composable
+private fun ThemeItem(
+    theme: Theme,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                width = 2.dp,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                shape = MaterialTheme.shapes.large
+            )
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Icon(
+                imageVector = theme.icon,
+                contentDescription = null,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(28.dp)
+            )
+            
+            Text(
+                text = stringResource(theme.labelRes),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (isSelected) {
+                Icon(
+                    imageVector = Lucide.CircleCheck,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+    }
 }

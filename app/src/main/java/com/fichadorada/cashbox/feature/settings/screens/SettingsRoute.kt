@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.settings.ui.DefaultPrinterSetting
 import com.fichadorada.cashbox.feature.settings.ui.LanguageSetting
@@ -47,7 +49,7 @@ fun SettingsScreen(onBack: () -> Unit = {}) {
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            Lucide.ArrowLeft,
                             tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null,
                         )

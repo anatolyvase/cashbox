@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,16 +33,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.ArrowDown
+import com.composables.icons.lucide.ArrowUp
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.tables.models.BoxHistory
 import com.fichadorada.cashbox.utils.MoneyFormatter
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+data class HistoryTarget(
+    val id: Int,
+    val num: Int,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BoxHistoryModal(
-    id: Int? = null,
+    target: HistoryTarget? = null,
     data: BoxHistory? = null,
     isLoading: Boolean = true,
     onClose: () -> Unit,
@@ -54,13 +59,13 @@ fun BoxHistoryModal(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val snackbar = remember { SnackbarHostState() }
 
-    LaunchedEffect(id) {
-        if (id != null) {
-            onFetch(id, 20)
+    LaunchedEffect(target) {
+        if (target != null) {
+            onFetch(target.id, 20)
         }
     }
 
-    if (id != null) {
+    if (target != null) {
         ModalBottomSheet(
             onDismissRequest = onClose,
             containerColor = MaterialTheme.colorScheme.surface,
@@ -93,7 +98,9 @@ fun BoxHistoryModal(
 
 
                         Row(
-                            modifier = Modifier.fillMaxWidth().height(40.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(40.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -103,7 +110,7 @@ fun BoxHistoryModal(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             if (data.cnt < data.cntAll) {
-                                TextButton(onClick = { onFetch(id, data.cntAll) }) {
+                                TextButton(onClick = { onFetch(target.id, data.cntAll) }) {
                                     Text(stringResource(R.string.show_all))
                                 }
                             }
@@ -171,8 +178,8 @@ private fun SummaryItem(label: String, value: String, isMonetary: Boolean = true
 @Composable
 fun TransactionCard(modifier: Modifier = Modifier, data: BoxHistory.Transaction) {
     val (icon, color) = when (data.color) {
-        BoxHistory.TransactionColor.POSITIVE -> Icons.Default.ArrowUpward to MaterialTheme.colorScheme.tertiary
-        BoxHistory.TransactionColor.NEGATIVE -> Icons.Default.ArrowDownward to MaterialTheme.colorScheme.error
+        BoxHistory.TransactionColor.POSITIVE -> Lucide.ArrowUp to MaterialTheme.colorScheme.tertiary
+        BoxHistory.TransactionColor.NEGATIVE -> Lucide.ArrowDown to MaterialTheme.colorScheme.error
     }
 
     Card(

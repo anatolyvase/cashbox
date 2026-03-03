@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,7 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fichadorada.cashbox.config.Routes
 import com.fichadorada.cashbox.feature.events.screens.LastEventsRoute
-import com.fichadorada.cashbox.feature.games.ui.HomeRoute
+import com.fichadorada.cashbox.feature.games.screens.HomeRoute
 import com.fichadorada.cashbox.feature.receipts.screens.ReceiptsRoute
 import com.fichadorada.cashbox.feature.report.screens.GeneralReportRoute
 import com.fichadorada.cashbox.feature.settings.screens.SettingsRoute

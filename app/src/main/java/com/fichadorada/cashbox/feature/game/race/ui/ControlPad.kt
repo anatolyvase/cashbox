@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.ArrowUpDown
+import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 
 @Composable
@@ -39,13 +43,14 @@ fun ControlPad(
 ) {
     Column(Modifier.height(100.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            FilledTonalButton(
                 contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
+                enabled = confirmEnabled,
                 modifier = Modifier.weight(1f),
                 onClick = onClear,
                 shape = MaterialTheme.shapes.medium
             ) { Text(stringResource(R.string.clear)) }
-            Button(
+            FilledTonalButton(
                 enabled = isWinCombineComplete,
                 contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
                 modifier = Modifier.weight(1f),
@@ -57,12 +62,6 @@ fun ControlPad(
                 contentPadding = PaddingValues(horizontal = 5.dp, 2.dp),
                 enabled = confirmEnabled,
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary,
-                    disabledContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.38f),
-                    disabledContentColor = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.38f),
-                ),
                 shape = MaterialTheme.shapes.medium
             ) {
                 Text(stringResource(R.string.confirm))
@@ -70,7 +69,7 @@ fun ControlPad(
 
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
+            FilledTonalButton(
                 enabled = isExactaComplete,
                 modifier = Modifier.weight(1f),
                 onClick = onExactaCombine,
@@ -78,21 +77,21 @@ fun ControlPad(
             ) {
                 Box() {
                     Icon(
-                        modifier = Modifier.align(Alignment.Center),
-                        imageVector = Icons.Default.SwapVert,
+                        modifier = Modifier.align(Alignment.Center).size(18.dp),
+                        imageVector = Lucide.ArrowUpDown,
                         contentDescription = null
                     )
                     if (trifecta) {
                         Text(
                             "2", modifier = Modifier
                                 .align(Alignment.CenterEnd)
-                                .offset(x = 4.dp),
+                                .offset(x = 10.dp),
                         )
                     }
                 }
             }
             if (trifecta) {
-                Button(
+                FilledTonalButton(
                     enabled = isTrifectaComplete,
                     modifier = Modifier.weight(1f),
                     onClick = onTrifectaCombine,
@@ -100,28 +99,28 @@ fun ControlPad(
                 ) {
                     Box() {
                         Icon(
-                            modifier = Modifier.align(Alignment.Center),
-                            imageVector = Icons.Default.SwapVert,
+                            modifier = Modifier.align(Alignment.Center).size(18.dp),
+                            imageVector = Lucide.ArrowUpDown,
                             contentDescription = null
                         )
                         Text(
                             "3",
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
-                                .offset(x = 4.dp),
+                                .offset(x = 10.dp),
                         )
                     }
                 }
             }
-            Button(
+            FilledTonalButton(
                 enabled = isWinCombineComplete,
                 modifier = Modifier.weight(1f),
                 onClick = onWinCombine,
                 shape = MaterialTheme.shapes.medium
             ) {
                 Icon(
-                    imageVector = Icons.Default.SwapVert,
-                    modifier = Modifier.rotate(-45f),
+                    imageVector = Lucide.ArrowUpDown,
+                    modifier = Modifier.rotate(-45f).size(18.dp),
                     contentDescription = null
                 )
             }

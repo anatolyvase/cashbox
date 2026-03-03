@@ -1,9 +1,6 @@
 package com.fichadorada.cashbox.feature.game.race.screens
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.feature.betting.presentation.BetViewModel
 import com.fichadorada.cashbox.feature.game.presentation.GameViewModel
 import com.fichadorada.cashbox.feature.game.presentation.Multipliers
@@ -12,7 +9,6 @@ import com.fichadorada.cashbox.feature.game.race.ui.Selection
 import com.fichadorada.cashbox.feature.game.roulette13.screens.Bet
 import com.fichadorada.cashbox.feature.game.roulette13.screens.BetMode
 import com.fichadorada.cashbox.feature.game.ui.DefaultGameLayout
-import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.http.serialization.getExactaOdd
 import com.fichadorada.cashbox.http.serialization.getTrifectaOdd
 import com.fichadorada.cashbox.http.serialization.getWinOdd

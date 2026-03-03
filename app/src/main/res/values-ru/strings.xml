@@ -142,4 +142,27 @@
     <string name="total_withdraw">Общая сумма снятий</string>
     <string name="period">Период</string>
     <string name="tables">Столы</string>
+
+    <string name="top_up_box">Пополнить</string>
+    <string name="current_balance">Текущий баланс</string>
+
+    <string name="lock_box">Заблокировать бокс</string>
+    <string name="unlock_box">Разблокировать бокс</string>
+    <string name="on_table">На столе</string>
+    <string name="lock_box_atention">Вы уверены, что хотите выполнить это действие? Бокс потеряет доступ к функционалу.</string>
+    <string name="unlock_box_atention">Вы уверены, что хотите разблокировать этот бокс? Бокс восстановит доступ к функционалу.</string>
+    <string name="history">История</string>
+    <string name="lock">Заблокировать</string>
+    <string name="unlock">Разблокировать</string>
+
+    <string name="box_active">Активен</string>
+    <string name="box_blocked_stat">Статистика заблокирована</string>
+    <string name="box_blocked_by_cashier">Заблокирован кассиром</string>
+    <string name="box_blocked_payout">Ожидается выплата</string>
+    <string name="box_betting">В игре</string>
+
+    <string name="receipts_report">Отчёт по чекам</string>
+    <string name="tables_report">Отчёт по столам</string>
+    <string name="deposited_by_cashier">Внесено [кассир]</string>
+    <string name="deposited_by_table">Внесено [стол]</string>
 </resources>

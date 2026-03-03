@@ -38,10 +38,10 @@ class GameApi(val base: String = Configuration.BASE_URL) {
     }.body()
 
     suspend fun fetchLastEvents(gameId: String, cnt: Int = 30): List<LastEvent> =
-        postJson("$base/game/getLastsEvents/", LastEventsRequest(gameId, cnt))
+        postJson("https://b.ruleta.pro/api/game/getLastsEvents/", LastEventsRequest(gameId, cnt))
 
     suspend fun fetchEventResult(gameId: String, eventId: String): LastEvent =
-        postJson("$base/game/getEventResult/", EventResultRequest(gameId, eventId))
+        postJson("https://b.ruleta.pro/api/game/getEventResult/", EventResultRequest(gameId, eventId))
 }
 
 @Serializable

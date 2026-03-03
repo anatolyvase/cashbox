@@ -342,7 +342,7 @@ fun KenoPicker(
                 Surface(
                     onClick = { onToggleNumber(n) },
                     shape = MaterialTheme.shapes.medium,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    color = if (selected) Color(0xFFFFA500) else MaterialTheme.colorScheme.surface,
                     enabled = selected || draft.size < 10,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -352,6 +352,7 @@ fun KenoPicker(
                         Text(
                             modifier = Modifier.align(Alignment.Center),
                             style = MaterialTheme.typography.titleMedium,
+                            color = if (selected) Color.Black else MaterialTheme.colorScheme.onSurface,
                             text = n.toString()
                         )
                     }
@@ -423,7 +424,7 @@ private fun KenoFooter(
 fun KenoContentPreview() {
     CashboxTheme {
         KenoContent(
-            selected = emptySet(),
+            selected = setOf(1),
             additional = emptySet(),
             onToggleNumber = {},
             onConfirm = {},

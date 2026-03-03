@@ -143,4 +143,27 @@
     <string name="period">Period</string>
 
     <string name="tables">Tables</string>
+    <string name="top_up_box">Add</string>
+    <string name="current_balance">Current Balance</string>
+
+    <string name="lock_box">Lock box</string>
+    <string name="unlock_box">Unlock box</string>
+    <string name="on_table">on table</string>
+    <string name="lock_box_atention">Are you sure you want to do this? The box will lose access to the functionality.</string>
+    <string name="unlock_box_atention">Are you sure you want to unlock this box? The box will regain access to the functionality.</string>
+    <string name="history">History</string>
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
+
+    <string name="box_active">Active</string>
+    <string name="box_blocked_stat">Statistics blocked</string>
+    <string name="box_blocked_by_cashier">Blocked by cashier</string>
+    <string name="box_blocked_payout">Pending payout</string>
+    <string name="box_betting">Betting</string>
+
+    <string name="receipts_report">Receipts report</string>
+    <string name="tables_report">Tables report</string>
+    <string name="deposited_by_cashier">Deposited [cashier]</string>
+    <string name="deposited_by_table">Deposited [table]</string>
+
 </resources>
