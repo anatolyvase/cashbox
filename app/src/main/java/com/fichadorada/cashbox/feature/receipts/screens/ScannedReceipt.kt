@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fichadorada.cashbox.AuthActivity
 import com.fichadorada.cashbox.R
+import com.fichadorada.cashbox.config.Configuration
 import com.fichadorada.cashbox.feature.print.ui.ReceiptPrinter
 import com.fichadorada.cashbox.feature.qr.QrReceiptDialog
 import com.fichadorada.cashbox.feature.qr.utils.QRCodeUtils
@@ -295,9 +296,14 @@ private fun Content(
             color = dividerColor
         )
 
+        val currentCashier = Configuration.user.login
+
+        val isPayoutEnabled = data.status == "not_paid" && (data.cashierAccept == currentCashier || data.allCanPayout == "y")
+        val isCancelEnabled = data.status == "not_played" && data.canCancel == "y" && data.cashierAccept == currentCashier
+
         ActionsFooter(
             totalPayout = data.sumPayout,
-            isPayoutEnabled = data.status == "not_paid" && data.allCanPayout == "y",
+            isPayoutEnabled = isPayoutEnabled,
             isPrintLoading = isPrintLoading,
             onCancel = onCancel,
             onPrint = onPrint,
@@ -308,7 +314,7 @@ private fun Content(
             isPayoutLoading = isPayoutLoading,
             onPayout = onPayout,
             onQrShow = onShowQr,
-            isCancelable = data.status == "not_played" && data.canCancel == "y",
+            isCancelable = isCancelEnabled,
             isCancelPending = isCancelPending
         )
 

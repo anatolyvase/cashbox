@@ -165,4 +165,7 @@
     <string name="tables_report">Relatório de mesas</string>
     <string name="deposited_by_cashier">Depositado [caixa]</string>
     <string name="deposited_by_table">Depositado [mesa]</string>
+
+    <string name="no_tables_found">Nenhuma mesa encontrada</string>
+    <string name="refresh_suggestion">Tente atualizar a página ou verificar sua conexão</string>
 </resources>

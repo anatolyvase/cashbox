@@ -165,4 +165,7 @@
     <string name="tables_report">Отчёт по столам</string>
     <string name="deposited_by_cashier">Внесено [кассир]</string>
     <string name="deposited_by_table">Внесено [стол]</string>
+
+    <string name="no_tables_found">Столы не найдены</string>
+    <string name="refresh_suggestion">Попробуйте обновить страницу или проверьте подключение к интернету</string>
 </resources>

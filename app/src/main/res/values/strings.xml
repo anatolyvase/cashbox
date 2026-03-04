@@ -166,4 +166,7 @@
     <string name="deposited_by_cashier">Deposited [cashier]</string>
     <string name="deposited_by_table">Deposited [table]</string>
 
+    <string name="no_tables_found">No tables found</string>
+    <string name="refresh_suggestion">Try to refresh the page or check your connection</string>
+
 </resources>

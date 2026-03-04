@@ -2,8 +2,12 @@ package com.fichadorada.cashbox.feature.tables.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,16 +24,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
-import com.fichadorada.cashbox.feature.tables.models.BoxHistory
 import com.fichadorada.cashbox.feature.tables.models.BoxState
 import com.fichadorada.cashbox.feature.tables.presentation.TablesViewModel
 import com.fichadorada.cashbox.feature.tables.ui.BlockDialog
@@ -37,14 +42,12 @@ import com.fichadorada.cashbox.feature.tables.ui.BlockTarget
 import com.fichadorada.cashbox.feature.tables.ui.TableCard
 import com.fichadorada.cashbox.feature.tables.ui.TopUpDialog
 import com.fichadorada.cashbox.feature.tables.ui.TopUpTarget
-import com.fichadorada.cashbox.http.api.CashierApi
 import com.fichadorada.cashbox.ui.theme.CashboxTheme
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun TablesRoute(onBack: () -> Unit) {
     val vm: TablesViewModel = koinViewModel()
-
     val state by vm.state
 
     TablesScreen(
@@ -81,8 +84,6 @@ fun TablesScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 title = {
                     Text(stringResource(R.string.tables), fontWeight = FontWeight.SemiBold)
@@ -99,23 +100,26 @@ fun TablesScreen(
             PullToRefreshBox(
                 isRefreshing = state.isLoading,
                 onRefresh = onRefresh,
-                modifier = Modifier.padding(12.dp)
+                modifier = Modifier.fillMaxSize()
             ) {
-                LazyColumn(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(state.items) {
-                        TableCard(
-                            table = it,
-                            onPayout = { box -> onWithdraw(box.id, box.payout) },
-                            onTopUp = { box -> topUpTarget = TopUpTarget(box, it.name) },
-                            onHistory = { box -> historyTarget = HistoryTarget(box.id, box.num) },
-                            onBlock = { box -> blockTarget = BlockTarget(box, it.name) },
-                            onUnlockStat = { box -> onUnlock(box.id.toString()) }
-                        )
+                if (state.items.isEmpty() && !state.isLoading) {
+                    EmptyTablesState()
+                } else {
+                    LazyColumn(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(state.items) { table ->
+                            TableCard(
+                                table = table,
+                                onPayout = { box -> onWithdraw(box.id, box.payout) },
+                                onTopUp = { box -> topUpTarget = TopUpTarget(box, table.name) },
+                                onHistory = { box -> historyTarget = HistoryTarget(box.id, box.num) },
+                                onBlock = { box -> blockTarget = BlockTarget(box, table.name) }
+                            )
+                        }
                     }
                 }
             }
@@ -154,14 +158,44 @@ fun TablesScreen(
             onClose = { historyTarget = null },
             onFetch = onHistoryFetch,
         )
+    }
+}
 
+@Composable
+private fun EmptyTablesState() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Lucide.LayoutGrid,
+            contentDescription = null,
+            modifier = Modifier.size(64.dp),
+            tint = MaterialTheme.colorScheme.outlineVariant
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.no_tables_found),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.refresh_suggestion),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun TablesScreenPreview() {
-    CashboxTheme() {
-        TablesScreen { }
+    CashboxTheme {
+        TablesScreen()
     }
 }

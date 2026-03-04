@@ -165,4 +165,7 @@
     <string name="tables_report">Rapport des tables</string>
     <string name="deposited_by_cashier">Déposé [caissier]</string>
     <string name="deposited_by_table">Déposé [table]</string>
+
+    <string name="no_tables_found">Aucune table trouvée</string>
+    <string name="refresh_suggestion">Essayez d’actualiser la page ou de vérifier votre connexion</string>
 </resources>
