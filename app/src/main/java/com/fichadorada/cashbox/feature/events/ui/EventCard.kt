@@ -40,6 +40,7 @@ import com.composables.icons.lucide.Calendar
 import com.composables.icons.lucide.Lucide
 import com.fichadorada.cashbox.R
 import com.fichadorada.cashbox.feature.events.screens.EventSkin
+import com.fichadorada.cashbox.feature.game.lucky.screens.getLuckyColor
 import com.fichadorada.cashbox.feature.game.roulette13.ui.Skin
 import com.fichadorada.cashbox.utils.getRouletteNumColor
 
@@ -56,7 +57,7 @@ fun EventCard(id: String, skin: EventSkin, result: String, date: String) {
     ) {
         val contentModifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
 
-        if (skin == EventSkin.KENO) {
+        if (skin == EventSkin.KENO || skin == EventSkin.LUCKY6) {
             Column(
                 modifier = contentModifier,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -149,6 +150,10 @@ private fun EventCardResult(skin: EventSkin, result: String) {
             KenoResultView(result.split("-"))
         }
 
+        EventSkin.LUCKY6 -> {
+            LuckyResultView(result.split("-"))
+        }
+
         else -> {
             Text(result)
         }
@@ -168,6 +173,40 @@ private fun KenoResultView(items: List<String>) {
         items.forEach { num ->
             KenoBall(num)
         }
+    }
+}
+
+@Composable
+private fun LuckyResultView(items: List<String>) {
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items.forEach { num ->
+            LuckyBall(num)
+        }
+    }
+}
+
+@Composable
+private fun LuckyBall(value: String) {
+    val colors = getLuckyColor(value.toInt())
+
+    Box(
+        modifier = Modifier
+            .size(20.dp)
+            .clip(CircleShape)
+            .background(colors.bg),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.fg
+        )
     }
 }
 

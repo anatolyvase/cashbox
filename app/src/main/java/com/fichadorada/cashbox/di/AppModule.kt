@@ -40,7 +40,7 @@ val appModule = module {
     viewModel { GameViewModel(get(), get()) }
     viewModel { UserViewModel(get()) }
     viewModel { ReportViewModel(get()) }
-    viewModel { ReceiptViewModel(get()) }
+    viewModel { ReceiptViewModel(get(), get()) }
     viewModel { ReceiptsViewModel(get()) }
     viewModel { BetViewModel(get(), get()) }
     viewModel { LastEventsViewModel(get()) }

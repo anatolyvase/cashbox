@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fichadorada.cashbox.http.api.CashierApi
+import com.fichadorada.cashbox.http.api.GameApi
 import com.fichadorada.cashbox.http.api.ReceiptApi
 import com.fichadorada.cashbox.http.serialization.Receipt
 import com.fichadorada.cashbox.http.serialization.ReceiptBet
@@ -16,7 +17,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
 class ReceiptViewModel(
-    private val api: ReceiptApi
+    private val api: ReceiptApi,
+    private val eventApi: GameApi,
 ) : ViewModel() {
     private val _printJobs = MutableSharedFlow<String>()
     val printJobs = _printJobs.asSharedFlow()

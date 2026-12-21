@@ -1,5 +1,6 @@
 package com.fichadorada.cashbox.feature.receipts.presentation
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -28,6 +29,7 @@ class ReceiptsViewModel(
 
     fun fetch(gameName: String? = null) {
         state.value = state.value.copy(isLoading = true, error = null, items = emptyList())
+        Log.d("GAME", gameName ?: "gameName")
         viewModelScope.launch {
             try {
                 val range = defaultTodayRange()

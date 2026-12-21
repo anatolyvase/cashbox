@@ -168,4 +168,27 @@
 
     <string name="no_tables_found">Aucune table trouvée</string>
     <string name="refresh_suggestion">Essayez d’actualiser la page ou de vérifier votre connexion</string>
+
+    <string name="first_ball_is_even">La première boule est paire</string>
+    <string name="first_ball_is_odd">La première boule est impaire</string>
+    <string name="last_ball_is_even">La dernière boule est paire</string>
+    <string name="last_ball_is_odd">La dernière boule est impaire</string>
+    <string name="first_five_even_leading">Parmi les cinq premières boules, il y a plus de paires</string>
+    <string name="first_five_odd_leading">Parmi les cinq premières boules, il y a plus d\'impaires</string>
+    <string name="first_five_sum_more_122.5">La somme des cinq premières boules est supérieure à 122.5</string>
+    <string name="first_five_sum_less_122.5">La somme des cinq premières boules est inférieure à 122.5</string>
+    <string name="first_ball_larger_24.5">La première boule est supérieure à 24.5</string>
+    <string name="first_ball_smaller_24.5">La première boule est inférieure à 24.5</string>
+    <string name="last_ball_larger_24.5">La dernière boule est supérieure à 24.5</string>
+    <string name="last_ball_smaller_24.5">La dernière boule est inférieure à 24.5</string>
+
+    <string name="first_ball_color">Couleur de la première boule</string>
+    <string name="last_ball_color">Couleur de la dernière boule</string>
+    <string name="one_two_or_four_colors">1, 2 ou 4 couleurs</string>
+    <string name="normal_6_10">Normal 6–10</string>
+    <string name="among_first_five">Parmi les cinq premières</string>
+
+    <string name="extra_group_first_ball">Première boule</string>
+    <string name="extra_group_last_ball">Dernière boule</string>
+    <string name="extra_group_first_five">Premières 5</string>
 </resources>

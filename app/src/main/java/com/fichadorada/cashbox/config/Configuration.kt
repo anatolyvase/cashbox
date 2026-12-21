@@ -20,6 +20,7 @@ object Configuration {
         GameType.ROULETTE,
         GameType.KENO,
         GameType.FIGHT,
+        GameType.LUCKY6,
     )
 
     var user = User("unknown", "")

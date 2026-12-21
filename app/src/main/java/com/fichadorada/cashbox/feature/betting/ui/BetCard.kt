@@ -40,13 +40,16 @@ fun BetCard(tir: String, eventStartAt: Long, label: String = "", value: Double, 
     val specificLabel: String? =
         if (label.contains("quiniela") || label.contains("pale") || label.contains("tripleta") || label.contains(
                 "trifecta"
-            ) || label.contains("exacta") || (label.contains("win_") && !label.contains("sector"))
+            ) || label.contains("exacta") || label.contains("lucky") || (label.contains("win_") && !label.contains("sector"))
         ) {
             val (type, numbers) = parseBetWithType(label)
             "${type.capitalize(Locale.US)} (${numbers.joinToString(", ")})"
         } else if (label.contains("keno")) {
             val (type, numbers) = parseBetWithType(label)
             numbers.joinToString(";")
+        } else if (label.startsWith("first-ball-color_") || label.startsWith("last-ball-color_")) {
+            val (type, colors) = parseFirstLastColors(label)
+            "${type.capitalize(Locale.US)} (${colors.joinToString("|")})"
         } else label
 
     Surface(
@@ -114,4 +117,12 @@ private fun parseBetWithType(input: String): Pair<String, List<Int>> {
     return type to numbers
 }
 
+private fun parseFirstLastColors(input: String): Pair<String, List<String>> {
+    val parts = input.lowercase().split("_")
+    if (parts.size < 2) return "" to emptyList()
+    val prefix = parts.first()
+    val type = if (prefix.startsWith("first")) "First" else "Last"
+    val colors = parts.drop(1)
+    return type to colors
+}
 

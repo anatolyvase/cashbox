@@ -84,6 +84,7 @@ enum class EventSkin {
     LOTTO100V3,
     ANIMALITOS,
     KENO,
+    LUCKY6,
     UNKNOWN,
 }
 
@@ -103,6 +104,7 @@ fun LastEventsRoute(gameId: String, gameName: String, onBack: () -> Unit) {
         gameName.lowercase().contains("minimalitos") -> EventSkin.MINIMALITOS
         gameName.lowercase().contains("animalitos") -> EventSkin.ANIMALITOS
         gameName.lowercase().contains("keno") -> EventSkin.KENO
+        gameName.lowercase().contains("lucky") -> EventSkin.LUCKY6
         else -> EventSkin.UNKNOWN
     }
 

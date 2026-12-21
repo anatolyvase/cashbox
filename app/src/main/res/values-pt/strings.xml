@@ -168,4 +168,27 @@
 
     <string name="no_tables_found">Nenhuma mesa encontrada</string>
     <string name="refresh_suggestion">Tente atualizar a página ou verificar sua conexão</string>
+
+    <string name="first_ball_is_even">A primeira bola é par</string>
+    <string name="first_ball_is_odd">A primeira bola é ímpar</string>
+    <string name="last_ball_is_even">A última bola é par</string>
+    <string name="last_ball_is_odd">A última bola é ímpar</string>
+    <string name="first_five_even_leading">Nas cinco primeiras bolas há mais pares</string>
+    <string name="first_five_odd_leading">Nas cinco primeiras bolas há mais ímpares</string>
+    <string name="first_five_sum_more_122.5">A soma das cinco primeiras bolas é maior que 122.5</string>
+    <string name="first_five_sum_less_122.5">A soma das cinco primeiras bolas é menor que 122.5</string>
+    <string name="first_ball_larger_24.5">A primeira bola é maior que 24.5</string>
+    <string name="first_ball_smaller_24.5">A primeira bola é menor que 24.5</string>
+    <string name="last_ball_larger_24.5">A última bola é maior que 24.5</string>
+    <string name="last_ball_smaller_24.5">A última bola é menor que 24.5</string>
+
+    <string name="first_ball_color">Cor da primeira bola</string>
+    <string name="last_ball_color">Cor da última bola</string>
+    <string name="one_two_or_four_colors">1, 2 ou 4 cores</string>
+    <string name="normal_6_10">Normal 6–10</string>
+    <string name="among_first_five">Entre as cinco primeiras</string>
+
+    <string name="extra_group_first_ball">Primeira bola</string>
+    <string name="extra_group_last_ball">Última bola</string>
+    <string name="extra_group_first_five">Primeiras 5</string>
 </resources>

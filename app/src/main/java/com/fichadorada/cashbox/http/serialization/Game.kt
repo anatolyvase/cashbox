@@ -25,6 +25,7 @@ enum class GameType {
     RACE82,
     LOTTO100V3,
     FIGHT,
+    LUCKY6,
     UNKNOWN
 }
 
@@ -121,6 +122,7 @@ data class Game(
         GameType.LOTTO100V3 -> R.drawable.game_keno
 
         GameType.FIGHT -> R.drawable.game_cockfight
+        GameType.LUCKY6 -> R.drawable.game_lucky6
 
 
         GameType.UNKNOWN -> R.drawable.game_common
@@ -129,6 +131,7 @@ data class Game(
     private fun raceIcon(name: String): Int {
         return when {
             name.contains("dog", ignoreCase = true) -> R.drawable.game_dogs
+            name.contains("foxx", ignoreCase = true) -> R.drawable.game_dogs
             name.contains("moto", ignoreCase = true) -> R.drawable.game_moto
             name.contains("horse", ignoreCase = true) -> R.drawable.game_horses
             else -> R.drawable.game_common

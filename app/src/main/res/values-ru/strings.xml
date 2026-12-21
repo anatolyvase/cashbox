@@ -168,4 +168,27 @@
 
     <string name="no_tables_found">Столы не найдены</string>
     <string name="refresh_suggestion">Попробуйте обновить страницу или проверьте подключение к интернету</string>
+
+    <string name="first_ball_is_even">Первый шар чётный</string>
+    <string name="first_ball_is_odd">Первый шар нечётный</string>
+    <string name="last_ball_is_even">Последний шар чётный</string>
+    <string name="last_ball_is_odd">Последний шар нечётный</string>
+    <string name="first_five_even_leading">В первых пяти шарах больше чётных</string>
+    <string name="first_five_odd_leading">В первых пяти шарах больше нечётных</string>
+    <string name="first_five_sum_more_122.5">Сумма первых пяти шаров больше 122,5</string>
+    <string name="first_five_sum_less_122.5">Сумма первых пяти шаров меньше 122,5</string>
+    <string name="first_ball_larger_24.5">Первый шар больше 24,5</string>
+    <string name="first_ball_smaller_24.5">Первый шар меньше 24,5</string>
+    <string name="last_ball_larger_24.5">Последний шар больше 24,5</string>
+    <string name="last_ball_smaller_24.5">Последний шар меньше 24,5</string>
+
+    <string name="first_ball_color">Цвет первого шара</string>
+    <string name="last_ball_color">Цвет последнего шара</string>
+    <string name="one_two_or_four_colors">1, 2 или 4 цвета</string>
+    <string name="normal_6_10">Обычные 6–10</string>
+    <string name="among_first_five">Среди первых пяти</string>
+
+    <string name="extra_group_first_ball">Первый шар</string>
+    <string name="extra_group_last_ball">Последний шар</string>
+    <string name="extra_group_first_five">Первые 5</string>
 </resources>

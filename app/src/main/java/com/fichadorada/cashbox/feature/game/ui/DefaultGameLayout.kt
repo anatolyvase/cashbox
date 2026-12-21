@@ -72,6 +72,7 @@ fun DefaultGameLayout(
     gameId: Int,
     gameName: String,
     onBack: () -> Unit,
+    onClear: () -> Unit = {},
     onReceiptsClick: () -> Unit = {},
     onFetchEvents: (gameId: Int) -> Unit = {},
     onEventsClick: () -> Unit = {},
@@ -186,7 +187,10 @@ fun DefaultGameLayout(
                 ),
                 actions = PlaceBetModalActions(
                     setAmount = betsVm::setAmount,
-                    clearSelected = betsVm::clearSelected,
+                    clearSelected = {
+                        betsVm.clearSelected()
+                        onClear()
+                    },
                     fillToAmount = betsVm::fillToAmount,
                     setDivide = betsVm::setDivide,
                     removeSelected = betsVm::removeSelected,

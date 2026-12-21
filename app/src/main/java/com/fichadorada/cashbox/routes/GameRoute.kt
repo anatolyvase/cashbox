@@ -6,6 +6,7 @@ import com.fichadorada.cashbox.feature.game.fight.screens.FightScreen
 import com.fichadorada.cashbox.feature.game.keno.screens.KenoScreen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100Screen
 import com.fichadorada.cashbox.feature.game.lotto100.screens.Lotto100V3Screen
+import com.fichadorada.cashbox.feature.game.lucky.screens.Lucky6Screen
 import com.fichadorada.cashbox.feature.game.pick.screens.PickScreen
 import com.fichadorada.cashbox.feature.game.race.screens.RaceScreen
 import com.fichadorada.cashbox.feature.game.roulette.screens.RouletteScreen
@@ -118,6 +119,14 @@ fun GameRoute(
         )
 
         GameType.PICK -> PickScreen(
+            gameId = gameId,
+            gameName = gameName,
+            onBack = onBack,
+            onReceiptsClick = onReceiptsClick,
+            onEventsClick = onEventsClick
+        )
+
+        GameType.LUCKY6 -> Lucky6Screen(
             gameId = gameId,
             gameName = gameName,
             onBack = onBack,

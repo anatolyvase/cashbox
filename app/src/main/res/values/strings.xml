@@ -169,4 +169,27 @@
     <string name="no_tables_found">No tables found</string>
     <string name="refresh_suggestion">Try to refresh the page or check your connection</string>
 
+    <string name="first_ball_is_even">First ball is even</string>
+    <string name="first_ball_is_odd">First ball is odd</string>
+    <string name="last_ball_is_even">Last ball is even</string>
+    <string name="last_ball_is_odd">Last ball is odd</string>
+    <string name="first_five_even_leading">First five balls — more even numbers</string>
+    <string name="first_five_odd_leading">First five balls — more odd numbers</string>
+    <string name="first_five_sum_more_122.5">Sum of first five balls is greater than 122.5</string>
+    <string name="first_five_sum_less_122.5">Sum of first five balls is less than 122.5</string>
+    <string name="first_ball_larger_24.5">First ball is greater than 24.5</string>
+    <string name="first_ball_smaller_24.5">First ball is less than 24.5</string>
+    <string name="last_ball_larger_24.5">Last ball is greater than 24.5</string>
+    <string name="last_ball_smaller_24.5">Last ball is less than 24.5</string>
+
+    <string name="first_ball_color">First ball color</string>
+    <string name="last_ball_color">Last ball color</string>
+    <string name="one_two_or_four_colors">1,2 or 4 colors</string>
+    <string name="normal_6_10">Normal 6–10</string>
+    <string name="among_first_five">Among first five</string>
+
+    <string name="extra_group_first_ball">First ball</string>
+    <string name="extra_group_last_ball">Last ball</string>
+    <string name="extra_group_first_five">First 5</string>
+
 </resources>
