@@ -42,6 +42,7 @@ fun AppNav(
                             name = game.name,
                             type = game.gameType,
                             kind = game.gameKind ?: "",
+                            fixedBet = game.activeFixedBet,
                         )
                     )
                 },
@@ -98,7 +99,12 @@ fun AppNav(
                 navArgument("id") { type = NavType.IntType },
                 navArgument("name") { type = NavType.StringType },
                 navArgument("type") { type = NavType.StringType },
-                navArgument("kind") { type = NavType.StringType }
+                navArgument("kind") { type = NavType.StringType },
+                navArgument("fixedBet") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
             )
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getInt("id") ?: 0
@@ -106,12 +112,14 @@ fun AppNav(
             val typeName = backStackEntry.arguments?.getString("type").orEmpty()
             val type = runCatching { GameType.valueOf(typeName) }.getOrElse { GameType.UNKNOWN }
             val kind = backStackEntry.arguments?.getString("kind")
+            val fixedBet = backStackEntry.arguments?.getString("fixedBet")
 
             GameRoute(
                 gameId = id,
                 type = type,
                 gameName = name,
                 kind = kind,
+                fixedBet = fixedBet,
                 onBack = { navController.popBackStack() },
                 onReceiptsClick = { navController.navigate(Routes.receiptByGame(name)) },
                 onEventsClick = { navController.navigate(Routes.events(id.toString(), name)) }

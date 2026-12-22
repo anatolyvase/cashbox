@@ -56,6 +56,8 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
         val manualValues: Map<String, Double> = emptyMap(),
         val error: String? = null,
         val isAuthError: Boolean = false,
+        /** Stake set by the server: when present the cashier can't change the amount. */
+        val fixedBet: String? = null,
     )
 
     private val _state = MutableStateFlow(State())
@@ -69,7 +71,25 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
         _state.value = state.value.copy(isClosed = value)
     }
 
+    fun setFixedBet(value: String?) {
+        val amount = value?.toDoubleOrNull()
+        _state.update { current ->
+            if (amount == null) {
+                current.copy(fixedBet = null)
+            } else {
+                current.copy(
+                    fixedBet = value,
+                    amount = amount,
+                    isDivide = false,
+                    selected = current.selected.map { it.copy(value = amount) }
+                )
+            }
+        }
+    }
+
     fun setAmount(value: Number, safe: Boolean = true) {
+        if (_state.value.fixedBet != null) return
+
         val raw = value.toDouble()
         val n = _state.value.selected.size
         val minPer = _state.value.info.minValue
@@ -92,6 +112,8 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
     }
 
     fun setDivide(value: Boolean) {
+        if (_state.value.fixedBet != null) return
+
         _state.value = _state.value.copy(isDivide = value)
         updateAmountIfDivide(isDivide = value)
     }
@@ -308,6 +330,7 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
                 publicEvent = publicEvent,
                 privateEvent = privateEvent,
                 alias = alias,
+                fixedBet = st.fixedBet,
             )
 
             Log.d("BET", response.toString())
@@ -352,8 +375,15 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
         viewModelScope.launch {
             try {
                 val info = cashierApi.fetchBillInfo()
-                _state.value =
-                    State(isLoading = false, info = info, error = null, amount = info.minValue)
+                _state.update { current ->
+                    State(
+                        isLoading = false,
+                        info = info,
+                        error = null,
+                        amount = current.fixedBet?.toDoubleOrNull() ?: info.minValue,
+                        fixedBet = current.fixedBet
+                    )
+                }
             } catch (e: ClientRequestException) {
                 if (e.response.status.value in listOf(401, 403, 422)) {
                     _state.value = state.value.copy(
@@ -362,11 +392,15 @@ class BetViewModel(private val api: ReceiptApi, private val cashierApi: CashierA
                     )
                 }
             } catch (t: Throwable) {
-                _state.value = State(
-                    isLoading = false,
-                    info = BillInfo(minValue = 0.5, maxValue = 0.5),
-                    error = t.message ?: "Unknown error"
-                )
+                _state.update { current ->
+                    State(
+                        isLoading = false,
+                        info = BillInfo(minValue = 0.5, maxValue = 0.5),
+                        error = t.message ?: "Unknown error",
+                        amount = current.fixedBet?.toDoubleOrNull() ?: 0,
+                        fixedBet = current.fixedBet
+                    )
+                }
             }
         }
     }

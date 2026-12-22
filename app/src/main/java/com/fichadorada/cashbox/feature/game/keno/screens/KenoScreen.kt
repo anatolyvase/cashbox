@@ -83,6 +83,7 @@ fun Additional.toBetName() = when (this) {
 fun KenoScreen(
     gameId: Int,
     gameName: String,
+    fixedBet: String? = null,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
     onEventsClick: () -> Unit = {}
@@ -94,6 +95,8 @@ fun KenoScreen(
     var selected: Set<Int> by remember { mutableStateOf(emptySet()) }
     val betState = vm.state.collectAsStateWithLifecycle()
     val receiptSelected = betState.value.selected
+
+    LaunchedEffect(fixedBet) { vm.setFixedBet(fixedBet) }
 
     fun handleConfirm() {
         vm.addToSelected(

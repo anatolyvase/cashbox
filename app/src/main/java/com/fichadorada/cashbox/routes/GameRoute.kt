@@ -19,6 +19,7 @@ fun GameRoute(
     gameId: Int,
     gameName: String,
     kind: String? = null,
+    fixedBet: String? = null,
     type: GameType,
     onBack: () -> Unit,
     onReceiptsClick: () -> Unit = {},
@@ -105,6 +106,7 @@ fun GameRoute(
         GameType.KENO -> KenoScreen(
             gameId = gameId,
             gameName = gameName,
+            fixedBet = fixedBet,
             onBack = onBack,
             onReceiptsClick = onReceiptsClick,
             onEventsClick = onEventsClick

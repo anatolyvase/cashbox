@@ -77,7 +77,18 @@ data class Game(
     @SerialName("trifecta_enabled")
     @Serializable(with = TBooleanAsNullableSerializer::class)
     val trifectaEnabled: Boolean? = null,
+
+    @SerialName("fixed_bet_state")
+    val fixedBetState: Boolean? = null,
+    @SerialName("fixed_bet")
+    val fixedBet: String? = null,
 ) {
+
+    /** Fixed stake for Keno games, or null when the cashier picks the amount. */
+    val activeFixedBet: String?
+        get() = fixedBet?.takeIf {
+            gameType == GameType.KENO && fixedBetState == true && it.toDoubleOrNull() != null
+        }
 
     @kotlinx.serialization.Transient
     val intervalMinutes: Int = run {

@@ -94,7 +94,11 @@ fun BetModalContent(
     val minValue = state.info.minValue
     val maxValue = state.info.maxValue
 
+    val fixedBet = state.fixedBet
+    val isFixedBet = fixedBet != null
+
     val amountError: String? = when {
+        isFixedBet -> null
         tfv.text.isBlank() -> null
         parsed == null -> "Format error"
         parsed < minValue -> "Min: ${MoneyFormatter.formatCurrencyFull(minValue)}"
@@ -124,8 +128,10 @@ fun BetModalContent(
                 modifier = Modifier.padding(horizontal = 12.dp)
             ) {
                 OutlinedTextField(
-                    value = tfv,
+                    value = if (fixedBet != null) TextFieldValue(fixedBet) else tfv,
+                    readOnly = isFixedBet,
                     onValueChange = { v ->
+                        if (isFixedBet) return@OutlinedTextField
                         val filtered = v.text
                             .replace(',', '.')
                             .filterIndexed { index, c ->
@@ -159,7 +165,7 @@ fun BetModalContent(
                     modifier = Modifier
                         .weight(1f)
                         .onFocusChanged { f ->
-                            if (f.isFocused && !selectedOnce) {
+                            if (!isFixedBet && f.isFocused && !selectedOnce) {
                                 selectedOnce = true
                                 tfv = tfv.copy(selection = TextRange(0, tfv.text.length))
                             }
@@ -224,7 +230,7 @@ fun BetModalContent(
                                 tir = tir,
                                 data = bet,
                                 eventStartAt = eventStartAt,
-                                allowRightReveal = !state.isDivide && state.amount.toDouble() >= minValue,
+                                allowRightReveal = !isFixedBet && !state.isDivide && state.amount.toDouble() >= minValue,
                                 targetAmount = state.amount.toDouble(),
                                 onFillToAmount = { fillToAmount(it, i) },
                                 onDelete = { remove(i) }
@@ -238,7 +244,8 @@ fun BetModalContent(
             val min = state.info.minValue
             val max = state.info.maxValue
 
-            val betsInRange = state.selected.all { bet ->
+            // A fixed stake can't be edited, so its limits are left to the server.
+            val betsInRange = isFixedBet || state.selected.all { bet ->
                 bet.value in min..max
             }
 
@@ -256,7 +263,7 @@ fun BetModalContent(
                 onDivideChange = setDivide,
                 enabled = isPlaceBetEnabled,
                 pending = isPrintPending,
-                hideDivide = hideDivideOption,
+                hideDivide = hideDivideOption || isFixedBet,
                 onClick = {
                     onPlaceBets()
                 },

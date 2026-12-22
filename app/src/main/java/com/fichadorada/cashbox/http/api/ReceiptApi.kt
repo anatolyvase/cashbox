@@ -56,11 +56,12 @@ class ReceiptApi(val base: String = Configuration.BASE_URL) {
         bets: List<BetWithValue>,
         publicEvent: String,
         privateEvent: String,
-        alias: String = "r13_"
+        alias: String = "r13_",
+        fixedBet: String? = null
     ): MakeReceiptResponse {
         val requestBets = bets.map {
             MakeReceiptRequest.Bet(
-                betValue = it.value.toString(),
+                betValue = fixedBet ?: it.value.toString(),
                 event = privateEvent,
                 publicEvent = publicEvent,
                 bet = it.id(alias)
